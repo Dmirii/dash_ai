@@ -181,6 +181,52 @@ def build(variant_id: str | None = None) -> dict:
     series = [r for r in rows if r["value"] is not None and r["date"] < current]
     if not series:
         series = [r for r in rows if r["value"] is not None][:-1]
+
+    # The headline month must be one where every contributing series reported.
+    # On 2026-11 a missing Wikipedia month and a thin GDELT sample each removed a
+    # component, so the index "fell" 20 points purely from coverage. Collection
+    # runs daily and the newest month is often still assembling: the headline
+    # stays on the last month with the full set, and the newer point is published
+    # as `provisional` instead of silently replacing it.
+    def coverage(row: dict) -> int:
+        return sum(1 for value in row["components"].values() if isinstance(value, float))
+
+    def suspicious(row: dict) -> list[str]:
+        """Components that look like an under-collected month, not a real fall.
+
+        A source that answers with a few days of the month produces a value far
+        below its own recent distribution (GDELT returned ~3x less for 2026-11).
+        Only *downward* outliers count: a growing adoption series sets a record
+        almost every month, and a record is never an artefact of under-collection.
+        The test is a 4-MAD rule over the trailing two years; a real drop still
+        passes into the headline once it repeats and joins that window.
+        """
+        flagged: list[str] = []
+        for mid, value in row["components"].items():
+            if value is None:
+                continue
+            history = [r["components"].get(mid) for r in series if r["date"] < row["date"]]
+            history = [v for v in history if isinstance(v, float)][-24:]
+            if len(history) < 12:
+                continue
+            median = quantile(history, 0.5)
+            mad = quantile([abs(v - median) for v in history], 0.5)
+            if mad > 0 and median - value > 4 * mad:
+                flagged.append(mid)
+        return flagged
+
+    recent = series[-6:]
+    full_coverage = max(coverage(row) for row in recent) if recent else 0
+    headline = series[-1]
+    for row in reversed(recent):
+        if coverage(row) < full_coverage:
+            continue
+        if row is series[-1] and suspicious(row):
+            continue
+        headline = row
+        break
+    provisional = series[-1] if series[-1]["date"] > headline["date"] else None
+    series = [row for row in series if row["date"] <= headline["date"]]
     latest = series[-1] if series else None
 
     summary: dict = {}
@@ -192,8 +238,22 @@ def build(variant_id: str | None = None) -> dict:
             None,
         )
         empty_pillars = [pid for pid, value in latest["pillars"].items() if value is None]
+        # Components missing from the headline month are why it is not the newest
+        # month: say so, rather than letting the reader guess.
+        missing_components = [mid for mid, value in latest["components"].items() if value is None]
         summary = {
-            "partial": bool(empty_pillars),
+            "partial": bool(empty_pillars) or bool(missing_components),
+            "provisional": (
+                {
+                    "date": provisional["date"],
+                    "value": provisional["value"],
+                    "missing_components": [mid for mid, v in provisional["components"].items() if v is None],
+                    "suspicious_components": suspicious(provisional),
+                }
+                if provisional
+                else None
+            ),
+            "missing_components": missing_components,
             "empty_pillars": empty_pillars,
             "date": latest["date"],
             "value": latest["value"],

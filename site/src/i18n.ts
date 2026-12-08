@@ -75,6 +75,9 @@ const ru: Dict = {
   "table.col.fresh": "последние данные",
   "table.col.points": "точек",
   "table.col.spark": "динамика",
+  "state.provisional.title": "Последний месяц ещё собирается.",
+  "state.provisional.body":
+    "Главное значение — за {headline}. Значение за {month} ({value}) опубликовано как предварительное: не все источники отдали месяц полностью, и оно занижено. Оно станет главным, когда данные догонят.",
   "state.partial.title": "Индекс пока неполный.",
   "state.partial.body":
     "Часть слоёв ещё не собрана: пустые слои ({layers}) не участвуют, а веса доступных перенормируются на 1 — это видно в разбивке ниже. Источники уже в пайплайне, значения появятся после полного сбора.",
@@ -274,6 +277,9 @@ const en: Dict = {
   "chart.index.toggle.level": "Index only",
   "chart.index.note":
     "0–100 scale: robust min-max against 5–95th percentiles of each metric's own history.",
+  "state.provisional.title": "The newest month is still assembling.",
+  "state.provisional.body":
+    "The headline value is for {headline}. The value for {month} ({value}) is published as provisional: not every source delivered the full month and it reads low. It becomes the headline once the data catches up.",
   "state.partial.title": "The index is not complete yet.",
   "state.partial.body":
     "Some layers are not collected yet: empty layers ({layers}) are left out and the weights of the others are renormalised to 1 — the breakdown below shows it. The sources are already in the pipeline and will report after a full collection.",
@@ -446,6 +452,9 @@ const zh: Dict = {
   "table.col.fresh": "最新数据",
   "table.col.points": "数据点",
   "table.col.spark": "走势",
+  "state.provisional.title": "最新月份仍在汇总中。",
+  "state.provisional.body":
+    "主要数值为 {headline}。{month} 的数值（{value}）作为暂定值发布：部分数据源尚未提供整月数据，因此偏低。数据补齐后将成为主要数值。",
   "state.partial.title": "指数尚未完整。",
   "state.partial.body":
     "部分层尚未采集：空层（{layers}）不参与计算，可用层的权重重新归一化到 1——下方分解可见。数据源已接入管道，完整采集后会出现数值。",

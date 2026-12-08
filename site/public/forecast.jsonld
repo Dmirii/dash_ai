@@ -11,12 +11,12 @@
     "url": "https://aidx.space"
   },
   "isAccessibleForFree": true,
-  "temporalCoverage": "2026-11/2027-02",
+  "temporalCoverage": "2026-10/2027-01",
   "variableMeasured": [
     {
       "@type": "PropertyValue",
       "name": "AIDX index",
-      "value": 52.55
+      "value": 73.37
     },
     {
       "@type": "PropertyValue",
@@ -26,12 +26,12 @@
     {
       "@type": "PropertyValue",
       "name": "MAE trend",
-      "value": 6.04
+      "value": 4.81
     },
     {
       "@type": "PropertyValue",
       "name": "MAE random walk",
-      "value": 5.9
+      "value": 4.72
     }
   ],
   "distribution": [

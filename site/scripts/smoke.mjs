@@ -104,6 +104,19 @@ const checks = [
   })()],
   ["russian route renders russian", /Сводный индекс|Ансамбль методик/.test(text)],
   // a crawler that does not run JS must still see the forecast as text
+  // A month that is still assembling must not become the headline: this is how
+  // the live index "fell" 20 points in Nov 2026 with no change in the world.
+  ["headline month is not a provisional month", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const provisional = payload.summary.provisional;
+    if (!provisional) return true;
+    return payload.summary.date < provisional.date && payload.series.every((r) => r.date <= payload.summary.date);
+  })()],
+  ["provisional month is disclosed in the page", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    if (!payload.summary.provisional) return true;
+    return /ещё собирается|still assembling|仍在汇总/.test(text);
+  })()],
   ["forecast is readable without javascript", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/forecast.json"), "utf8"));
     if (!payload.available) return true;
