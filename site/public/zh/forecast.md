@@ -38,6 +38,6 @@
 
 - [https://aidx.space/data/forecast.json](https://aidx.space/data/forecast.json) — 逐月预测 + 历史检验
 - [https://aidx.space/data/index.json](https://aidx.space/data/index.json) — 当前数值
-- [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — описание для машин
+- [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — 面向机器的说明
 
-Методика 0.1.0, данные CC BY 4.0, сгенерировано 2026-12-08T16:28:20+00:00.
+方法版本 0.1.0, 数据 CC BY 4.0, 生成时间 2026-12-08T16:28:20+00:00.

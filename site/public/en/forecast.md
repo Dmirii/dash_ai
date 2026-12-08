@@ -38,6 +38,6 @@ The interval is widened by the error the model made in the backtest. While the t
 
 - [https://aidx.space/data/forecast.json](https://aidx.space/data/forecast.json) — Month by month + Backtest
 - [https://aidx.space/data/index.json](https://aidx.space/data/index.json) — Current value
-- [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — описание для машин
+- [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — machine-readable description
 
-Методика 0.1.0, данные CC BY 4.0, сгенерировано 2026-12-08T16:28:20+00:00.
+Methodology 0.1.0, data CC BY 4.0, generated 2026-12-08T16:28:20+00:00.
