@@ -1,0 +1,246 @@
+# -*- coding: utf-8 -*-
+"""Metric registry, pillars, weights and methodology constants.
+
+Everything that shapes the index lives here, so the UI can show exactly what
+it is made of and a reviewer can diff one file to see a methodology change.
+"""
+from __future__ import annotations
+
+METHODOLOGY_VERSION = "0.1.0"
+
+# Full history start for attention-like sources.
+HISTORY_START = "2015-01-01"
+# The composite index needs every pillar, and adoption data starts here.
+COMPOSITE_START = "2020-01-01"
+
+# --- metrics -------------------------------------------------------------
+# id -> human metadata. `format` tells the UI how to render the value.
+METRICS: dict[str, dict] = {
+    "attention.ai_news": {
+        "pillar": "attention",
+        "unit": "articles_world",
+        "format": "int",
+        "label": {
+            "ru": "Упоминания ИИ в мировых новостях",
+            "en": "AI mentions in world news",
+            "zh": "全球新闻中的人工智能提及量",
+        },
+        "source": "GDELT 2.0 Doc API",
+        "source_url": "https://api.gdeltproject.org/api/v2/doc/doc",
+    },
+    "attention.wikipedia_ai": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статей об ИИ (en+ru+zh)",
+            "en": "AI article views (en+ru+zh)",
+            "zh": "人工智能条目浏览量（英+俄+中）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
+    "attention.wikipedia_en": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статьи «Artificial intelligence» (en)",
+            "en": "Views of “Artificial intelligence” (en)",
+            "zh": "“Artificial intelligence” 条目浏览量（英）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
+    "attention.wikipedia_ru": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статьи «Искусственный интеллект» (ru)",
+            "en": "Views of “Artificial intelligence” (ru)",
+            "zh": "“人工智能” 条目浏览量（俄）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
+    "attention.wikipedia_zh": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статьи «人工智能» (zh)",
+            "en": "Views of “人工智能” (zh)",
+            "zh": "“人工智能” 条目浏览量（中）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
+    "attention.crypto_news": {
+        "pillar": "attention",
+        "unit": "articles_world",
+        "format": "int",
+        "label": {
+            "ru": "Упоминания криптовалют в новостях",
+            "en": "Crypto mentions in world news",
+            "zh": "全球新闻中加密货币提及量",
+        },
+        "source": "GDELT 2.0 Doc API",
+        "source_url": "https://api.gdeltproject.org/api/v2/doc/doc",
+    },
+    "adoption.npm_openai": {
+        "pillar": "adoption",
+        "unit": "downloads",
+        "format": "int",
+        "label": {
+            "ru": "Скачивания npm-пакета openai",
+            "en": "npm downloads: openai",
+            "zh": "npm 包 openai 下载量",
+        },
+        "source": "npm registry downloads API",
+        "source_url": "https://api.npmjs.org/downloads/range/",
+    },
+    "adoption.npm_langchain": {
+        "pillar": "adoption",
+        "unit": "downloads",
+        "format": "int",
+        "label": {
+            "ru": "Скачивания npm-пакета langchain",
+            "en": "npm downloads: langchain",
+            "zh": "npm 包 langchain 下载量",
+        },
+        "source": "npm registry downloads API",
+        "source_url": "https://api.npmjs.org/downloads/range/",
+    },
+    "adoption.pypi_transformers": {
+        "pillar": "adoption",
+        "unit": "downloads",
+        "format": "int",
+        "label": {
+            "ru": "Скачивания PyPI-пакета transformers",
+            "en": "PyPI downloads: transformers",
+            "zh": "PyPI 包 transformers 下载量",
+        },
+        "source": "pypistats.org API",
+        "source_url": "https://pypistats.org/api/",
+    },
+    "innovation.hf_models_cum": {
+        "pillar": "innovation",
+        "unit": "models",
+        "format": "int",
+        "label": {
+            "ru": "Модели на Hugging Face (накопленно)",
+            "en": "Hugging Face models (cumulative)",
+            "zh": "Hugging Face 模型数（累计）",
+        },
+        "source": "Hugging Face Hub API",
+        "source_url": "https://huggingface.co/api/models",
+    },
+    "research.ai_articles_year": {
+        "pillar": "research",
+        "unit": "works",
+        "format": "int",
+        "granularity": "year",
+        "label": {
+            "ru": "Научные работы по ИИ (OpenAlex, год)",
+            "en": "AI research works (OpenAlex, yearly)",
+            "zh": "人工智能研究论文数（OpenAlex，年度）",
+        },
+        "source": "OpenAlex API",
+        "source_url": "https://api.openalex.org/works",
+    },
+    # --- market overlay: never inside the composite index ---
+    "market.btc_usd": {
+        "pillar": "market",
+        "unit": "usd",
+        "format": "usd",
+        "label": {"ru": "Биткойн, USD", "en": "Bitcoin, USD", "zh": "比特币（美元）"},
+        "source": "Binance public API",
+        "source_url": "https://api.binance.com/api/v3/klines",
+    },
+    "market.usd_rub": {
+        "pillar": "market",
+        "unit": "rub",
+        "format": "rub",
+        "label": {
+            "ru": "Доллар США / рубль (среднее за месяц, ЦБ РФ)",
+            "en": "USD/RUB (monthly average, Bank of Russia)",
+            "zh": "美元/卢布（月均，俄罗斯央行）",
+        },
+        "source": "Bank of Russia XML API",
+        "source_url": "https://www.cbr.ru/scripts/XML_dynamic.asp",
+    },
+    "market.ai_chips": {
+        "pillar": "market",
+        "unit": "index",
+        "format": "float",
+        "label": {
+            "ru": "Корзина акций чипмейкеров (100 = старт)",
+            "en": "AI chipmakers basket (100 = start)",
+            "zh": "芯片制造商股票篮子（100 = 起点）",
+        },
+        "source": "Yahoo Finance chart API",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+    },
+    "market.memory_basket": {
+        "pillar": "market",
+        "unit": "index",
+        "format": "float",
+        "label": {
+            "ru": "Акции производителей памяти (100 = старт)",
+            "en": "Memory makers basket (100 = start)",
+            "zh": "存储芯片厂商股票篮子（100 = 起点）",
+        },
+        "source": "Yahoo Finance chart API",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+    },
+    "market.dram_contract": {
+        "pillar": "market",
+        "unit": "usd",
+        "format": "usd",
+        "granularity": "month",
+        "manual": True,
+        "label": {
+            "ru": "Контрактная цена DRAM (курируемый ряд)",
+            "en": "DRAM contract price (curated series)",
+            "zh": "DRAM 合约价（人工整理）",
+        },
+        "source": "TrendForce / CFM public reports (manual)",
+        "source_url": "https://www.trendforce.com/price",
+    },
+}
+
+# --- pillars -------------------------------------------------------------
+# Pillars of the composite index, with the metrics inside them and their weights.
+PILLARS: dict[str, dict] = {
+    "attention": {
+        "label": {"ru": "Внимание", "en": "Attention", "zh": "关注度"},
+        "weight": 0.30,
+        "metrics": {"attention.ai_news": 0.6, "attention.wikipedia_ai": 0.4},
+    },
+    "adoption": {
+        "label": {"ru": "Внедрение", "en": "Adoption", "zh": "应用普及"},
+        "weight": 0.40,
+        "metrics": {
+            "adoption.npm_openai": 0.4,
+            "adoption.npm_langchain": 0.3,
+            "adoption.pypi_transformers": 0.3,
+        },
+    },
+    "innovation": {
+        "label": {"ru": "Инновации", "en": "Innovation", "zh": "创新"},
+        "weight": 0.30,
+        "metrics": {"innovation.hf_models_cum": 1.0},
+    },
+}
+
+NORMALIZATION = {
+    "method": "robust_minmax",
+    "low_percentile": 5,
+    "high_percentile": 95,
+    "note": (
+        "score = 100 * (x - p05) / (p95 - p05), clipped to [0, 100]; "
+        "percentiles are taken over each metric's own full history, so a score "
+        "of 100 means 'at the historical top', not 'the best possible'."
+    ),
+}

@@ -1,0 +1,49 @@
+# AIDX — индекс развития и внедрения ИИ
+
+> Открытый месячный индекс того, насколько искусственный интеллект вошёл в жизнь:
+> три слоя (внимание, внедрение, инновации), рыночный контекст (биткойн,
+> доллар/рубль, чипы, память) и таймлайн событий. Данные собираются из открытых
+> источников и пересчитываются ежедневно в GitHub Actions.
+
+Текущее значение: AIDX = 51.9 / 100 на 2026-11-01.
+Методика: версия 0.1.0. Лицензия данных: CC BY 4.0.
+
+## Языки
+
+- [Русский](https://dmirii.github.io/dash_ai/ru/)
+- [English](https://dmirii.github.io/dash_ai/en/)
+- [中文](https://dmirii.github.io/dash_ai/zh/)
+
+## Данные (машиночитаемые, стабильные пути)
+
+- [index.json](https://dmirii.github.io/dash_ai/data/index.json) — сводный индекс, вклады слоёв и компонентов по месяцам
+- [meta.json](https://dmirii.github.io/dash_ai/data/meta.json) — реестр метрик, источники, свежесть, параметры нормализации
+- [components.json](https://dmirii.github.io/dash_ai/data/components.json) — сырые месячные ряды компонентов индекса
+- [market.json](https://dmirii.github.io/dash_ai/data/market.json) — рыночный контекст: BTC, USD/RUB, чипы, память
+- [methods.json](https://dmirii.github.io/dash_ai/data/methods.json) — ансамбль методик: пять взвешиваний и разброс между ними
+- [regional.json](https://dmirii.github.io/dash_ai/data/regional.json) — региональный срез слоя внимания (мир/США/Россия/Китай) и контроль
+- [matrix.json](https://dmirii.github.io/dash_ai/data/matrix.json) — матрица корреляций по приростам и скан лагов
+- [correlations.json](https://dmirii.github.io/dash_ai/data/correlations.json) — корреляции с рынком и лаги
+- [forecast.json](https://dmirii.github.io/dash_ai/data/forecast.json) — тренд и бэктест против random walk
+- [events.json](https://dmirii.github.io/dash_ai/data/events.json) — события с датами, категориями, z-оценкой и ссылками
+
+## Слои индекса
+
+- Внимание — вес 0.30, значение 51.9
+- Внедрение — вес 0.40, значение —
+- Инновации — вес 0.30, значение —
+
+## Как считать
+
+score = 100 * (x - p05) / (p95 - p05), clipped to [0, 100]; percentiles are taken over each metric's own full history, so a score of 100 means 'at the historical top', not 'the best possible'.
+
+## Ограничения
+
+Корреляция не равна причинности; ряды нестационарны; месячное разрешение
+скрывает внутримесячные шоки; GDELT и Hugging Face дают выборочные оценки;
+цены не входят в индекс намеренно. Подробнее: [методика](https://dmirii.github.io/dash_ai/ru/#method).
+
+## Optional
+
+- [llms-full.txt](https://dmirii.github.io/dash_ai/llms-full.txt) — расширенная версия с рядами и событиями
+- [Репозиторий](https://github.com/Dmirii/dash_ai)

@@ -1,0 +1,75 @@
+name: data
+
+# Refreshes every series from open sources, recomputes the index and commits
+# the result. The site is a pure function of the committed data, so the deploy
+# workflow picks these files up on its own.
+on:
+  schedule:
+    - cron: "17 4 * * *" # daily, 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      full_backfill:
+        description: "Also import the long Wikipedia history (2-year windows)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Backfill long history
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_backfill }}
+        working-directory: pipeline
+        run: python -m aidx.backfill wikipedia
+        continue-on-error: true
+
+      - name: Collect sources
+        working-directory: pipeline
+        run: python -m aidx.collect
+        continue-on-error: true
+
+      - name: Build dashboard payload
+        working-directory: pipeline
+        run: python -m aidx.site
+
+      - name: Generate llms.txt, sitemap and markdown mirrors
+        working-directory: pipeline
+        run: python -m aidx.publish
+
+      - name: Commit data
+        run: |
+          git config user.name "aidx-bot"
+          git config user.email "aidx-bot@users.noreply.github.com"
+          git add pipeline/data site/public
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "data: refresh $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Summary
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("site/public/data/index.json")
+          d = json.loads(p.read_text())
+          s = d.get("summary") or {}
+          print(f"AIDX = {s.get('value')} at {s.get('date')} "
+                f"(percentile {s.get('percentile')})")
+          print("pillars:", s.get("pillars"))
+          PY

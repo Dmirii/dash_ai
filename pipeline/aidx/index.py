@@ -1,0 +1,561 @@
+# -*- coding: utf-8 -*-
+"""Compute the composite index, its additive pillar contributions, correlations
+with the market overlay, an event study and an honest forecast baseline.
+
+No numpy/scipy: the maths is small enough to keep dependency-free, and keeping
+it readable matters more than speed here.
+"""
+from __future__ import annotations
+
+import math
+from typing import Iterable
+
+from . import config, methods, store
+
+# --------------------------------------------------------------------------
+# small stats helpers
+# --------------------------------------------------------------------------
+def theil_sen(
+    xs: list[float], ys: list[float], season: int = 12, min_dist: int = 6
+) -> tuple[float, float]:
+    """Robust line fit: median of pairwise slopes, median residual intercept.
+
+    Two adjustments matter for monthly AI series:
+      * seasonality — slopes are taken over 12-month pairs when the series is
+        long enough, otherwise over pairs at least `min_dist` apart. Adjacent
+        months are dominated by season noise and would bias the median down.
+      * outliers — a least-squares line through 2020–2026 is pulled by the
+        2023–2024 hype spike; the median of slopes is not.
+    """
+    n = len(xs)
+    lag = season if n > season * 2 else min_dist
+    slopes: list[float] = []
+    for i in range(0, n - lag):
+        dx = xs[i + lag] - xs[i]
+        if dx:
+            slopes.append((ys[i + lag] - ys[i]) / dx)
+    slope = quantile(slopes, 0.5) if slopes else 0.0
+    # Fit the level on the last `lag` months only, where the trend is current:
+    # a median over six years would sit far from the present value.
+    tail = list(zip(xs[-lag:], ys[-lag:]))
+    intercept = quantile([y - slope * x for x, y in tail], 0.5)
+    return slope, intercept
+
+
+def quantile(values: list[float], p: float) -> float:
+    """Linear-interpolation quantile, p in [0, 1]."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    pos = (len(ordered) - 1) * p
+    lo, hi = math.floor(pos), math.ceil(pos)
+    if lo == hi:
+        return ordered[int(pos)]
+    return ordered[lo] * (hi - pos) + ordered[hi] * (pos - lo)
+
+
+def mean(values: Iterable[float]) -> float:
+    vals = list(values)
+    return sum(vals) / len(vals) if vals else 0.0
+
+
+def stdev(values: Iterable[float]) -> float:
+    vals = list(values)
+    if len(vals) < 2:
+        return 0.0
+    mu = mean(vals)
+    return math.sqrt(sum((v - mu) ** 2 for v in vals) / (len(vals) - 1))
+
+
+def pearson(xs: list[float], ys: list[float]) -> float | None:
+    n = min(len(xs), len(ys))
+    if n < 8:
+        return None
+    xs, ys = xs[:n], ys[:n]
+    mx, my = mean(xs), mean(ys)
+    sx, sy = stdev(xs), stdev(ys)
+    if sx == 0 or sy == 0:
+        return None
+    cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (n - 1)
+    return max(-1.0, min(1.0, cov / (sx * sy)))
+
+
+def normalized(values: dict[str, float], low_p: float, high_p: float) -> dict[str, float]:
+    """Robust min-max to 0..100 using percentiles of the series itself."""
+    if not values:
+        return {}
+    lo = quantile(list(values.values()), low_p)
+    hi = quantile(list(values.values()), high_p)
+    if hi <= lo:
+        return {k: 50.0 for k in values}
+    return {k: max(0.0, min(100.0, 100.0 * (v - lo) / (hi - lo))) for k, v in values.items()}
+
+
+def growth(values: dict[str, float]) -> dict[str, float]:
+    """Month-over-month log growth, aligned to the same keys."""
+    keys = sorted(values)
+    out: dict[str, float] = {}
+    for prev, cur in zip(keys, keys[1:]):
+        a, b = values[prev], values[cur]
+        if a > 0 and b > 0:
+            out[cur] = math.log(b / a)
+    return out
+
+
+def align(series: dict[str, float], months: list[str], max_gap: int = 1) -> dict[str, float]:
+    """Forward-fill a monthly series onto `months`, one missing month at most.
+
+    A longer gap is left empty on purpose: the index then averages over the
+    pillar's available metrics instead of inventing a flat stretch, which used
+    to survive into the trend fit and bias the forecast.
+    """
+    out: dict[str, float] = {}
+    keys = sorted(series)
+    if not keys:
+        return out
+    last_value: float | None = None
+    last_index = -10_000
+    for i, month in enumerate(months):
+        if month in series:
+            last_value, last_index = series[month], i
+        if last_value is not None and i - last_index <= max_gap:
+            out[month] = last_value
+    return out
+
+
+# --------------------------------------------------------------------------
+# index
+# --------------------------------------------------------------------------
+def build(variant_id: str | None = None) -> dict:
+    """Return the computed payload for one methodology variant (default: balanced)."""
+    metrics = {mid: store.load(mid) for mid in config.METRICS}
+    months = store.month_keys(config.COMPOSITE_START, _latest_month(metrics))
+
+    scores: dict[str, dict[str, float]] = {}
+    for mid in config.METRICS:
+        if config.METRICS[mid]["pillar"] == "market":
+            continue
+        series = align(metrics[mid], months)
+        scores[mid] = normalized(
+            series,
+            config.NORMALIZATION["low_percentile"] / 100,
+            config.NORMALIZATION["high_percentile"] / 100,
+        )
+
+    variant = methods.by_id(variant_id)
+    weights = methods.resolved_weights(variant, list(config.PILLARS))
+
+    rows: list[dict] = []
+    for month in months:
+        pillars: dict[str, float | None] = {}
+        components: dict[str, float | None] = {}
+        total_weight = 0.0
+        total = 0.0
+        for pillar_id, pillar in config.PILLARS.items():
+            parts, weights_list = [], []
+            for mid, weight in pillar["metrics"].items():
+                value = scores.get(mid, {}).get(month)
+                components[mid] = value
+                if value is not None:
+                    parts.append(value * weight)
+                    weights_list.append(weight)
+            if weights_inside := weights_list:
+                score = sum(parts) / sum(weights_inside)
+                pillars[pillar_id] = round(score, 2)
+                total += score * weights[pillar_id]
+                total_weight += weights[pillar_id]
+            else:
+                pillars[pillar_id] = None
+        rows.append(
+            {
+                "date": month,
+                "value": round(total / total_weight, 2) if total_weight else None,
+                "pillars": pillars,
+                "components": {k: (round(v, 2) if v is not None else None) for k, v in components.items()},
+            }
+        )
+
+    # A month is partial only while the calendar month is still running; the
+    # collectors already skip it, but seeded data may contain it.
+    current = _today_month()
+    series = [r for r in rows if r["value"] is not None and r["date"] < current]
+    if not series:
+        series = [r for r in rows if r["value"] is not None][:-1]
+    latest = series[-1] if series else None
+
+    summary: dict = {}
+    if latest:
+        values = [r["value"] for r in series]
+        prev = series[-2]["value"] if len(series) > 1 else None
+        year_ago = next(
+            (r["value"] for r in reversed(series) if r["date"] == _shift_year(latest["date"])),
+            None,
+        )
+        empty_pillars = [pid for pid, value in latest["pillars"].items() if value is None]
+        summary = {
+            "partial": bool(empty_pillars),
+            "empty_pillars": empty_pillars,
+            "date": latest["date"],
+            "value": latest["value"],
+            "mom_change": round(latest["value"] - prev, 2) if prev is not None else None,
+            "yoy_change": round(latest["value"] - year_ago, 2) if year_ago is not None else None,
+            "percentile": round(100 * sum(1 for v in values if v <= latest["value"]) / len(values), 1),
+            "all_time_high": round(max(values), 2),
+            "all_time_high_date": series[values.index(max(values))]["date"],
+            "pillars": latest["pillars"],
+            "components": latest["components"],
+        }
+
+    return {
+        "methodology_version": config.METHODOLOGY_VERSION,
+        "variant": {
+            "id": variant["id"],
+            "label": variant["label"],
+            "rationale": variant["rationale"],
+            "weights": weights,
+        },
+        "series": series,
+        "summary": summary,
+        "pillars": {
+            pid: {
+                "label": p["label"],
+                "weight": weights[pid],
+                "metrics": p["metrics"],
+            }
+            for pid, p in config.PILLARS.items()
+        },
+        "normalization": config.NORMALIZATION,
+    }
+
+
+def _today_month() -> str:
+    import datetime as dt
+
+    today = dt.date.today()
+    return f"{today.year:04d}-{today.month:02d}-01"
+
+
+def _latest_month(metrics: dict[str, dict[str, float]]) -> str:
+    dates: list[str] = []
+    for mid, meta in config.METRICS.items():
+        if meta["pillar"] == "market":
+            continue
+        dates.extend(metrics.get(mid, {}).keys())
+    return max(dates) if dates else config.COMPOSITE_START
+
+
+def _shift_year(month: str) -> str:
+    return f"{int(month[:4]) - 1:04d}-{month[5:7]}-01"
+
+
+# --------------------------------------------------------------------------
+# regional pillars
+# --------------------------------------------------------------------------
+# Regions with at least this much history get their own attention index. They
+# are not "the index for a country" — they are the public-attention layer only,
+# which is the part with clean open data per geography.
+REGIONS = {
+    "global": {
+        "label": {"ru": "Мир", "en": "World", "zh": "全球"},
+        "metrics": {"attention.ai_news": 0.5, "attention.wikipedia_ai": 0.5},
+    },
+    "us": {
+        "label": {"ru": "США", "en": "United States", "zh": "美国"},
+        "metrics": {"attention.wikipedia_en": 1.0},
+    },
+    "ru": {
+        "label": {"ru": "Россия", "en": "Russia", "zh": "俄罗斯"},
+        "metrics": {"attention.wikipedia_ru": 1.0},
+    },
+    "cn": {
+        "label": {"ru": "Китай", "en": "China", "zh": "中国"},
+        "metrics": {"attention.wikipedia_zh": 1.0},
+    },
+    "crypto": {
+        "label": {"ru": "Крипта (сравнение)", "en": "Crypto (control)", "zh": "加密（对照）"},
+        "metrics": {"attention.crypto_news": 1.0},
+    },
+}
+
+
+def regional() -> dict:
+    """Per-region attention series, normalized like the main index."""
+    stored = {mid: store.load(mid) for mid in config.METRICS}
+    months = store.month_keys(config.COMPOSITE_START, _latest_month(stored))
+    out: dict = {"start": config.COMPOSITE_START, "regions": {}}
+    for region_id, region in REGIONS.items():
+        per_metric: dict[str, dict[str, float]] = {}
+        for mid in region["metrics"]:
+            series = align(stored.get(mid, {}), months)
+            per_metric[mid] = normalized(
+                series,
+                config.NORMALIZATION["low_percentile"] / 100,
+                config.NORMALIZATION["high_percentile"] / 100,
+            )
+        rows = []
+        for month in months:
+            values = [scores[month] for scores in per_metric.values() if month in scores]
+            if values:
+                rows.append([month, round(sum(values) / len(values), 2)])
+        current = _today_month()
+        out["regions"][region_id] = {
+            "label": region["label"],
+            "metrics": list(region["metrics"]),
+            "points": [row for row in rows if row[0] < current],
+        }
+    return out
+
+
+# --------------------------------------------------------------------------
+# correlations with the market overlay
+# --------------------------------------------------------------------------
+MARKET_IDS = [mid for mid, meta in config.METRICS.items() if meta["pillar"] == "market"]
+
+
+def correlations(index_payload: dict, max_lag: int = 6) -> dict:
+    """Level and log-growth correlations between the index and market series."""
+    index_series = {r["date"]: r["value"] for r in index_payload["series"]}
+    index_growth = growth(index_series)
+    out: dict = {"max_lag_months": max_lag, "market": {}, "index_growth": {}}
+
+    for mid in MARKET_IDS:
+        series = store.load(mid)
+        if len(series) < 12:
+            continue
+        aligned = align(series, sorted(index_series))
+        common = sorted(set(aligned) & set(index_series))
+        levels = {
+            "n": len(common),
+            "pearson": _round(pearson([index_series[m] for m in common], [aligned[m] for m in common])),
+        }
+        market_growth = growth(aligned)
+        lags = {}
+        for lag in range(-max_lag, max_lag + 1):
+            xs, ys = [], []
+            for month in sorted(set(index_growth) & set(market_growth)):
+                target = _shift(month, -lag)
+                if target in market_growth:
+                    xs.append(index_growth[month])
+                    ys.append(market_growth[target])
+            lags[f"{lag:+d}"] = _round(pearson(xs, ys))
+        best_lag = max(lags, key=lambda k: abs(lags[k] or 0)) if any(lags.values()) else None
+        out["market"][mid] = {
+            "label": config.METRICS[mid]["label"],
+            "levels": levels,
+            "growth": {
+                "n": len(set(index_growth) & set(market_growth)),
+                "pearson": _round(
+                    pearson(
+                        [index_growth[m] for m in sorted(set(index_growth) & set(market_growth))],
+                        [market_growth[m] for m in sorted(set(index_growth) & set(market_growth))],
+                    )
+                ),
+            },
+            "lags": lags,
+            "best_lag": best_lag,
+        }
+    return out
+
+
+INDEX_COMPONENTS = [
+    "attention.ai_news",
+    "attention.wikipedia_ai",
+    "attention.crypto_news",
+    "adoption.npm_openai",
+    "adoption.npm_langchain",
+    "adoption.pypi_transformers",
+    "innovation.hf_models_cum",
+    "market.btc_usd",
+    "market.usd_rub",
+    "market.memory_basket",
+    "market.ai_chips",
+]
+
+
+def matrix(max_lag: int = 6) -> dict:
+    """Growth-rate correlation matrix across every series, plus a scan of lags.
+
+    Levels are non-stationary, so everything here is month-over-month log
+    growth. The matrix answers "what moves with what"; the lead/lag scan answers
+    "what moves first" — and the honest answer is often "nothing, at n≈70".
+    """
+    growths: dict[str, dict[str, float]] = {}
+    for mid in INDEX_COMPONENTS:
+        series = store.load(mid)
+        if len(series) >= 12:
+            growths[mid] = growth(series)
+
+    labels = {
+        mid: config.METRICS.get(mid, {}).get("label", {"ru": mid})
+        for mid in growths
+    }
+    ids = list(growths)
+    cells: dict[str, dict[str, float | None]] = {}
+    for a in ids:
+        cells[a] = {}
+        for b in ids:
+            common = sorted(set(growths[a]) & set(growths[b]))
+            cells[a][b] = _round(
+                pearson([growths[a][m] for m in common], [growths[b][m] for m in common])
+            )
+
+    scan = []
+    for a in ids:
+        for b in ids:
+            if a >= b:
+                continue
+            best_lag, best_r, n_at_best = None, None, 0
+            for lag in range(-max_lag, max_lag + 1):
+                xs, ys = [], []
+                for month in sorted(growths[a]):
+                    target = _shift(month, -lag)
+                    if target in growths[b]:
+                        xs.append(growths[a][month])
+                        ys.append(growths[b][target])
+                r = pearson(xs, ys)
+                if r is not None and (best_r is None or abs(r) > abs(best_r)):
+                    best_lag, best_r, n_at_best = lag, r, len(xs)
+            if best_r is not None:
+                scan.append(
+                    {
+                        "a": a,
+                        "b": b,
+                        "best_lag": best_lag,
+                        "best_r": _round(best_r),
+                        "n": n_at_best,
+                        # ~2/sqrt(n) is the usual "bigger than noise" threshold
+                        "significant": abs(best_r) > 2 / math.sqrt(max(n_at_best, 1)),
+                    }
+                )
+    scan.sort(key=lambda row: -abs(row["best_r"]))
+    return {
+        "max_lag_months": max_lag,
+        "ids": ids,
+        "labels": labels,
+        "matrix": cells,
+        "scan": scan[:24],
+        "note": (
+            "Pearson on monthly log growth. A |r| above ~2/sqrt(n) is worth a look, "
+            "not a proof: overlapping windows and shared trends generate false leads."
+        ),
+    }
+
+
+def _shift(month: str, months: int) -> str:
+    y, m = int(month[:4]), int(month[5:7])
+    total = y * 12 + (m - 1) + months
+    return f"{total // 12:04d}-{total % 12 + 1:02d}-01"
+
+
+def _round(value: float | None, digits: int = 3) -> float | None:
+    return None if value is None else round(value, digits)
+
+
+# --------------------------------------------------------------------------
+# forecast: honest baseline, no black boxes
+# --------------------------------------------------------------------------
+def forecast(index_payload: dict, horizon: int = 3) -> dict:
+    """Seasonal-difference trend + honest backtest against a random walk.
+
+    The projection is anchored to the last observed value and moves by the
+    median 12-month-pair slope, so it can never jump away from the data. The
+    backtest applies the same rule one step ahead and compares its MAE with
+    "next month equals this month". When the trend loses, we say so.
+    """
+    series = index_payload["series"]
+    if len(series) < 24:
+        return {"available": False, "reason": "not enough history"}
+
+    window = series[-36:]
+    values = [r["value"] for r in window]
+    dates = [r["date"] for r in window]
+    xs = list(range(len(values)))
+
+    slope, _ = theil_sen(xs, values, season=12)
+
+    # one-step-ahead backtest over the second half of the window
+    errors_trend, errors_rw = [], []
+    for cut in range(len(values) // 2, len(values) - 1):
+        local_slope, _ = theil_sen(xs[: cut + 1], values[: cut + 1], season=12)
+        predicted = min(100.0, max(0.0, values[cut] + local_slope))
+        errors_trend.append(abs(predicted - values[cut + 1]))
+        errors_rw.append(abs(values[cut] - values[cut + 1]))
+
+    # residuals around the fitted trend, used for the uncertainty band
+    intercept = quantile([y - slope * x for x, y in zip(xs, values)], 0.5)
+    residuals = [values[i] - (intercept + slope * i) for i in range(len(values))]
+    sigma = stdev(residuals)
+
+    points = []
+    for step in range(1, horizon + 1):
+        center = min(100.0, max(0.0, values[-1] + slope * step))
+        spread = sigma * math.sqrt(step) * 1.28  # ~80% band
+        points.append(
+            {
+                "date": _shift(dates[-1], step),
+                "value": round(center, 2),
+                "low": round(max(0.0, center - spread), 2),
+                "high": round(min(100.0, center + spread), 2),
+            }
+        )
+
+    mae_trend = mean(errors_trend) if errors_trend else None
+    mae_rw = mean(errors_rw) if errors_rw else None
+    return {
+        "available": True,
+        "method": "median 12-month slope applied to the last value; 80% band from trend residuals",
+        "trend_per_month": round(slope, 3),
+        "backtest": {
+            "points": len(errors_trend),
+            "mae_trend": _round(mae_trend, 2),
+            "mae_random_walk": _round(mae_rw, 2),
+            "beats_random_walk": bool(mae_trend is not None and mae_rw is not None and mae_trend < mae_rw),
+        },
+        "points": points,
+        "caveat": (
+            "Monthly resolution, 3-month horizon, events not modelled. "
+            "When the trend does not beat a random walk, read the projection as a continuation of the level, not a forecast."
+        ),
+    }
+
+
+# --------------------------------------------------------------------------
+# event study
+# --------------------------------------------------------------------------
+def event_study(index_payload: dict, events: list[dict], window: int = 3) -> list[dict]:
+    """Attach index level and the surprise (z-score) around each event month."""
+    series = index_payload["series"]
+    if not series:
+        return events
+    by_date = {r["date"]: r["value"] for r in series}
+    changes = growth(by_date)
+    gaps = sorted(changes.items())
+    for event in events:
+        month = event["date"][:7] + "-01"
+        base = by_date.get(month)
+        event["index_value"] = base
+        if base is None:
+            continue
+        window_values = [
+            v for m, v in by_date.items() if _month_distance(month, m) <= window
+        ]
+        mu = mean(window_values)
+        sd = stdev(window_values)
+        event["window_mean"] = round(mu, 2)
+        event["z_in_window"] = round((base - mu) / sd, 2) if sd else None
+        following = []
+        for step in (1, 2, 3):
+            value = changes.get(_shift(month, step))
+            if value is not None:
+                following.append(value)
+        if following:
+            # cumulative change over the following months, in percent
+            event["change_after"] = round(100 * (math.exp(sum(following)) - 1), 1)
+            event["change_after_months"] = len(following)
+    return events
+
+
+def _month_distance(a: str, b: str) -> int:
+    ay, am = int(a[:4]), int(a[5:7])
+    by, bm = int(b[:4]), int(b[5:7])
+    return abs((ay * 12 + am) - (by * 12 + bm))

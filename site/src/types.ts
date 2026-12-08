@@ -1,0 +1,167 @@
+import type { Lang } from "./i18n";
+
+export type Labels = Partial<Record<Lang, string>> & { ru?: string; en?: string; zh?: string };
+export type Point = [string, number];
+
+export interface MetricMeta {
+  pillar: "attention" | "adoption" | "innovation" | "market";
+  label: Labels;
+  unit: string;
+  format: "int" | "usd" | "rub" | "float";
+  granularity: "month" | "year";
+  manual: boolean;
+  source: string;
+  source_url: string;
+  freshness: { last: string | null; points: number };
+}
+
+export interface Meta {
+  generated_at: string;
+  methodology_version: string;
+  composite_start: string;
+  history_start: string;
+  primary_language: Lang;
+  languages: Lang[];
+  metrics: Record<string, MetricMeta>;
+  normalization: { method: string; low_percentile: number; high_percentile: number; note: string };
+}
+
+export interface IndexRow {
+  date: string;
+  value: number | null;
+  pillars: Record<string, number | null>;
+  components: Record<string, number | null>;
+}
+
+export interface Variant {
+  id: string;
+  label: Labels;
+  rationale: Labels;
+  weights: Record<string, number>;
+}
+
+export interface MethodsPayload {
+  default: string;
+  variants: (Variant & { latest_value: number | null; series: [string, number][] })[];
+  ensemble: {
+    available: boolean;
+    values: Record<string, number>;
+    min: number;
+    max: number;
+    median: number;
+    spread: number;
+    spread_relative: number;
+    verdict: "robust" | "sensitive" | "weight_dependent" | "insufficient";
+  };
+  note: string;
+}
+
+export interface RegionalPayload {
+  start: string;
+  regions: Record<string, { label: Labels; metrics: string[]; points: [string, number][] }>;
+}
+
+export interface MatrixPayload {
+  max_lag_months: number;
+  ids: string[];
+  labels: Record<string, Labels>;
+  matrix: Record<string, Record<string, number | null>>;
+  scan: { a: string; b: string; best_lag: number; best_r: number; n: number; significant: boolean }[];
+  note: string;
+}
+
+export interface IndexPayload {
+  methodology_version: string;
+  variant: Variant;
+  series: IndexRow[];
+  summary: {
+    partial: boolean;
+    empty_pillars: string[];
+    date: string;
+    value: number;
+    mom_change: number | null;
+    yoy_change: number | null;
+    percentile: number;
+    all_time_high: number;
+    all_time_high_date: string;
+    pillars: Record<string, number | null>;
+    components: Record<string, number | null>;
+  };
+  pillars: Record<string, { label: Labels; weight: number; metrics: Record<string, number> }>;
+  normalization: Meta["normalization"];
+}
+
+export interface SeriesBlock {
+  label: Labels;
+  unit: string;
+  format: MetricMeta["format"];
+  granularity: "month" | "year";
+  manual: boolean;
+  source: string;
+  source_url: string;
+  points: Point[];
+}
+
+export type SeriesMap = Record<string, SeriesBlock>;
+
+export interface CorrelationEntry {
+  label: Labels;
+  levels: { n: number; pearson: number | null };
+  growth: { n: number; pearson: number | null };
+  lags: Record<string, number | null>;
+  best_lag: string | null;
+}
+
+export interface Correlations {
+  max_lag_months: number;
+  market: Record<string, CorrelationEntry>;
+}
+
+export interface ForecastPoint {
+  date: string;
+  value: number;
+  low: number;
+  high: number;
+}
+
+export interface Forecast {
+  available: boolean;
+  reason?: string;
+  method?: string;
+  backtest?: {
+    points: number;
+    mae_drift: number | null;
+    mae_random_walk: number | null;
+    beats_random_walk: boolean;
+  };
+  points?: ForecastPoint[];
+  caveat?: string;
+}
+
+export type EventCategory = "model" | "policy" | "chips" | "money" | "corporate" | "war";
+
+export interface TimelineEvent {
+  date: string;
+  category: EventCategory;
+  importance: 1 | 2 | 3;
+  title: Labels;
+  note?: Labels;
+  source: string;
+  index_value?: number | null;
+  window_mean?: number;
+  z_in_window?: number | null;
+  change_after?: number;
+}
+
+export interface Dataset {
+  meta: Meta;
+  index: IndexPayload;
+  methods: MethodsPayload;
+  regional: RegionalPayload;
+  matrix: MatrixPayload;
+  market: SeriesMap;
+  components: SeriesMap;
+  correlations: Correlations;
+  forecast: Forecast;
+  events: { events: TimelineEvent[] };
+}
