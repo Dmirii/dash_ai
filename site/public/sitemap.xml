@@ -2,51 +2,77 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://dmirii.github.io/dash_ai/</loc>
+    <loc>https://aidx.space/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aidx.space/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aidx.space/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://aidx.space/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aidx.space/"/>
   </url>
   <url>
-    <loc>https://dmirii.github.io/dash_ai/ru/</loc>
+    <loc>https://aidx.space/ru/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aidx.space/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aidx.space/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://aidx.space/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aidx.space/"/>
   </url>
   <url>
-    <loc>https://dmirii.github.io/dash_ai/en/</loc>
+    <loc>https://aidx.space/en/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aidx.space/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aidx.space/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://aidx.space/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aidx.space/"/>
   </url>
   <url>
-    <loc>https://dmirii.github.io/dash_ai/zh/</loc>
+    <loc>https://aidx.space/zh/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aidx.space/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aidx.space/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://aidx.space/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aidx.space/"/>
   </url>
   <url>
-    <loc>https://dmirii.github.io/dash_ai/llms.txt</loc>
+    <loc>https://aidx.space/ru/forecast.md</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aidx.space/en/forecast.md</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aidx.space/zh/forecast.md</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aidx.space/llms.txt</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
   <url>
-    <loc>https://dmirii.github.io/dash_ai/llms-full.txt</loc>
+    <loc>https://aidx.space/llms-full.txt</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://aidx.space/forecast.jsonld</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://aidx.space/embed-example.html</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>

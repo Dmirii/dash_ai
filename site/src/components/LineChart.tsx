@@ -131,6 +131,36 @@ export function LineChart({
 
   return (
     <div className="relative w-full">
+      {/* Crawlers and screen readers get the numbers; the visual reader gets the
+          chart. It is the same data, so it cannot disagree with the picture. */}
+      <table className="sr-only">
+        <caption>{series.map((s) => s.label).join(" · ")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{lang === "zh" ? "月份" : lang === "en" ? "month" : "месяц"}</th>
+            {visible.map((s) => (
+              <th key={`th-${s.key}`} scope="col">
+                {s.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {months.map((month) => (
+            <tr key={`row-${month}`}>
+              <th scope="row">{formatMonth(`${month}-01`, lang)}</th>
+              {visible.map((s, i) => {
+                const value = lookup[i].get(month);
+                return (
+                  <td key={`cell-${s.key}-${month}`}>
+                    {typeof value === "number" ? (Math.abs(value) >= 1000 ? Math.round(value) : value.toFixed(1)) : ""}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <svg
         viewBox={`0 0 ${W} ${height}`}
         className="w-full"

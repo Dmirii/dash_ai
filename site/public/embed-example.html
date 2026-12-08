@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <title>AIDX — как встроить индекс на свой сайт</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #05080d; color: #e7edf6; font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+      h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
+      h2 { font-size: 17px; margin: 32px 0 8px; }
+      p { color: #b7c2d1; }
+      code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+      pre { background: #0a0f17; border: 1px solid #1b2432; border-radius: 10px; padding: 12px 14px; overflow-x: auto; color: #d7e2f0; }
+      table { border-collapse: collapse; width: 100%; font-size: 13px; }
+      th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1b2432; }
+      th { color: #7d8da6; font-weight: 500; }
+      a { color: #6aa9ff; }
+      .hint { font-size: 12px; color: #7d8da6; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Встроить AIDX на свой сайт</h1>
+      <p>
+        Индекс обновляется ежедневно из открытых источников. Вставить его можно одной строкой:
+        виджет рисуется в iframe, не добавляет вашему сайту ни CSS, ни зависимостей и не замедляет
+        загрузку страницы.
+      </p>
+
+      <h2>Что получится</h2>
+      <div class="aidx-widget" data-lang="ru" data-metric="index" data-theme="dark"></div>
+
+      <h2>Код для вставки</h2>
+      <pre>&lt;div class="aidx-widget" data-lang="ru"&gt;&lt;/div&gt;
+&lt;script src="https://aidx.space/widget.js" async&gt;&lt;/script&gt;</pre>
+      <p class="hint">
+        Скрипт подключается один раз на страницу и сам находит все <code>.aidx-widget</code>.
+        Если элементов нет — ничего не происходит.
+      </p>
+
+      <h2>Настройки</h2>
+      <table>
+        <tr><th>параметр</th><th>значения</th><th>по умолчанию</th></tr>
+        <tr><td><code>data-lang</code></td><td><code>ru</code>, <code>en</code>, <code>zh</code></td><td>язык страницы, иначе <code>ru</code></td></tr>
+        <tr><td><code>data-metric</code></td><td><code>index</code>, <code>attention</code>, <code>adoption</code>, <code>innovation</code></td><td><code>index</code></td></tr>
+        <tr><td><code>data-theme</code></td><td><code>dark</code>, <code>light</code></td><td><code>dark</code></td></tr>
+        <tr><td><code>data-width</code>, <code>data-height</code></td><td>любая CSS-длина</td><td><code>100%</code>, <code>210px</code></td></tr>
+      </table>
+
+      <h2>Примеры</h2>
+      <pre>&lt;!-- английская версия, светлая тема --&gt;
+&lt;div class="aidx-widget" data-lang="en" data-theme="light"&gt;&lt;/div&gt;
+
+&lt;!-- только слой внедрения, компактный --&gt;
+&lt;div class="aidx-widget" data-metric="adoption" data-height="170px"&gt;&lt;/div&gt;</pre>
+
+      <h2>Данные и лицензия</h2>
+      <p>
+        Числа те же, что на <a href="/ru/">полном дашборде</a>: машиночитаемые файлы лежат на
+        <a href="/data/index.json">/data/index.json</a>, описание для краулеров и ИИ-агентов —
+        <a href="/llms.txt">/llms.txt</a>. Лицензия данных CC BY 4.0: можно использовать с ссылкой
+        на <a href="/">aidx.space</a>.
+      </p>
+    </main>
+    <script src="./widget.js" async></script>
+  </body>
+</html>

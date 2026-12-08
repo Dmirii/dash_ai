@@ -21,6 +21,6 @@
 - 2025-07-09 — NVIDIA — первая компания с капитализацией $4 трлн
 - 2025-06-13 — Удары Израиля по Ирану: эскалация и нефть
 
-Данные: [index.json](https://dmirii.github.io/dash_ai/data/index.json), [meta.json](https://dmirii.github.io/dash_ai/data/meta.json), [events.json](https://dmirii.github.io/dash_ai/data/events.json), [llms.txt](https://dmirii.github.io/dash_ai/llms.txt).
+Данные: [index.json](https://aidx.space/data/index.json), [meta.json](https://aidx.space/data/meta.json), [events.json](https://aidx.space/data/events.json), [llms.txt](https://aidx.space/llms.txt).
 
 Методика 0.1.0, лицензия CC BY 4.0.

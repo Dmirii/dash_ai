@@ -39,5 +39,9 @@ Allow: /
 User-agent: MistralAI-User
 Allow: /
 
-# Machine-readable entry point for LLM agents.
-# See /llms.txt
+User-agent: Googlebot
+Allow: /
+
+# Machine-readable entry point for LLM agents and for the forecast pages.
+# See /llms.txt and /ru/forecast.md
+Sitemap: https://aidx.space/sitemap.xml

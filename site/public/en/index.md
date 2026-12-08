@@ -21,6 +21,6 @@ Recent events:
 - 2025-07-09 — NVIDIA is the first $4T company
 - 2025-06-13 — Israel strikes Iran: escalation and oil
 
-Data: [index.json](https://dmirii.github.io/dash_ai/data/index.json), [meta.json](https://dmirii.github.io/dash_ai/data/meta.json), [events.json](https://dmirii.github.io/dash_ai/data/events.json), [llms.txt](https://dmirii.github.io/dash_ai/llms.txt).
+Data: [index.json](https://aidx.space/data/index.json), [meta.json](https://aidx.space/data/meta.json), [events.json](https://aidx.space/data/events.json), [llms.txt](https://aidx.space/llms.txt).
 
 Методика 0.1.0, лицензия CC BY 4.0.
