@@ -70,6 +70,7 @@ jobs:
           git add pipeline/data site/public
           if git diff --cached --quiet; then
             echo "no data changes"
+            echo "DATA_PUSHED=0" >> "$GITHUB_ENV"
             exit 0
           fi
           git commit -m "data: refresh $(date -u +%Y-%m-%d)"
@@ -88,6 +89,18 @@ jobs:
             echo "::error::could not push the refreshed data after 3 attempts"
             exit 1
           fi
+          echo "DATA_PUSHED=1" >> "$GITHUB_ENV"
+
+      # A push made with the default GITHUB_TOKEN does not start another
+      # workflow, so the refresh has to ask for the deploy explicitly — otherwise
+      # the page keeps serving the numbers from before the collection. Asking
+      # unconditionally is deliberate: a manual deploy uploads the same payload,
+      # and it keeps the site current even when nothing changed.
+      - name: Trigger deploy
+        if: ${{ success() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --ref main
 
       - name: Summary
         run: |
