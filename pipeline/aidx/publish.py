@@ -129,6 +129,9 @@ def build() -> list[pathlib.Path]:
         "## Optional",
         "",
         f"- [llms-full.txt]({SITE}/llms-full.txt) — расширенная версия с рядами и событиями",
+        f"- [data/manifest.json]({SITE}/data/manifest.json) — манифест: все файлы, их "
+        f"назначение и дата обновления",
+        f"- [methodology.md]({SITE}/methodology.md) — как считается индекс",
         f"- [widget.js]({SITE}/widget.js) — виджет для сторонних сайтов, "
         f"пример: [embed-example.html]({SITE}/embed-example.html)",
         f"- [Репозиторий](https://github.com/Dmirii/dash_ai)",
@@ -198,6 +201,123 @@ def build() -> list[pathlib.Path]:
     ]
     write("llms-full.txt", "\n".join(detail) + "\n")
 
+    # ---------------------------------------------------------- data/manifest.json
+    # A crawler that finds one file should not have to guess the rest. This is the
+    # entry point llms.txt points at: what exists, what it means, when it changed.
+    datasets = [
+        ("index.json", "index", "Сводный индекс, ряд по месяцам и последнее значение", "Composite index, monthly series and the latest value", "综合指数、月度序列与最新值"),
+        ("forecast.json", "forecast", "Прогноз на три месяца с интервалами и бэктестом", "Three-month forecast with intervals and backtest", "三个月预测、区间与回测"),
+        ("components.json", "components", "Сырые ряды по каждой метрике", "Raw series for every metric", "各项指标的原始序列"),
+        ("market.json", "market", "Рыночный контекст: биткойн, курс, акции", "Market context: bitcoin, FX, equities", "市场背景：比特币、汇率、股票"),
+        ("events.json", "events", "Таймлайн событий с источниками", "Event timeline with sources", "带来源的事件时间线"),
+        ("meta.json", "meta", "Источники, веса и описание методики", "Sources, weights and methodology", "来源、权重与方法说明"),
+    ]
+    manifest = {
+        "name": "AIDX — open AI development and adoption index",
+        "description": {
+            "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание, внедрение, инновации. Считается из открытых источников, обновляется ежедневно.",
+            "en": "An open index of how far AI has entered daily life: attention, adoption, innovation. Computed from open sources, updated daily.",
+            "zh": "衡量人工智能融入生活程度的开放指数：关注度、普及度、创新。由公开数据源计算，每日更新。",
+        },
+        "homepage": f"{SITE}/",
+        "languages": list(LANGS),
+        "methodology_version": config.METHODOLOGY_VERSION,
+        "license": "CC BY 4.0",
+        "attribution": "AIDX — aidx.space, CC BY 4.0",
+        "generated_at": meta.get("generated_at"),
+        "headline": {
+            "date": summary.get("date"),
+            "value": summary.get("value"),
+            "provisional": (summary.get("provisional") or {}).get("value"),
+        },
+        "datasets": [
+            {
+                "path": f"data/{name}",
+                "url": f"{SITE}/data/{name}",
+                "id": key,
+                "description": {"ru": ru, "en": en, "zh": zh},
+            }
+            for name, key, ru, en, zh in datasets
+        ],
+        "text": [
+            {"path": "llms.txt", "url": f"{SITE}/llms.txt", "description": "short machine brief"},
+            {"path": "llms-full.txt", "url": f"{SITE}/llms-full.txt", "description": "full machine brief with series and events"},
+            {"path": "forecast.jsonld", "url": f"{SITE}/forecast.jsonld", "description": "schema.org Dataset"},
+            {"path": "methodology.md", "url": f"{SITE}/methodology.md", "description": "how the index is computed"},
+        ],
+        "widget": {"script": f"{SITE}/widget.js", "example": f"{SITE}/embed-example.html"},
+        "sitemap": f"{SITE}/sitemap.xml",
+    }
+    write("data/manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+
+    # ---------------------------------------------------------- methodology.md
+    # A single page that explains the number, so that "verified" means something
+    # to a reader who never opens the repository.
+    pillar_rows = []
+    for pid, pillar in pillars.items():
+        for mid, weight in pillar.get("metrics", {}).items():
+            info = meta.get("metrics", {}).get(mid, {})
+            label = (info.get("label") or {}).get("ru", mid)
+            source = info.get("source") or "—"
+            pillar_rows.append(
+                f"| {pillar.get('label', {}).get('ru', pid)} | {label} | {weight:.2f} "
+                f"| {pillar.get('weight', 0):.2f} | {source} |"
+            )
+    note = (index.get("normalization") or {}).get("note", "")
+    method = [
+        f"# Методика AIDX {config.METHODOLOGY_VERSION}",
+        "",
+        "Индекс отвечает на один вопрос: насколько ИИ уже вошёл в жизнь, по сравнению "
+        "с собственной историей каждого источника. Он не измеряет пользу или вред ИИ "
+        "и не сравнивает страны.",
+        "",
+        "## Что складывается",
+        "",
+        "| слой | метрика | вес метрики | вес слоя | источник |",
+        "| --- | --- | --- | --- | --- |",
+        *pillar_rows,
+        "",
+        "Вес метрики действует внутри слоя, вес слоя — между слоями. Пустой слой не "
+        "участвует, а веса доступных слоёв перенормируются: поэтому значение не равно "
+        "жёсткой сумме 0.3/0.4/0.3, пока слой не собран.",
+        "",
+        "## Как считается",
+        "",
+        "1. Каждый ряд приводится к 0–100 робастной min-max нормализацией по 5-му и "
+        "95-му процентилям его собственной истории: 100 означает «на историческом "
+        "максимуме», а не «лучше всех».",
+        "2. Метрики складываются в слой по своим весам, слои — в итог.",
+        "3. Итог — средневзвешенное значение по доступным слоям, округлённое до 0.1.",
+        "",
+        f"Формула нормализации: {note}",
+        "",
+        "## Что индекс не делает",
+        "",
+        "- не ранжирует страны и компании;",
+        "- не предсказывает будущее: прогноз публикуется отдельно и честно "
+        "сообщает, что не лучше случайного блуждания, пока это так;",
+        "- не скрывает пробелы: месяц, где не все источники отдали данные, "
+        "помечается как предварительный, а не становится главным значением;",
+        "- не сглаживает: ряд месячный, вклад каждого слоя показан в разбивке.",
+        "",
+        "## Проверяемость",
+        "",
+        "- исходные ряды: [/data/components.json](/data/components.json);",
+        "- итог и последнее значение: [/data/index.json](/data/index.json);",
+        "- прогноз, интервалы и бэктест: [/data/forecast.json](/data/forecast.json) "
+        "и [/ru/forecast.md](/ru/forecast.md);",
+        "- описание для машин: [/llms-full.txt](/llms-full.txt) и "
+        "[/data/manifest.json](/data/manifest.json);",
+        "- код и история: https://github.com/Dmirii/dash_ai.",
+        "",
+        "## Лицензия",
+        "",
+        f"Данные — CC BY 4.0, ссылка на {SITE}. При использовании укажите версию "
+        f"методики ({config.METHODOLOGY_VERSION}) и дату генерации.",
+        "",
+    ]
+    write("methodology.md", "\n".join(method))
+
     # ------------------------------------------------------------- sitemap.xml
     today = dt.date.today().isoformat()
     urls = []
@@ -217,7 +337,14 @@ def build() -> list[pathlib.Path]:
             f"  <url>\n    <loc>{SITE}/{lang}/forecast.md</loc>\n    <lastmod>{today}</lastmod>\n"
             f"    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>"
         )
-    for name in ["llms.txt", "llms-full.txt", "forecast.jsonld", "embed-example.html"]:
+    for name in [
+        "llms.txt",
+        "llms-full.txt",
+        "forecast.jsonld",
+        "embed-example.html",
+        "methodology.md",
+        "data/manifest.json",
+    ]:
         urls.append(f"  <url>\n    <loc>{SITE}/{name}</loc>\n    <lastmod>{today}</lastmod>\n  </url>")
     write(
         "sitemap.xml",

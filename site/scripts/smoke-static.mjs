@@ -51,6 +51,21 @@ const checks = [
     return data["@type"] === "Dataset" && Array.isArray(data.citation) && data.citation.length > 0;
   })()],
   ["embed assets are shipped", exists("widget.js") && exists("embed-example.html")],
+  // the manifest is the entry point for a crawler that finds exactly one file
+  ["manifest lists every dataset that exists", (() => {
+    const manifest = JSON.parse(read("data/manifest.json"));
+    return (
+      manifest.datasets.length >= 6 &&
+      manifest.datasets.every((d) => exists(d.path)) &&
+      manifest.datasets.every((d) => d.description.ru && d.description.en && d.description.zh) &&
+      manifest.headline.value > 0
+    );
+  })()],
+  ["methodology page is reachable from the sitemap", (() => {
+    const sitemap = read("sitemap.xml");
+    return sitemap.includes("/methodology.md") && read("methodology.md").length > 1200;
+  })()],
+  ["llms.txt points at the manifest", read("llms.txt").includes("data/manifest.json")],
   // On the Pages mirror the site lives under /dash_ai/, so a root-absolute href
   // in a static page escapes the site entirely.
   ["example page uses absolute links", !/(?:href|src)="\/(?!\/)/.test(read("embed-example.html"))],
