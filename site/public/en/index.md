@@ -1,10 +1,10 @@
 # AIDX — AI development and adoption index
 
-Current value: **68.8 / 100** (2026-11-01).
+Current value: **53.7 / 100** (2026-11-01).
 
 Layers:
 
-- Attention: 58.8 (вес/weight 0.30)
+- Attention: 23.5 (вес/weight 0.30)
 - Adoption: 76.4 (вес/weight 0.40)
 - Innovation: — (вес/weight 0.30)
 
