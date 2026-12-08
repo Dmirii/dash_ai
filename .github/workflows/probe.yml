@@ -2,6 +2,7 @@ name: probe
 on: workflow_dispatch
 permissions:
   contents: read
+  actions: write
 jobs:
   probe:
     runs-on: ubuntu-latest
