@@ -62,6 +62,13 @@ const checks = [
     !forecast.available || text.includes(String(forecast.points.at(-1).value.toFixed(1))),
   ],
   ["sets the iframe document language", window.document.documentElement.lang === "ru"],
+  // an iframe hosted on someone else's page resolves relative links against that
+  // page, so every link out of the widget must be absolute
+  ["links out of the iframe are absolute", (() => {
+    const href = container.querySelector("a")?.getAttribute("href") ?? "";
+    return /^https?:\/\//.test(href);
+  })()],
+  ["no raw i18n keys in the widget", !/\b(kpi|embed|state|chart)\.[a-z_]+\b/i.test(text)],
 ];
 
 let failed = 0;

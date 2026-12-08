@@ -51,6 +51,9 @@ const checks = [
     return data["@type"] === "Dataset" && Array.isArray(data.citation) && data.citation.length > 0;
   })()],
   ["embed assets are shipped", exists("widget.js") && exists("embed-example.html")],
+  // On the Pages mirror the site lives under /dash_ai/, so a root-absolute href
+  // in a static page escapes the site entirely.
+  ["example page uses absolute links", !/(?:href|src)="\/(?!\/)/.test(read("embed-example.html"))],
   ["widget loader is small", read("widget.js").length < 8000],
   // The loader must work on the domain and on the /dash_ai/ mirror: it derives
   // both the embed URL and the data base from its own <script src>.

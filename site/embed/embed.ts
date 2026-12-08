@@ -183,14 +183,14 @@ function kpi(value: string, change: number | null, color: string) {
   }
   const dot = el("span", { width: "6px", height: "6px", borderRadius: "50%", background: color, display: "inline-block" });
   const caption = el("div", { display: "flex", alignItems: "center", gap: "6px", marginTop: "2px", color: palette.muted, fontSize: "10px" });
-  caption.append(dot, el("span", {}, t("kpi.mom")));
+  caption.append(dot, el("span", {}, t("kpi.month")));
   row.append(caption);
   return row;
 }
 
 async function main() {
   const mount = document.getElementById("root")!;
-  const home = `${location.origin}${base}${lang}/`;
+  const home = new URL(`${base}${lang}/`, location.origin).toString();
   try {
     const [index, forecast] = await Promise.all([load<Payload>("index"), load<ForecastPayload>("forecast")]);
 
@@ -207,7 +207,11 @@ async function main() {
     const body: HTMLElement[] = [
       header(t("kpi.index"), t("embed.badge"), color),
       kpi(fmt(value), isIndex ? index.summary.mom_change : null, color),
-      el("div", { display: "flex", justifyContent: "space-between", color: palette.muted, fontSize: "10px", marginTop: "1px" }, month(index.summary.date)),
+      el(
+        "div",
+        { display: "flex", justifyContent: "space-between", color: palette.muted, fontSize: "10px", marginTop: "1px" },
+        month(index.summary.date),
+      ),
     ];
 
     const spark = sparkline(points.slice(-60), color);
@@ -246,7 +250,10 @@ async function main() {
     mount.append(card(body, home));
   } catch (error) {
     mount.append(
-      card([el("div", { fontSize: "12px", color: palette.muted }, `AIDX: ${String(error)}`)], "https://aidx.space"),
+      card(
+        [el("div", { fontSize: "12px", color: palette.muted }, `AIDX: ${String(error)}`)],
+        new URL(base, location.origin).toString(),
+      ),
     );
   }
 }
