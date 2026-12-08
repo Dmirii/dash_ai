@@ -6,7 +6,9 @@ import type { Dataset, TimelineEvent } from "./types";
 import { LineChart, Sparkline } from "./components/LineChart";
 import { BarList, HeatStrip, Waterfall } from "./components/Charts";
 
-const LANG_RE = /^\/(ru|en|zh)(\/|$)/;
+// The app is served from a base path (/dash_ai/ on Pages), so the language is
+// the last meaningful segment, not the first character of the path.
+const LANG_RE = /\/(ru|en|zh)(\/|$)/;
 
 function detectLang(): Lang {
   const fromPath = window.location.pathname.match(LANG_RE)?.[1] as Lang | undefined;
@@ -100,13 +102,17 @@ export default function App() {
 
   const waterfallItems = useMemo(() => {
     if (!indexPayload || !summary) return [];
-    return Object.entries(indexPayload.pillars)
-      .filter(([pid]) => typeof summary.pillars[pid] === "number")
-      .map(([pid, pillar]) => ({
-        label: pillar.label[lang] ?? pid,
-        value: (summary.pillars[pid] as number) * pillar.weight,
-        color: PILLAR_COLORS[pid] ?? "#94a3b8",
-      }));
+    const entries = Object.entries(indexPayload.pillars).filter(
+      ([pid]) => typeof summary.pillars[pid] === "number",
+    );
+    // The index renormalises weights over the pillars that actually have data,
+    // so contributions must use the same normalisation or they will not add up.
+    const weightSum = entries.reduce((acc, [, pillar]) => acc + pillar.weight, 0) || 1;
+    return entries.map(([pid, pillar]) => ({
+      label: pillar.label[lang] ?? pid,
+      value: ((summary.pillars[pid] as number) * pillar.weight) / weightSum,
+      color: PILLAR_COLORS[pid] ?? "#94a3b8",
+    }));
   }, [data, summary, lang]);
 
   const attentionSeries = useMemo(() => {
@@ -270,7 +276,7 @@ export default function App() {
                   momPositive ? "bg-adoption/15 text-adoption" : "bg-risk/15 text-risk"
                 }`}
               >
-                {momPositive ? "▲" : "▼"} {Math.abs(summary.mom_change ?? 0).toFixed(1)}
+                {(summary.mom_change ?? 0) >= 0 ? `+${(summary.mom_change ?? 0).toFixed(1)}` : (summary.mom_change ?? 0).toFixed(1)}
               </span>
             </div>
             <div className="mt-3">
@@ -561,7 +567,7 @@ export default function App() {
                 )}
                 {data.forecast.backtest && (
                   <span className="numeric text-muted">
-                    {t("chart.forecast.mae")}: {data.forecast.backtest.mae_drift} / {data.forecast.backtest.mae_random_walk}
+                    {t("chart.forecast.mae")}: {data.forecast.backtest.mae_trend} / {data.forecast.backtest.mae_random_walk}
                   </span>
                 )}
               </div>

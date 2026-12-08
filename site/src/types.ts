@@ -130,7 +130,7 @@ export interface Forecast {
   method?: string;
   backtest?: {
     points: number;
-    mae_drift: number | null;
+    mae_trend: number | null;
     mae_random_walk: number | null;
     beats_random_walk: boolean;
   };
