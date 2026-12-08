@@ -72,7 +72,9 @@ const ru: Dict = {
   "table.col.points": "точек",
   "table.col.spark": "динамика",
   "state.partial.title": "Индекс пока неполный.",
-  "state.partial.body": "Слои «Внедрение» и «Инновации» подключаются: источники npm, PyPI, Hugging Face и OpenAlex уже в пайплайне, значения появятся после первого полного сбора. До этого значение считается по доступным слоям, а их веса перенормируются — это видно в разбивке ниже.",
+  "state.partial.body":
+    "Часть слоёв ещё не собрана: пустые слои ({layers}) не участвуют, а веса доступных перенормируются на 1 — это видно в разбивке ниже. Источники уже в пайплайне, значения появятся после полного сбора.",
+  "state.partial.empty": "нет данных",
   "chart.index.note_partial": "Пока часть слоёв пуста, их веса перенормируются на доступные — поэтому значение не равно сумме 0.3/0.4/0.3.",
   "pillar.attention": "Внимание",
   "pillar.adoption": "Внедрение",
@@ -261,7 +263,8 @@ const en: Dict = {
     "0–100 scale: robust min-max against 5–95th percentiles of each metric's own history.",
   "state.partial.title": "The index is not complete yet.",
   "state.partial.body":
-    "The adoption and innovation layers are still being wired: npm, PyPI, Hugging Face and OpenAlex sources are already in the pipeline and will report after the first full collection. Until then the value is computed from the layers that do have data, with their weights renormalised — the breakdown below shows it.",
+    "Some layers are not collected yet: empty layers ({layers}) are left out and the weights of the others are renormalised to 1 — the breakdown below shows it. The sources are already in the pipeline and will report after a full collection.",
+  "state.partial.empty": "no data yet",
   "chart.index.note_partial":
     "While some layers are empty, their weights are renormalised onto the available ones, so the value is not the plain 0.3/0.4/0.3 combination.",
 
@@ -422,7 +425,9 @@ const zh: Dict = {
   "table.col.points": "数据点",
   "table.col.spark": "走势",
   "state.partial.title": "指数尚未完整。",
-  "state.partial.body": "「普及度」与「创新力」两层正在接入：npm、PyPI、Hugging Face 与 OpenAlex 已在管道中，首次完整采集后会出现数值。在此之前，数值按可用层计算并重新归一化权重——下方分解可查看细节。",
+  "state.partial.body":
+    "部分层尚未采集：空层（{layers}）不参与计算，可用层的权重重新归一化到 1——下方分解可见。数据源已接入管道，完整采集后会出现数值。",
+  "state.partial.empty": "暂无数据",
   "chart.index.note_partial": "部分层为空时，其权重会按可用层重新归一化，因此数值目前不是 0.3/0.4/0.3 的组合。",
   "pillar.attention": "关注度",
   "pillar.adoption": "普及度",

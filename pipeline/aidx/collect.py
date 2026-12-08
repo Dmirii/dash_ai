@@ -65,10 +65,38 @@ def run(only: list[str] | None = None) -> dict[str, int]:
         except Exception as exc:  # noqa: BLE001 - one broken source is survivable
             print(f"  !! {metric_id}: {type(exc).__name__}: {exc}", file=sys.stderr)
             continue
+        if fresh:
+            # The running month is a partial sum (a few days of downloads look
+            # like a collapse) and several sources date their last point to the
+            # current month. Keep the series to completed months only.
+            this_month = TODAY[:7]
+            stale = [k for k in fresh if k[:7] >= this_month]
+            for key in stale:
+                fresh.pop(key)
+            if stale:
+                print(f"  .. dropped the running month {this_month} (partial)", file=sys.stderr)
         if not fresh:
             print(f"  .. no data for {metric_id}", file=sys.stderr)
             continue
         merged = store.merge(metric_id, fresh)
+        # A dropped point is worse than a stale one: a walk that quietly loses
+        # its first months breaks the correlation scan, a wrong one only skews it.
+        existing = store.load(metric_id)
+        lost = sorted(set(existing) - set(merged))
+        if lost and len(existing) >= 24:
+            print(
+                f"  !! {metric_id}: refresh would drop {len(lost)} stored month(s) "
+                f"({lost[0][:7]} .. {lost[-1][:7]}), keeping the stored series",
+                file=sys.stderr,
+            )
+            continue
+        if len(existing) >= 24 and len(merged) < 0.9 * len(existing):
+            print(
+                f"  !! {metric_id}: refresh would drop {len(existing) - len(merged)} "
+                f"of {len(existing)} months, keeping the stored series",
+                file=sys.stderr,
+            )
+            continue
         store.save(metric_id, merged)
         report[metric_id] = len(fresh)
         print(f"  +{len(fresh)} points, {len(merged)} total", flush=True)
