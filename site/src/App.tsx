@@ -816,7 +816,8 @@ function EventRow({ event, lang, t }: { event: TimelineEvent; lang: Lang; t: (ke
           )}
           {typeof event.change_after === "number" && (
             <span>
-              {t("events.detail.after")}: <span className={`numeric ${event.change_after >= 0 ? "text-adoption" : "text-risk"}`}>{event.change_after > 0 ? "+" : ""}{event.change_after.toFixed(1)}%</span>
+              {t("events.detail.after").replace("{n}", String(event.change_after_months ?? 3))}:{" "}
+              <span className={`numeric ${event.change_after >= 0 ? "text-adoption" : "text-risk"}`}>{event.change_after > 0 ? "+" : ""}{event.change_after.toFixed(1)}%</span>
             </span>
           )}
         </div>

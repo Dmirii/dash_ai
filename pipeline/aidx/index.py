@@ -549,7 +549,9 @@ def event_study(index_payload: dict, events: list[dict], window: int = 3) -> lis
             if value is not None:
                 following.append(value)
         if following:
-            # cumulative change over the following months, in percent
+            # Change accumulated over the months that actually follow the event.
+            # Early events have a full 3-month window; the latest ones have one
+            # or two months and must not be compared as if they had three.
             event["change_after"] = round(100 * (math.exp(sum(following)) - 1), 1)
             event["change_after_months"] = len(following)
     return events
