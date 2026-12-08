@@ -303,6 +303,12 @@ export default function App() {
           {Object.entries(data.index.pillars).map(([pid, pillar]) => {
             const value = summary.pillars[pid];
             const hasValue = typeof value === "number";
+            // The rationale belongs to the weighting as a whole, not to each
+            // layer card: printing it on all three cards is noise.
+            const firstWithValue = Object.keys(data.index.pillars).find(
+              (id) => typeof summary.pillars[id] === "number",
+            );
+            const showRationale = indexPayload?.variant && (hasValue || pid === firstWithValue);
             return (
               <div key={pid} className="card tile p-5">
                 <div className="flex items-center justify-between">
@@ -322,7 +328,7 @@ export default function App() {
                 {!hasValue && (
                   <p className="mt-1.5 text-[11px] leading-relaxed text-muted/70">{t("state.pillar_pending")}</p>
                 )}
-                {indexPayload?.variant && (
+                {showRationale && (
                   <p className="mt-2 border-t border-line/60 pt-2 text-[10px] leading-relaxed text-muted/70">
                     <span className="sr-only">{t("pillar.variant_note")}: </span>
                     {indexPayload.variant.rationale?.[lang] ?? indexPayload.variant.rationale?.en}
