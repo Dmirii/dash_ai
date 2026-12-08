@@ -81,7 +81,7 @@ def by_id(variant_id: str | None) -> dict:
     return VARIANTS[0]
 
 
-def ensemble_summary(per_variant: dict[str, dict]) -> dict:
+def ensemble_summary(per_variant: dict[str, dict], partial: bool = False) -> dict:
     """Spread of the latest value across variants, per pillar and overall."""
     latest_values = {
         variant_id: (payload.get("summary") or {}).get("value")
@@ -100,7 +100,15 @@ def ensemble_summary(per_variant: dict[str, dict]) -> dict:
         "median": round(ordered[len(ordered) // 2], 2),
         "spread": round(spread, 2),
         "spread_relative": round(100 * spread / (sum(ordered) / len(ordered)), 1),
+        # A spread of zero while a pillar is still empty means the variants are
+        # not being tested at all — that is "not enough data", not "robust".
         "verdict": (
-            "robust" if spread < 10 else "sensitive" if spread < 25 else "weight_dependent"
+            "insufficient"
+            if partial or spread < 1e-9
+            else "robust"
+            if spread < 10
+            else "sensitive"
+            if spread < 25
+            else "weight_dependent"
         ),
     }

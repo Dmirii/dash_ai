@@ -51,7 +51,7 @@ export interface MethodsPayload {
     median: number;
     spread: number;
     spread_relative: number;
-    verdict: "robust" | "sensitive" | "weight_dependent";
+    verdict: "robust" | "sensitive" | "weight_dependent" | "insufficient";
   };
   note: string;
 }

@@ -70,7 +70,7 @@ def build(generated_at: dt.datetime | None = None) -> dict[str, pathlib.Path]:
     for variant in methods.VARIANTS:
         payload = built if variant["id"] == "balanced" else index_mod.build(variant["id"])
         per_variant[variant["id"]] = payload
-    ensemble = methods.ensemble_summary(per_variant)
+    ensemble = methods.ensemble_summary(per_variant, partial=bool((built.get("summary") or {}).get("partial")))
 
     method_payload = {
         "default": "balanced",

@@ -338,7 +338,9 @@ export default function App() {
                     ? "bg-adoption/15 text-adoption"
                     : data.methods.ensemble.verdict === "sensitive"
                       ? "bg-attention/15 text-attention"
-                      : "bg-risk/15 text-risk"
+                      : data.methods.ensemble.verdict === "insufficient"
+                        ? "bg-white/8 text-muted"
+                        : "bg-risk/15 text-risk"
                 }`}
               >
                 {t(`ens.${data.methods.ensemble.verdict}`)}

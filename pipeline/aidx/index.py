@@ -175,12 +175,12 @@ def build(variant_id: str | None = None) -> dict:
             }
         )
 
-    # keep only rows that carry the composite value; the newest month is
-    # partial by definition (the API returns a month in progress) so it is
-    # excluded until the collector has seen it complete.
-    series = [r for r in rows if r["value"] is not None][:-1] or [
-        r for r in rows if r["value"] is not None
-    ]
+    # A month is partial only while the calendar month is still running; the
+    # collectors already skip it, but seeded data may contain it.
+    current = _today_month()
+    series = [r for r in rows if r["value"] is not None and r["date"] < current]
+    if not series:
+        series = [r for r in rows if r["value"] is not None][:-1]
     latest = series[-1] if series else None
 
     summary: dict = {}
@@ -226,6 +226,13 @@ def build(variant_id: str | None = None) -> dict:
         },
         "normalization": config.NORMALIZATION,
     }
+
+
+def _today_month() -> str:
+    import datetime as dt
+
+    today = dt.date.today()
+    return f"{today.year:04d}-{today.month:02d}-01"
 
 
 def _latest_month(metrics: dict[str, dict[str, float]]) -> str:
@@ -290,10 +297,11 @@ def regional() -> dict:
             values = [scores[month] for scores in per_metric.values() if month in scores]
             if values:
                 rows.append([month, round(sum(values) / len(values), 2)])
+        current = _today_month()
         out["regions"][region_id] = {
             "label": region["label"],
             "metrics": list(region["metrics"]),
-            "points": rows[:-1] if len(rows) > 1 else rows,  # drop the partial month
+            "points": [row for row in rows if row[0] < current],
         }
     return out
 
@@ -535,9 +543,15 @@ def event_study(index_payload: dict, events: list[dict], window: int = 3) -> lis
         sd = stdev(window_values)
         event["window_mean"] = round(mu, 2)
         event["z_in_window"] = round((base - mu) / sd, 2) if sd else None
-        surprises = [c for m, c in gaps if _month_distance(month, m) <= 1 and m != month]
-        if surprises:
-            event["change_after"] = round((changes.get(month, 0) + sum(surprises) / len(surprises)) * 100, 1)
+        following = []
+        for step in (1, 2, 3):
+            value = changes.get(_shift(month, step))
+            if value is not None:
+                following.append(value)
+        if following:
+            # cumulative change over the following months, in percent
+            event["change_after"] = round(100 * (math.exp(sum(following)) - 1), 1)
+            event["change_after_months"] = len(following)
     return events
 
 
