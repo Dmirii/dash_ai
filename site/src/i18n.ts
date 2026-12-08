@@ -21,7 +21,7 @@ const ru: Dict = {
   "hero.cta.method": "Как считается",
 
   "embed.badge": "открытый индекс",
-  "embed.forecast": "прогноз",
+  "embed.forecast": "прогноз на",
   "embed.beats": "лучше random walk",
   "embed.loses": "не лучше random walk",
   "kpi.index": "AIDX",
@@ -209,7 +209,7 @@ const en: Dict = {
   "hero.cta.method": "How it is built",
 
   "embed.badge": "open index",
-  "embed.forecast": "forecast",
+  "embed.forecast": "forecast for",
   "embed.beats": "beats random walk",
   "embed.loses": "does not beat random walk",
   "kpi.index": "AIDX",
