@@ -12,5 +12,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -x
-          gh --version || true
-          gh workflow run deploy.yml --ref main && echo TRIGGER_OK || echo TRIGGER_DENIED
+          out=$(gh workflow run deploy.yml --ref main 2>&1) && rc=0 || rc=$?
+          msg=$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-400)
+          echo "::error title=probe rc=${rc}::trigger message: ${msg}"
