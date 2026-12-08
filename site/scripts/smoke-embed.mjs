@@ -10,6 +10,10 @@ import { basename, join } from "node:path";
 import { createRequire } from "node:module";
 import { JSDOM } from "jsdom";
 
+// The widget is rendered in the *visitor's* timezone, which is not the author's:
+// the live card showed "сент." for the October headline exactly because of that.
+process.env.TZ = "America/New_York";
+
 const root = process.cwd();
 const work = join(root, ".smoke");
 mkdirSync(work, { recursive: true });

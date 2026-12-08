@@ -1,3 +1,4 @@
+import { formatMonth } from "../lib";
 import type { Lang } from "../i18n";
 import type { Forecast, IndexSummary } from "../types";
 
@@ -37,9 +38,7 @@ export function ForecastSummary({
           {forecast.points.map((point) => (
             <tr key={point.date} className="border-t border-line/50">
               <th scope="row" className="py-1 text-left font-normal text-fg/85">
-                {new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : lang, { month: "short", year: "numeric" }).format(
-                  new Date(`${point.date.slice(0, 7)}-01T00:00:00Z`),
-                )}
+                {formatMonth(point.date, lang)}
               </th>
               <td className="numeric py-1 text-right text-fg">{point.value.toFixed(1)}</td>
               <td className="numeric py-1 text-right text-muted">
