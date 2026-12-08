@@ -1,4 +1,4 @@
-import type { Lang } from "../i18n";
+import { translate, type Lang } from "../i18n";
 import type { MatrixPayload } from "../types";
 
 /**
@@ -63,9 +63,7 @@ export function CorrelationMatrix({ data, lang }: { data: MatrixPayload; lang: L
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[10px] leading-relaxed text-muted/80">
-        {data.note}
-      </p>
+      <p className="mt-2 text-[10px] leading-relaxed text-muted/80">{translate(lang, "matrix.note")}</p>
     </div>
   );
 }

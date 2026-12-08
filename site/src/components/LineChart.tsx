@@ -23,6 +23,8 @@ interface Props {
   formatTooltip?: (values: Record<string, number>, month: string) => ReactNode;
   yFormat?: (value: number) => string;
   ticks?: number;
+  /** Show only the last N months: a seven-year index is unreadable at page width. */
+  window?: number;
 }
 
 const PAD = { top: 16, right: 16, bottom: 26, left: 44 };
@@ -39,27 +41,37 @@ export function LineChart({
   formatTooltip,
   yFormat,
   ticks = 5,
+  window,
 }: Props) {
   const uid = useId().replace(/:/g, "");
   const [hover, setHover] = useState<number | null>(null);
 
+  // A rolling window keeps the month labels apart without hiding the shape of
+  // the series; `window` is counted in months, not in points.
+  const visible = useMemo(() => {
+    if (!window) return series;
+    const all = [...new Set(series.flatMap((s) => s.points.map(([d]) => d.slice(0, 7))))].sort();
+    const from = all[Math.max(0, all.length - window)];
+    return series.map((s) => ({ ...s, points: s.points.filter(([d]) => d.slice(0, 7) >= from) }));
+  }, [series, window]);
+
   const months = useMemo(() => {
     const set = new Set<string>();
-    series.forEach((s) => s.points.forEach(([d]) => set.add(d.slice(0, 7))));
+    visible.forEach((s) => s.points.forEach(([d]) => set.add(d.slice(0, 7))));
     return [...set].sort();
-  }, [series]);
+  }, [visible]);
 
   const lookup = useMemo(
     () =>
-      series.map((s) => {
+      visible.map((s) => {
         const map = new Map<string, number>();
         s.points.forEach(([d, v]) => map.set(d.slice(0, 7), v));
         return map;
       }),
-    [series],
+    [visible],
   );
 
-  const allValues = series.flatMap((s) => s.points.map(([, v]) => v));
+  const allValues = visible.flatMap((s) => s.points.map(([, v]) => v));
   const rawMin = min ?? Math.min(...allValues);
   const rawMax = max ?? Math.max(...allValues);
   const pad = (rawMax - rawMin) * 0.08 || 1;
@@ -95,12 +107,18 @@ export function LineChart({
 
   const yTicks = Array.from({ length: ticks }, (_, i) => yMin + ((yMax - yMin) * i) / (ticks - 1));
   const tickFormat = yFormat ?? ((v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : v.toFixed(0)));
-  const xTickIdx = months.length > 1 ? [0, Math.floor((months.length - 1) / 3), Math.floor(((months.length - 1) * 2) / 3), months.length - 1] : [0];
+  // Four labels over 900px is the most a month name fits without colliding;
+  // short spans get fewer so nothing is printed on top of anything else.
+  const xTickCount = months.length >= 24 ? 4 : months.length >= 8 ? 3 : 2;
+  const xTickIdx =
+    months.length > 1
+      ? [...new Set(Array.from({ length: xTickCount }, (_, i) => Math.round(((months.length - 1) * i) / (xTickCount - 1))))]
+      : [0];
 
   const hoveredValues =
     hover !== null
       ? Object.fromEntries(
-          series
+          visible
             .map((s, i) => [s.key, lookup[i].get(months[hover])] as const)
             .filter((entry): entry is [string, number] => typeof entry[1] === "number"),
         )
@@ -126,7 +144,7 @@ export function LineChart({
         }}
       >
         <defs>
-          {series.map((s) => (
+          {visible.map((s) => (
             <linearGradient key={s.key} id={`grad-${uid}-${s.key}`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor={s.color} stopOpacity="0.28" />
               <stop offset="100%" stopColor={s.color} stopOpacity="0" />
@@ -171,11 +189,11 @@ export function LineChart({
           </text>
         ))}
 
-        {series.map((s) =>
+        {visible.map((s) =>
           s.area ? <path key={`area-${s.key}`} d={areaPath(s.points)} fill={`url(#grad-${uid}-${s.key})`} /> : null,
         )}
 
-        {series.map((s) => (
+        {visible.map((s) => (
           <path
             key={`line-${s.key}`}
             d={linePath(s.points)}
@@ -202,7 +220,7 @@ export function LineChart({
         {hover !== null && (
           <g pointerEvents="none">
             <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + usableH} stroke="#e7edf6" strokeOpacity="0.35" />
-            {series.map((s, i) => {
+            {visible.map((s, i) => {
               const value = lookup[i].get(months[hover]);
               if (typeof value !== "number") return null;
               return <circle key={`hp-${s.key}`} cx={x(hover)} cy={y(value)} r="3.5" fill={s.color} stroke="#05080d" strokeWidth="1.5" />;
@@ -217,8 +235,8 @@ export function LineChart({
           style={{ left: `${(tooltipX / W) * 100}%`, width: `${(tooltipWidth / W) * 100}%`, minWidth: 150 }}
         >
           <div className="mb-1 font-medium text-fg">{formatMonth(months[hover], lang)}</div>
-          {series.map((s) => {
-            const value = lookup[series.indexOf(s)].get(months[hover]);
+          {visible.map((s) => {
+            const value = lookup[visible.indexOf(s)].get(months[hover]);
             if (typeof value !== "number") return null;
             return (
               <div key={`tt-${s.key}`} className="flex items-center justify-between gap-3">
