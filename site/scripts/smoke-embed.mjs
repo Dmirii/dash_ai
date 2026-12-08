@@ -29,7 +29,9 @@ const bundleText = readFileSync(join(work, "embed.mjs"), "utf8");
 const pullsReact = /["']react(-dom)?(\/client)?["']/.test(bundleText);
 
 const dom = new JSDOM("<!doctype html><html><body><div id=\"root\"></div></body></html>", {
-  url: "https://aidx.space/embed/?lang=ru&metric=index",
+  // no ?base= on purpose: the page must work when opened directly, and it must
+  // work under a deployment prefix like /dash_ai/embed/
+  url: "https://example.test/dash_ai/embed/?lang=ru&metric=index",
   pretendToBeVisual: true,
 });
 const { window } = dom;
@@ -54,6 +56,7 @@ const checks = [
   ["embed does not bundle React", !pullsReact],
   ["embed is small (no dashboard code)", bundleText.length < 120_000],
   ["renders the current index value", text.includes(index.value.toFixed(1))],
+  ["works under a deployment prefix without ?base=", !/HTTP 404/.test(text)],
   ["renders a month label", /[а-я]{3}/i.test(text)],
   ["links to the full dashboard", !!container.querySelector('a[href*="/ru/"]')],
   ["draws an svg sparkline", container.querySelectorAll("svg path").length >= 2],

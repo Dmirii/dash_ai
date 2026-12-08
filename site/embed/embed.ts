@@ -46,7 +46,12 @@ const lang = (["ru", "en", "zh"] as const).includes((params.get("lang") ?? "") a
   : "ru";
 const theme = params.get("theme") === "light" ? "light" : "dark";
 const metric = params.get("metric") ?? "index";
-const base = params.get("base") ?? "/";
+// widget.js passes ?base=..., but the page is also opened directly (a link in a
+// mail, a crawler following it). Then derive the base from our own URL: the
+// embed lives at <base>embed/, so everything before that is the site root.
+// Trailing slash matters: everything below joins paths onto it.
+const derived = location.pathname.replace(/embed\/(index\.html)?$/, "");
+const base = params.get("base") ?? (derived.endsWith("/") ? derived : `${derived}/`);
 
 const palette =
   theme === "light"
