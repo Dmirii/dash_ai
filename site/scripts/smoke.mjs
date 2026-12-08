@@ -15,7 +15,13 @@ const root = process.cwd();
 const work = join(root, ".smoke");
 mkdirSync(work, { recursive: true });
 
-writeFileSync(join(work, "entry.tsx"), `import App from "${join(root, "src/App.tsx")}";\nexport default App;\n`);
+// Named exports only: a mixed default+named entry makes the CommonJS bundle
+// hand back a namespace object, which React then refuses to mount.
+writeFileSync(
+  join(work, "entry.tsx"),
+  `export { default as App } from "${join(root, "src/App.tsx")}";\n` +
+    `export { DICTS } from "${join(root, "src/i18n.ts")}";\n`,
+);
 
 await build({
   input: join(work, "entry.tsx"),
@@ -27,8 +33,10 @@ await build({
   output: { file: join(work, "app.cjs"), format: "cjs" },
 });
 
+// The deployed URL is /dash_ai/ru/ — with the base path, not at the domain root.
+// Testing /ru/ alone is what let the base-path regression reach production.
 const dom = new JSDOM("<!doctype html><html><body><div id=\"root\"></div></body></html>", {
-  url: "https://example.test/ru/",
+  url: "https://example.test/dash_ai/ru/",
   pretendToBeVisual: true,
 });
 const { window } = dom;
@@ -44,7 +52,25 @@ globalThis.fetch = async (url) => {
 const require = createRequire(import.meta.url);
 const React = require("react");
 const { createRoot } = require("react-dom/client");
-const App = (await import(join(work, "app.cjs"))).default ?? require(join(work, "app.cjs"));
+const bundle = await import(join(work, "app.cjs"));
+const App = bundle.App;
+const { DICTS } = bundle;
+
+// Every key the UI asks for must exist in all three dictionaries, otherwise a
+// raw key ships to the page. Static scan: the smoke test should catch a typo in
+// a string literal before the page ever renders one.
+const sources = ["src/App.tsx", "src/components/Charts.tsx", "src/components/LineChart.tsx", "src/components/Matrix.tsx"]
+  .map((file) => readFileSync(join(root, file), "utf8"))
+  .join("\n");
+const usedKeys = new Set();
+for (const m of sources.matchAll(/\bt\(\s*"([a-z][\w.]*)"\s*\)/g)) usedKeys.add(m[1]);
+const missingKeys = [];
+for (const key of usedKeys) {
+  for (const lang of ["ru", "en", "zh"]) {
+    if (!(key in DICTS[lang])) missingKeys.push(`${lang}:${key}`);
+  }
+}
+const parity = ["ru", "en", "zh"].map((lang) => Object.keys(DICTS[lang]).length);
 
 const container = window.document.getElementById("root");
 createRoot(container).render(React.createElement(App));
@@ -77,7 +103,18 @@ const checks = [
     return !m || Math.abs(Number(m[1]) - Number(m[2])) < 0.5;
   })()],
   ["russian route renders russian", /Сводный индекс|Ансамбль методик/.test(text)],
+  ["every t() key exists in ru/en/zh", missingKeys.length === 0],
+  ["dictionaries have equal size", new Set(parity).size === 1],
+  ["half-translated page: no english caveat on the ru route", !/Monthly resolution, 3-month horizon|Pearson on monthly log growth/.test(text)],
+  ["pillar cards keep their own description", (() => {
+    const adoption = DICTS.ru["pillar.adoption.desc"];
+    // the adoption rationale legitimately repeats the sentiment, so count the
+    // description itself: it belongs on the card only, twice means a fallback
+    return (text.split(adoption).length - 1) <= 1;
+  })()],
 ];
+
+if (missingKeys.length) console.log("missing keys:", missingKeys.join(", "), "\nparity:", parity.join("/"));
 
 let failed = 0;
 for (const [name, ok] of checks) {

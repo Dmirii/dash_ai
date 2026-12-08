@@ -46,6 +46,8 @@ const ru: Dict = {
   "reg.no_data": "мало данных",
   "matrix.title": "Что с чем движется",
   "matrix.sub": "корреляции по месячным приростам — поиск связей, а не доказательство причин. Уровни не используются: они нестационарны.",
+  "matrix.note":
+    "Пирсон по месячным логарифмическим приростам. |r| выше примерно 2/√n стоит внимания, но не доказывает связь: перекрывающиеся окна и общие тренды дают ложные находки.",
   "matrix.scan": "Лидеры и лаги",
   "matrix.scan_sub": "лучший лаг и корреляция для каждой пары. Положительный лаг — первая колонка идёт раньше второй.",
   "matrix.pair": "пара",
@@ -62,7 +64,7 @@ const ru: Dict = {
   "events.reaction.none": "недостаточно событий с историей индекса",
   "events.detail.value": "индекс в месяц события",
   "events.detail.z": "насколько выше локальной нормы",
-  "events.detail.after": "накопленно за 3 мес",
+  "events.detail.after": "через 3 мес к норме",
   "events.detail.window_mean": "среднее в окне",
   "table.col.components": "компонент",
   "table.col.source": "источник",
@@ -78,6 +80,7 @@ const ru: Dict = {
   "pillar.attention.desc": "о чём говорят: упоминания в новостях и просмотры энциклопедий",
   "pillar.adoption.desc": "чем пользуются: скачивания ИИ-библиотек разработчиками",
   "pillar.innovation.desc": "что создают: новые модели и научные работы",
+  "pillar.variant_note": "Обоснование весов в выбранной методике",
 
   "chart.index.title": "Сводный индекс",
   "chart.index.subtitle": "AIDX и его вклад по слоям, помесячно",
@@ -108,6 +111,8 @@ const ru: Dict = {
   "chart.forecast.beats": "бьёт random walk",
   "chart.forecast.loses": "не бьёт random walk",
   "chart.forecast.mae": "MAE против random walk",
+  "chart.forecast.caveat":
+    "Помесячное разрешение, горизонт 3 месяца, события не моделируются. Если тренд не бьёт random walk, читайте проекцию как продолжение текущего уровня, а не как прогноз.",
 
   "events.title": "События и динамика",
   "events.subtitle":
@@ -215,6 +220,8 @@ const en: Dict = {
   "reg.no_data": "not enough data",
   "matrix.title": "What moves with what",
   "matrix.sub": "correlations on monthly growth — a search for links, not proof of cause. Levels are avoided: they are non-stationary.",
+  "matrix.note":
+    "Pearson on monthly log growth. A |r| above ~2/sqrt(n) is worth a look, not a proof: overlapping windows and shared trends generate false leads.",
   "matrix.scan": "Leads and lags",
   "matrix.scan_sub": "best lag and correlation per pair. A positive lag means the first column moves earlier.",
   "matrix.pair": "pair",
@@ -244,6 +251,7 @@ const en: Dict = {
   "pillar.attention.desc": "what people talk about: news mentions and encyclopedia views",
   "pillar.adoption.desc": "what people use: developers downloading AI libraries",
   "pillar.innovation.desc": "what gets built: new models and research papers",
+  "pillar.variant_note": "Why these weights (selected method)",
 
   "chart.index.title": "Composite index",
   "chart.index.subtitle": "AIDX and its layer contributions, monthly",
@@ -251,6 +259,11 @@ const en: Dict = {
   "chart.index.toggle.level": "Index only",
   "chart.index.note":
     "0–100 scale: robust min-max against 5–95th percentiles of each metric's own history.",
+  "state.partial.title": "The index is not complete yet.",
+  "state.partial.body":
+    "The adoption and innovation layers are still being wired: npm, PyPI, Hugging Face and OpenAlex sources are already in the pipeline and will report after the first full collection. Until then the value is computed from the layers that do have data, with their weights renormalised — the breakdown below shows it.",
+  "chart.index.note_partial":
+    "While some layers are empty, their weights are renormalised onto the available ones, so the value is not the plain 0.3/0.4/0.3 combination.",
 
   "chart.waterfall.title": "What made up the latest month",
   "chart.waterfall.subtitle": "additive decomposition: each layer's and metric's contribution to the total",
@@ -274,6 +287,8 @@ const en: Dict = {
   "chart.forecast.beats": "beats random walk",
   "chart.forecast.loses": "does not beat random walk",
   "chart.forecast.mae": "MAE vs random walk",
+  "chart.forecast.caveat":
+    "Monthly resolution, 3-month horizon, events not modelled. When the trend does not beat a random walk, read the projection as a continuation of the level, not a forecast.",
 
   "events.title": "Events and momentum",
   "events.subtitle":
@@ -381,6 +396,8 @@ const zh: Dict = {
   "reg.no_data": "数据不足",
   "matrix.title": "什么与什么同向",
   "matrix.sub": "基于月度增长率的相关系数——寻找关联，而非证明因果。不使用水平值：它们非平稳。",
+  "matrix.note":
+    "基于月度对数增长率的皮尔逊相关。|r| 超过约 2/√n 值得关注，但不构成证明：重叠窗口与共同趋势会产生假线索。",
   "matrix.scan": "领先与滞后",
   "matrix.scan_sub": "每对序列的最佳滞后与相关系数。正滞后表示第一列更早发生。",
   "matrix.pair": "组合",
@@ -413,6 +430,7 @@ const zh: Dict = {
   "pillar.attention.desc": "人们在谈论什么：新闻提及与百科浏览量",
   "pillar.adoption.desc": "人们在使用什么：开发者下载 AI 库",
   "pillar.innovation.desc": "人们在创造什么：新模型与论文",
+  "pillar.variant_note": "所选方法的权重依据",
 
   "chart.index.title": "综合指数",
   "chart.index.subtitle": "AIDX 及其各层贡献（月度）",
@@ -441,6 +459,8 @@ const zh: Dict = {
   "chart.forecast.beats": "优于随机漫步",
   "chart.forecast.loses": "未能优于随机漫步",
   "chart.forecast.mae": "MAE 对比随机漫步",
+  "chart.forecast.caveat":
+    "月度分辨率、3 个月跨度，事件未纳入模型。当趋势未能优于随机漫步时，请把预测理解为当前水平的延续，而不是预报。",
 
   "events.title": "事件与动能",
   "events.subtitle": "指数偏离局部常态的月份。标注为可核实的发布、监管与市场冲击日期。",

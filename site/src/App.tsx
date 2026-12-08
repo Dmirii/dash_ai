@@ -10,6 +10,12 @@ import { BarList, HeatStrip, Waterfall } from "./components/Charts";
 // the last meaningful segment, not the first character of the path.
 const LANG_RE = /\/(ru|en|zh)(\/|$)/;
 
+/** Month-over-month deltas always carry a sign: a bare 14.1 reads as a level. */
+function signed(value: number | null | undefined): string {
+  if (typeof value !== "number") return "—";
+  return `${value >= 0 ? "+" : ""}${value.toFixed(1)}`;
+}
+
 function detectLang(): Lang {
   const fromPath = window.location.pathname.match(LANG_RE)?.[1] as Lang | undefined;
   if (fromPath) return fromPath;
@@ -283,8 +289,8 @@ export default function App() {
               <Sparkline points={indexLine.slice(-30)} color="#e7edf6" height={44} />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
-              <span>{t("kpi.month")}: <span className={momPositive ? "text-adoption" : "text-risk"}>{summary.mom_change?.toFixed(1)}</span></span>
-              <span>{t("kpi.year")}: <span className={yoyPositive ? "text-adoption" : "text-risk"}>{summary.yoy_change?.toFixed(1)}</span></span>
+              <span>{t("kpi.month")}: <span className={momPositive ? "text-adoption" : "text-risk"}>{signed(summary.mom_change)}</span></span>
+              <span>{t("kpi.year")}: <span className={yoyPositive ? "text-adoption" : "text-risk"}>{signed(summary.yoy_change)}</span></span>
               <span>{formatMonth(summary.date, lang)}</span>
             </div>
             <div className="mt-3 text-[11px] text-muted">
@@ -312,11 +318,13 @@ export default function App() {
                     style={{ width: `${hasValue ? value : 0}%`, background: PILLAR_COLORS[pid] }}
                   />
                 </div>
-                <p className="mt-3 text-[11px] leading-relaxed text-muted">
-                  {hasValue ? t(`pillar.${pid}.desc`) : t("state.pillar_pending")}
-                </p>
+                <p className="mt-3 text-[11px] leading-relaxed text-muted">{t(`pillar.${pid}.desc`)}</p>
+                {!hasValue && (
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-muted/70">{t("state.pillar_pending")}</p>
+                )}
                 {indexPayload?.variant && (
                   <p className="mt-2 border-t border-line/60 pt-2 text-[10px] leading-relaxed text-muted/70">
+                    <span className="sr-only">{t("pillar.variant_note")}: </span>
                     {indexPayload.variant.rationale?.[lang] ?? indexPayload.variant.rationale?.en}
                   </p>
                 )}
@@ -410,6 +418,7 @@ export default function App() {
               height={320}
               min={0}
               max={100}
+              window={60}
               markers={markers}
               series={[
                 { key: "aidx", label: "AIDX", color: "#e7edf6", points: indexLine, area: true, width: 2.4 },
@@ -432,7 +441,7 @@ export default function App() {
           <div className="mt-4">
             <Waterfall
               items={waterfallItems}
-              total={summary.value}
+              total={waterfallItems.reduce((acc, item) => acc + item.value, 0)}
               totalLabel={`AIDX · ${formatMonth(summary.date, lang)}`}
               roundingNote={t("chart.waterfall.rounding")}
             />
@@ -544,7 +553,7 @@ export default function App() {
           <h2 className="text-lg font-medium text-fg">{t("chart.attention.title")}</h2>
           <p className="mt-1 text-xs text-muted">{t("chart.attention.subtitle")}</p>
           <div className="mt-4">
-            <LineChart lang={lang} height={280} min={0} max={100} series={attentionSeries} />
+            <LineChart lang={lang} height={280} min={0} max={100} window={60} series={attentionSeries} />
           </div>
         </div>
         <div className="card p-5">
@@ -571,7 +580,7 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-muted/80">{data.forecast.caveat}</p>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted/80">{t("chart.forecast.caveat")}</p>
             </>
           ) : (
             <p className="mt-6 text-sm text-muted">{data.forecast.reason}</p>
@@ -585,7 +594,7 @@ export default function App() {
           <h2 className="text-lg font-medium text-fg">{t("chart.market.title")}</h2>
           <p className="mt-1 text-xs text-muted">{t("chart.market.subtitle")}</p>
           <div className="mt-4">
-            <LineChart lang={lang} height={280} series={marketSeries} />
+            <LineChart lang={lang} height={280} window={48} series={marketSeries} />
           </div>
         </div>
       </section>
