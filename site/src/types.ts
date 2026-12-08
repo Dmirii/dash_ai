@@ -151,6 +151,8 @@ export interface TimelineEvent {
   window_mean?: number;
   z_in_window?: number | null;
   change_after?: number;
+  /** how many months the figure above actually covers (1–3) */
+  change_after_months?: number;
 }
 
 export interface Dataset {

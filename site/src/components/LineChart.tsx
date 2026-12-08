@@ -74,7 +74,9 @@ export function LineChart({
   const allValues = visible.flatMap((s) => s.points.map(([, v]) => v));
   const rawMin = min ?? Math.min(...allValues);
   const rawMax = max ?? Math.max(...allValues);
-  const pad = (rawMax - rawMin) * 0.08 || 1;
+  // An explicit 0–100 scale must stay 0–100: padding it printed "108" on the
+  // axis of an index that cannot exceed 100.
+  const pad = min !== undefined && max !== undefined ? 0 : (rawMax - rawMin) * 0.08 || 1;
   const yMin = rawMin - pad;
   const yMax = rawMax + pad;
 
