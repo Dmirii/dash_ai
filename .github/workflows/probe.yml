@@ -7,6 +7,8 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Can this token start a workflow?
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
