@@ -32,6 +32,13 @@ const checks = [
   ["llms-full.txt carries the series", /## Ряд индекса|## Index series|## 指数序列/.test(llmsFull)],
   ["sitemap lists all three languages and the forecast", ["/ru/", "/en/", "/zh/", "/forecast.md"].every((p) => sitemap.includes(p))],
   ["forecast pages exist in three languages", ["ru", "en", "zh"].every((l) => exists(`${l}/forecast.md`))],
+  // A machine page that mixes languages is worse than a missing one.
+  ["forecast pages are localised", (() => {
+    const ruWords = /[а-яА-Я]/;
+    const en = read("en/forecast.md");
+    const zh = read("zh/forecast.md");
+    return !ruWords.test(en) && /[\u4e00-\u9fff]/.test(zh) && !ruWords.test(zh);
+  })()],
   [
     "forecast page value matches the JSON",
     forecastJson.available

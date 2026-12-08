@@ -296,6 +296,10 @@ FORECAST_TITLES = {
             "уровня с честной неопределённостью, а не предсказание."
         ),
         "events": "События, которые могут сдвинуть индекс",
+        "machine": "описание для машин",
+        "footer": "Методика",
+        "license": "данные CC BY 4.0",
+        "generated": "сгенерировано",
         "data": "Данные",
         "yes": "да",
         "no": "нет",
@@ -322,6 +326,10 @@ FORECAST_TITLES = {
             "of the current level with honest uncertainty, not a prediction."
         ),
         "events": "Events that can move the index",
+        "machine": "machine-readable description",
+        "footer": "Methodology",
+        "license": "data CC BY 4.0",
+        "generated": "generated",
         "data": "Data",
         "yes": "yes",
         "no": "no",
@@ -347,6 +355,10 @@ FORECAST_TITLES = {
             "该数值是对当前水平的延续与诚实的不确定性，而不是预言。"
         ),
         "events": "可能推动指数的事件",
+        "machine": "面向机器的说明",
+        "footer": "方法版本",
+        "license": "数据 CC BY 4.0",
+        "generated": "生成时间",
         "data": "数据",
         "yes": "是",
         "no": "否",
@@ -400,10 +412,10 @@ def _forecast_markdown(lang: str, index: dict, forecast: dict, events: list[dict
         "",
         f"- [{SITE}/data/forecast.json]({SITE}/data/forecast.json) — {t['table']} + {t['backtest']}",
         f"- [{SITE}/data/index.json]({SITE}/data/index.json) — {t['current']}",
-        f"- [{SITE}/llms.txt]({SITE}/llms.txt) — описание для машин",
+        f"- [{SITE}/llms.txt]({SITE}/llms.txt) — {t['machine']}",
         "",
-        f"Методика {config.METHODOLOGY_VERSION}, данные CC BY 4.0, сгенерировано "
-        f"{meta.get('generated_at', '—')}.",
+        f"{t['footer']} {config.METHODOLOGY_VERSION}, {t['license']}, "
+        f"{t['generated']} {meta.get('generated_at', '—')}.",
     ]
     return "\n".join(lines) + "\n"
 
