@@ -15,6 +15,9 @@ on:
 
 permissions:
   contents: write
+  # starting deploy.yml needs Actions write: a push made with GITHUB_TOKEN does
+  # not trigger another workflow on its own
+  actions: write
 
 concurrency:
   group: data
