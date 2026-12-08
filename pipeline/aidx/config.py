@@ -13,6 +13,16 @@ HISTORY_START = "2015-01-01"
 # The composite index needs every pillar, and adoption data starts here.
 COMPOSITE_START = "2020-01-01"
 
+# `attention.wikipedia_ai` is a *derived* series: the sum of these three. Keeping
+# it derived means it can never drift from its parts again — a failed project used
+# to be skipped, so the "total" silently dropped a whole language.
+WIKIPEDIA_ARTICLES = [
+    ("attention.wikipedia_en", "en.wikipedia", "Artificial_intelligence"),
+    ("attention.wikipedia_ru", "ru.wikipedia", "Искусственный_интеллект"),
+    ("attention.wikipedia_zh", "zh.wikipedia", "人工智能"),
+]
+WIKIPEDIA_COMBINED = "attention.wikipedia_ai"
+
 # --- metrics -------------------------------------------------------------
 # id -> human metadata. `format` tells the UI how to render the value.
 METRICS: dict[str, dict] = {

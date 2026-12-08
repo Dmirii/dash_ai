@@ -43,7 +43,9 @@ jobs:
         working-directory: site
         run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # "/" for the custom domain (site/public/CNAME). The /dash_ai/ mirror
+          # was the temporary address before the domain existed.
+          VITE_BASE: /
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

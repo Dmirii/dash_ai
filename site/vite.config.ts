@@ -3,7 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { langRoutes } from "./vite-plugins/lang-routes.ts";
 
-// Base path is injected by CI (GitHub Pages serves from /<repo>/).
+// Base path is injected by CI. The site is served from the custom domain root
+// (aidx.space), so CI passes "/"; the GitHub Pages mirror /<repo>/ still works
+// because every asset is requested relative to this base.
 // Locally it stays "/" so the dev server is predictable.
 const base = process.env.VITE_BASE || "/";
 

@@ -14,17 +14,15 @@ import sys
 
 from . import config, sources, store
 
-WIKI_ARTICLES = [
-    ("en.wikipedia", "Artificial_intelligence"),
-    ("ru.wikipedia", "Искусственный_интеллект"),
-    ("zh.wikipedia", "人工智能"),
-]
-
-
 def wikipedia_windows() -> None:
+    """Import 2015..2024 of every AI article in two-year windows.
+
+    Each window is merged into its own series — never saved over it — and the
+    combined series is rebuilt from the parts at the end, because the windows
+    stop at 2024 while the daily collector keeps 2025–2026.
+    """
     import urllib.parse
 
-    totals: dict[str, float] = {}
     windows = [
         ("20150101", "20161231"),
         ("20170101", "20181231"),
@@ -32,7 +30,8 @@ def wikipedia_windows() -> None:
         ("20210101", "20221231"),
         ("20230101", "20241231"),
     ]
-    for project, article in WIKI_ARTICLES:
+    for metric_id, project, article in config.WIKIPEDIA_ARTICLES:
+        totals: dict[str, float] = {}
         for start, end in windows:
             url = (
                 "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
@@ -50,11 +49,16 @@ def wikipedia_windows() -> None:
                     key = f"{ts[:4]}-{ts[4:6]}-01"
                     totals[key] = totals.get(key, 0.0) + float(item.get("views") or 0)
             print(f"  {project}/{article} {start}-{end}: ok", flush=True)
-    # Merge, never replace: the windows stop at 2024 and this step runs before
-    # the daily collection, so overwriting would delete the newer months.
-    merged = store.merge("attention.wikipedia_ai", totals)
-    store.save("attention.wikipedia_ai", merged)
-    print(f"wikipedia: {len(totals)} months fetched, {len(merged)} stored")
+        if not totals:
+            print(f"  {metric_id}: nothing fetched, keeping the stored series", file=sys.stderr)
+            continue
+        merged = store.merge(metric_id, totals)
+        store.save(metric_id, merged)
+        print(f"{metric_id}: {len(totals)} fetched, {len(merged)} stored")
+
+    from . import collect  # local import: collect imports config, not backfill
+
+    collect.rebuild_derived()
 
 
 def cbr_history() -> None:

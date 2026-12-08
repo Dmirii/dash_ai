@@ -16,7 +16,10 @@ from . import config, index as index_mod
 PUBLIC = pathlib.Path(__file__).resolve().parents[2] / "site" / "public"
 DATA = PUBLIC / "data"
 
-SITE = "https://dmirii.github.io/dash_ai"
+# The canonical home. GitHub Pages answers on both the custom domain and
+# /dash_ai/, and every machine-readable file must point at the first one.
+SITE = "https://aidx.space"
+SITE_MIRROR = "https://dmirii.github.io/dash_ai"
 LANGS = {"ru": "Русский", "en": "English", "zh": "中文"}
 
 
