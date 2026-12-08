@@ -34,9 +34,18 @@ jobs:
         working-directory: site
         run: npm ci --no-audit --no-fund
 
-      - name: Smoke test the dashboard
+      - name: Smoke test the dashboard and the embed
         working-directory: site
         run: npm run smoke
+
+      # widget.js is what third parties paste into their pages: keep it small and
+      # syntax-valid, and keep CORS open so a foreign origin can iframe the embed.
+      - name: Check widget loader
+        run: |
+          node --check site/public/widget.js
+          bytes=$(wc -c < site/public/widget.js)
+          echo "widget.js: $bytes bytes"
+          test "$bytes" -lt 8000
 
 
       - name: Build

@@ -90,6 +90,30 @@ def build() -> list[pathlib.Path]:
         weight = pillar.get("weight", 0)
         value = summary.get("pillars", {}).get(pid)
         lines.append(f"- {pillar.get('label', {}).get('ru', pid)} — вес {weight:.2f}, значение {_fmt(value)}")
+    if forecast.get("available"):
+        band = forecast.get("points") or []
+        bt = forecast.get("backtest") or {}
+        lines += [
+            "",
+            "## Прогноз на 3 месяца",
+            "",
+            f"Тренд {_fmt(forecast.get('trend_per_month'), 2)} пункта в месяц от значения "
+            f"{_fmt(summary.get('value'))}; интервал расширен на ошибку бэктеста, потому что "
+            f"тренд {'обходит' if bt.get('beats_random_walk') else 'не обходит'} случайное блуждание.",
+            "",
+        ]
+        for point in band:
+            lines.append(
+                f"- {point['date'][:7]}: {_fmt(point.get('value'), 1)} "
+                f"(интервал {_fmt(point.get('low'), 1)}–{_fmt(point.get('high'), 1)})"
+            )
+        lines += [
+            "",
+            f"Бэктест: MAE тренда {_fmt(bt.get('mae_trend'))} против случайного блуждания "
+            f"{_fmt(bt.get('mae_random_walk'))} на {bt.get('points', 0)} шагах. "
+            "Это не предсказание будущего: при таком бэктесте значение — продолжение уровня, а не обещание.",
+        ]
+
     lines += [
         "",
         "## Как считать",
@@ -105,6 +129,8 @@ def build() -> list[pathlib.Path]:
         "## Optional",
         "",
         f"- [llms-full.txt]({SITE}/llms-full.txt) — расширенная версия с рядами и событиями",
+        f"- [widget.js]({SITE}/widget.js) — виджет для сторонних сайтов, "
+        f"пример: [embed-example.html]({SITE}/embed-example.html)",
         f"- [Репозиторий](https://github.com/Dmirii/dash_ai)",
     ]
     write("llms.txt", "\n".join(lines) + "\n")
@@ -147,7 +173,16 @@ def build() -> list[pathlib.Path]:
             f"(лучше random walk: {'да' if forecast.get('backtest', {}).get('beats_random_walk') else 'нет'})",
         ]
         for point in forecast.get("points", []):
-            detail.append(f"- {point['date'][:7]}: {point['value']} (80%: {point['low']}–{point['high']})")
+            detail.append(
+                f"- {point['date'][:7]}: {point['value']} "
+                f"(интервал с учётом бэктеста: {point['low']}–{point['high']})"
+            )
+        detail += [
+            "",
+            "Интервал намеренно шире, чем разброс остатков тренда: он включает ошибку, "
+            "которую модель допустила в бэктесте. Сужение интервала до тренда давало бы "
+            "ложную уверенность ровно в тех случаях, когда тренд проигрывает.",
+        ]
 
     detail += ["", "## События", ""]
     for event in events:
@@ -177,7 +212,12 @@ def build() -> list[pathlib.Path]:
             f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{today}</lastmod>\n"
             f"    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n{alternates}  </url>"
         )
-    for name in ["llms.txt", "llms-full.txt"]:
+    for lang in LANGS:
+        urls.append(
+            f"  <url>\n    <loc>{SITE}/{lang}/forecast.md</loc>\n    <lastmod>{today}</lastmod>\n"
+            f"    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>"
+        )
+    for name in ["llms.txt", "llms-full.txt", "forecast.jsonld", "embed-example.html"]:
         urls.append(f"  <url>\n    <loc>{SITE}/{name}</loc>\n    <lastmod>{today}</lastmod>\n  </url>")
     write(
         "sitemap.xml",
@@ -220,7 +260,185 @@ def build() -> list[pathlib.Path]:
         ]
         write(f"{lang}/index.md", "\n".join(block) + "\n")
 
+    # ------------------------------------------------------ forecast.md (JSON twin)
+    # One stable, crawlable page per language is what a search engine indexes;
+    # /data/forecast.json is what an agent reads. The two must not drift, so both
+    # come from this function and the JSON carries the same date as the page.
+    if forecast.get("available"):
+        for lang in LANGS:
+            write(f"{lang}/forecast.md", _forecast_markdown(lang, index, forecast, events, meta))
+
+    write("forecast.jsonld", json.dumps(_forecast_jsonld(index, forecast, events), ensure_ascii=False, indent=2) + "\n")
+
     return written
+
+
+FORECAST_TITLES = {
+    "ru": {
+        "title": "AIDX — прогноз индекса внедрения ИИ на 3 месяца",
+        "intro": "Тренд и интервал, посчитанные из того же ряда, что и сам индекс. Цифры обновляются ежедневно.",
+        "current": "Текущее значение",
+        "trend": "тренд, пунктов в месяц",
+        "table": "Прогноз по месяцам",
+        "month": "месяц",
+        "value": "значение",
+        "low": "нижняя граница",
+        "high": "верхняя граница",
+        "backtest": "Проверка на прошлом",
+        "mae": "средняя ошибка тренда",
+        "mae_rw": "средняя ошибка случайного блуждания",
+        "beats": "тренд лучше случайного блуждания",
+        "loses": "тренд не лучше случайного блуждания",
+        "how": "Как это читать",
+        "how_body": (
+            "Интервал расширен на ошибку, которую модель допустила в бэктесте. "
+            "Пока тренд не обходит случайное блуждание, число — это продолжение текущего "
+            "уровня с честной неопределённостью, а не предсказание."
+        ),
+        "events": "События, которые могут сдвинуть индекс",
+        "data": "Данные",
+        "yes": "да",
+        "no": "нет",
+    },
+    "en": {
+        "title": "AIDX — 3-month forecast of the AI adoption index",
+        "intro": "Trend and interval computed from the same series as the index itself. Updated daily.",
+        "current": "Current value",
+        "trend": "trend, points per month",
+        "table": "Month by month",
+        "month": "month",
+        "value": "value",
+        "low": "lower bound",
+        "high": "upper bound",
+        "backtest": "Backtest",
+        "mae": "mean error of the trend",
+        "mae_rw": "mean error of a random walk",
+        "beats": "the trend beats a random walk",
+        "loses": "the trend does not beat a random walk",
+        "how": "How to read it",
+        "how_body": (
+            "The interval is widened by the error the model made in the backtest. "
+            "While the trend does not beat a random walk, the number is a continuation "
+            "of the current level with honest uncertainty, not a prediction."
+        ),
+        "events": "Events that can move the index",
+        "data": "Data",
+        "yes": "yes",
+        "no": "no",
+    },
+    "zh": {
+        "title": "AIDX — 人工智能普及指数三个月预测",
+        "intro": "趋势与区间来自与指数本身相同的数据列，每日更新。",
+        "current": "当前数值",
+        "trend": "趋势，每月点数",
+        "table": "逐月预测",
+        "month": "月份",
+        "value": "数值",
+        "low": "下界",
+        "high": "上界",
+        "backtest": "历史检验",
+        "mae": "趋势的平均误差",
+        "mae_rw": "随机漫步的平均误差",
+        "beats": "趋势优于随机漫步",
+        "loses": "趋势未能优于随机漫步",
+        "how": "如何解读",
+        "how_body": (
+            "区间已按历史检验中的误差放宽。在趋势未能优于随机漫步之前，"
+            "该数值是对当前水平的延续与诚实的不确定性，而不是预言。"
+        ),
+        "events": "可能推动指数的事件",
+        "data": "数据",
+        "yes": "是",
+        "no": "否",
+    },
+}
+
+
+def _forecast_markdown(lang: str, index: dict, forecast: dict, events: list[dict], meta: dict) -> str:
+    t = FORECAST_TITLES[lang]
+    summary = index.get("summary") or {}
+    bt = forecast.get("backtest") or {}
+    lines = [
+        f"# {t['title']}",
+        "",
+        t["intro"],
+        "",
+        f"- {t['current']}: **{_fmt(summary.get('value'))} / 100** ({summary.get('date', '—')})",
+        f"- {t['trend']}: {_fmt(forecast.get('trend_per_month'), 2)}",
+        "",
+        f"## {t['table']}",
+        "",
+        f"| {t['month']} | {t['value']} | {t['low']} | {t['high']} |",
+        "| --- | --- | --- | --- |",
+    ]
+    for point in forecast.get("points", []):
+        lines.append(
+            f"| {point['date'][:7]} | {_fmt(point.get('value'))} | "
+            f"{_fmt(point.get('low'))} | {_fmt(point.get('high'))} |"
+        )
+    lines += [
+        "",
+        f"## {t['backtest']}",
+        "",
+        f"- {t['mae']}: {_fmt(bt.get('mae_trend'))}",
+        f"- {t['mae_rw']}: {_fmt(bt.get('mae_random_walk'))}",
+        f"- {t['beats'] if bt.get('beats_random_walk') else t['loses']} (`{t['yes'] if bt.get('beats_random_walk') else t['no']}`)",
+        "",
+        f"## {t['how']}",
+        "",
+        t["how_body"],
+        "",
+        f"## {t['events']}",
+        "",
+    ]
+    for event in list(reversed(events))[:8]:
+        title = (event.get("title") or {}).get(lang) or (event.get("title") or {}).get("en", "")
+        lines.append(f"- {event['date']} [{event.get('category')}] {title} — {event.get('source')}")
+    lines += [
+        "",
+        f"## {t['data']}",
+        "",
+        f"- [{SITE}/data/forecast.json]({SITE}/data/forecast.json) — {t['table']} + {t['backtest']}",
+        f"- [{SITE}/data/index.json]({SITE}/data/index.json) — {t['current']}",
+        f"- [{SITE}/llms.txt]({SITE}/llms.txt) — описание для машин",
+        "",
+        f"Методика {config.METHODOLOGY_VERSION}, данные CC BY 4.0, сгенерировано "
+        f"{meta.get('generated_at', '—')}.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _forecast_jsonld(index: dict, forecast: dict, events: list[dict]) -> dict:
+    summary = index.get("summary") or {}
+    bt = forecast.get("backtest") or {}
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "AIDX 3-month forecast",
+        "description": (
+            "Monthly 3-month projection of the AIDX index with an interval widened by "
+            "the backtest error, plus the backtest against a random walk."
+        ),
+        "url": f"{SITE}/forecast.jsonld",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": {"@type": "Organization", "name": "AIDX", "url": SITE},
+        "isAccessibleForFree": True,
+        "temporalCoverage": f"{summary.get('date', '')[:7]}/{forecast['points'][-1]['date'][:7]}" if forecast.get("points") else None,
+        "variableMeasured": [
+            {"@type": "PropertyValue", "name": "AIDX index", "value": summary.get("value")},
+            {"@type": "PropertyValue", "name": "trend per month", "value": forecast.get("trend_per_month")},
+            {"@type": "PropertyValue", "name": "MAE trend", "value": bt.get("mae_trend")},
+            {"@type": "PropertyValue", "name": "MAE random walk", "value": bt.get("mae_random_walk")},
+        ],
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/data/forecast.json",
+            }
+        ],
+        "citation": [{"@type": "CreativeWork", "name": (e.get("title") or {}).get("en", ""), "url": e.get("source")} for e in list(reversed(events))[:5]],
+    }
 
 
 if __name__ == "__main__":

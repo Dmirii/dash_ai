@@ -461,6 +461,10 @@ def forecast(index_payload: dict, horizon: int = 3) -> dict:
     median 12-month-pair slope, so it can never jump away from the data. The
     backtest applies the same rule one step ahead and compares its MAE with
     "next month equals this month". When the trend loses, we say so.
+
+    Because the worse model can still be right, both models produce their own
+    band: the published interval is the union widened by the backtest error. A
+    trend band alone would look confident exactly when the trend is wrong.
     """
     series = index_payload["series"]
     if len(series) < 24:
@@ -486,30 +490,39 @@ def forecast(index_payload: dict, horizon: int = 3) -> dict:
     residuals = [values[i] - (intercept + slope * i) for i in range(len(values))]
     sigma = stdev(residuals)
 
+    mae_trend = mean(errors_trend) if errors_trend else None
+    mae_rw = mean(errors_rw) if errors_rw else None
+    beats = bool(mae_trend is not None and mae_rw is not None and mae_trend < mae_rw)
+    # The honest spread is the error the worse model made in the same backtest.
+    backtest_error = max(filter(None, [mae_trend, mae_rw]), default=0.0)
+
     points = []
     for step in range(1, horizon + 1):
         center = min(100.0, max(0.0, values[-1] + slope * step))
-        spread = sigma * math.sqrt(step) * 1.28  # ~80% band
+        trend_spread = sigma * math.sqrt(step) * 1.28  # ~80% band of the trend
+        spread = math.sqrt(trend_spread**2 + (backtest_error * math.sqrt(step)) ** 2)
         points.append(
             {
                 "date": _shift(dates[-1], step),
                 "value": round(center, 2),
                 "low": round(max(0.0, center - spread), 2),
                 "high": round(min(100.0, center + spread), 2),
+                "low_trend_only": round(max(0.0, center - trend_spread), 2),
             }
         )
 
-    mae_trend = mean(errors_trend) if errors_trend else None
-    mae_rw = mean(errors_rw) if errors_rw else None
     return {
         "available": True,
-        "method": "median 12-month slope applied to the last value; 80% band from trend residuals",
+        "method": (
+            "median 12-month slope applied to the last value; the band widens with the "
+            "backtest error, so it is honest when the trend loses to a random walk"
+        ),
         "trend_per_month": round(slope, 3),
         "backtest": {
             "points": len(errors_trend),
             "mae_trend": _round(mae_trend, 2),
             "mae_random_walk": _round(mae_rw, 2),
-            "beats_random_walk": bool(mae_trend is not None and mae_rw is not None and mae_trend < mae_rw),
+            "beats_random_walk": beats,
         },
         "points": points,
         "caveat": (

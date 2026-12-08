@@ -15,6 +15,14 @@ export default defineConfig({
   build: {
     target: "es2022",
     cssMinify: true,
+    // Two entry points: the dashboard itself, and the small embed page that
+    // third-party sites iframe. The embed must not pull in React or Tailwind.
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        embed: "embed/index.html",
+      },
+    },
   },
   server: {
     host: "0.0.0.0",

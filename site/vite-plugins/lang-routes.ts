@@ -35,6 +35,8 @@ export function langRoutes(): Plugin {
           .replace("</head>", `<link rel="canonical" href="${base}${lang.code}/" />\n</head>`);
         writeFileSync(join(dir, "index.html"), html);
       }
+      // The embed page is not a language route: it is one iframe that is told its
+      // language by the query string, and the document language is set at runtime.
       copyFileSync(join(outDir, "index.html"), join(outDir, "404.html"));
     },
   };

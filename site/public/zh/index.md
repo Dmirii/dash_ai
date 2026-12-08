@@ -21,6 +21,6 @@
 - 2025-07-09 — 英伟达成为首家 4 万亿美元公司
 - 2025-06-13 — 以色列空袭伊朗：升级与油价
 
-数据: [index.json](https://dmirii.github.io/dash_ai/data/index.json), [meta.json](https://dmirii.github.io/dash_ai/data/meta.json), [events.json](https://dmirii.github.io/dash_ai/data/events.json), [llms.txt](https://dmirii.github.io/dash_ai/llms.txt).
+数据: [index.json](https://aidx.space/data/index.json), [meta.json](https://aidx.space/data/meta.json), [events.json](https://aidx.space/data/events.json), [llms.txt](https://aidx.space/llms.txt).
 
 Методика 0.1.0, лицензия CC BY 4.0.

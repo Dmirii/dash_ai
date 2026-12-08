@@ -103,6 +103,13 @@ const checks = [
     return !m || Math.abs(Number(m[1]) - Number(m[2])) < 0.5;
   })()],
   ["russian route renders russian", /Сводный индекс|Ансамбль методик/.test(text)],
+  // a crawler that does not run JS must still see the forecast as text
+  ["forecast is readable without javascript", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/forecast.json"), "utf8"));
+    if (!payload.available) return true;
+    const next = payload.points[0];
+    return text.includes(next.value.toFixed(1)) && text.includes(next.low.toFixed(1));
+  })()],
   ["every t() key exists in ru/en/zh", missingKeys.length === 0],
   ["dictionaries have equal size", new Set(parity).size === 1],
   ["half-translated page: no english caveat on the ru route", !/Monthly resolution, 3-month horizon|Pearson on monthly log growth/.test(text)],

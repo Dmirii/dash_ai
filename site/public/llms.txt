@@ -10,28 +10,38 @@
 
 ## Языки
 
-- [Русский](https://dmirii.github.io/dash_ai/ru/)
-- [English](https://dmirii.github.io/dash_ai/en/)
-- [中文](https://dmirii.github.io/dash_ai/zh/)
+- [Русский](https://aidx.space/ru/)
+- [English](https://aidx.space/en/)
+- [中文](https://aidx.space/zh/)
 
 ## Данные (машиночитаемые, стабильные пути)
 
-- [index.json](https://dmirii.github.io/dash_ai/data/index.json) — сводный индекс, вклады слоёв и компонентов по месяцам
-- [meta.json](https://dmirii.github.io/dash_ai/data/meta.json) — реестр метрик, источники, свежесть, параметры нормализации
-- [components.json](https://dmirii.github.io/dash_ai/data/components.json) — сырые месячные ряды компонентов индекса
-- [market.json](https://dmirii.github.io/dash_ai/data/market.json) — рыночный контекст: BTC, USD/RUB, чипы, память
-- [methods.json](https://dmirii.github.io/dash_ai/data/methods.json) — ансамбль методик: пять взвешиваний и разброс между ними
-- [regional.json](https://dmirii.github.io/dash_ai/data/regional.json) — региональный срез слоя внимания (мир/США/Россия/Китай) и контроль
-- [matrix.json](https://dmirii.github.io/dash_ai/data/matrix.json) — матрица корреляций по приростам и скан лагов
-- [correlations.json](https://dmirii.github.io/dash_ai/data/correlations.json) — корреляции с рынком и лаги
-- [forecast.json](https://dmirii.github.io/dash_ai/data/forecast.json) — тренд и бэктест против random walk
-- [events.json](https://dmirii.github.io/dash_ai/data/events.json) — события с датами, категориями, z-оценкой и ссылками
+- [index.json](https://aidx.space/data/index.json) — сводный индекс, вклады слоёв и компонентов по месяцам
+- [meta.json](https://aidx.space/data/meta.json) — реестр метрик, источники, свежесть, параметры нормализации
+- [components.json](https://aidx.space/data/components.json) — сырые месячные ряды компонентов индекса
+- [market.json](https://aidx.space/data/market.json) — рыночный контекст: BTC, USD/RUB, чипы, память
+- [methods.json](https://aidx.space/data/methods.json) — ансамбль методик: пять взвешиваний и разброс между ними
+- [regional.json](https://aidx.space/data/regional.json) — региональный срез слоя внимания (мир/США/Россия/Китай) и контроль
+- [matrix.json](https://aidx.space/data/matrix.json) — матрица корреляций по приростам и скан лагов
+- [correlations.json](https://aidx.space/data/correlations.json) — корреляции с рынком и лаги
+- [forecast.json](https://aidx.space/data/forecast.json) — тренд и бэктест против random walk
+- [events.json](https://aidx.space/data/events.json) — события с датами, категориями, z-оценкой и ссылками
 
 ## Слои индекса
 
 - Внимание — вес 0.30, значение 20.8
 - Внедрение — вес 0.40, значение 76.4
 - Инновации — вес 0.30, значение —
+
+## Прогноз на 3 месяца
+
+Тренд 1.60 пункта в месяц от значения 52.5; интервал расширен на ошибку бэктеста, потому что тренд не обходит случайное блуждание.
+
+- 2026-12: 54.1 (интервал 40.8–67.5)
+- 2027-01: 55.8 (интервал 36.9–74.6)
+- 2027-02: 57.4 (интервал 34.3–80.5)
+
+Бэктест: MAE тренда 6.0 против случайного блуждания 5.9 на 17 шагах. Это не предсказание будущего: при таком бэктесте значение — продолжение уровня, а не обещание.
 
 ## Как считать
 
@@ -41,9 +51,10 @@ score = 100 * (x - p05) / (p95 - p05), clipped to [0, 100]; percentiles are take
 
 Корреляция не равна причинности; ряды нестационарны; месячное разрешение
 скрывает внутримесячные шоки; GDELT и Hugging Face дают выборочные оценки;
-цены не входят в индекс намеренно. Подробнее: [методика](https://dmirii.github.io/dash_ai/ru/#method).
+цены не входят в индекс намеренно. Подробнее: [методика](https://aidx.space/ru/#method).
 
 ## Optional
 
-- [llms-full.txt](https://dmirii.github.io/dash_ai/llms-full.txt) — расширенная версия с рядами и событиями
+- [llms-full.txt](https://aidx.space/llms-full.txt) — расширенная версия с рядами и событиями
+- [widget.js](https://aidx.space/widget.js) — виджет для сторонних сайтов, пример: [embed-example.html](https://aidx.space/embed-example.html)
 - [Репозиторий](https://github.com/Dmirii/dash_ai)

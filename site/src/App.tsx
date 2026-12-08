@@ -5,6 +5,7 @@ import { CorrelationMatrix } from "./components/Matrix";
 import type { Dataset, TimelineEvent } from "./types";
 import { LineChart, Sparkline } from "./components/LineChart";
 import { BarList, HeatStrip, Waterfall } from "./components/Charts";
+import { ForecastSummary } from "./components/ForecastSummary";
 
 // The app is served from a base path (/dash_ai/ on Pages), so the language is
 // the last meaningful segment, not the first character of the path.
@@ -591,6 +592,20 @@ export default function App() {
                   </span>
                 )}
               </div>
+              <ForecastSummary
+                forecast={data.forecast}
+                summary={summary}
+                lang={lang}
+                labels={{
+                  title: t("chart.forecast.table"),
+                  month: t("chart.forecast.month"),
+                  value: t("chart.forecast.value"),
+                  range: t("chart.forecast.range"),
+                  honesty: t("chart.forecast.honesty"),
+                  beats: t("chart.forecast.beats"),
+                  loses: t("chart.forecast.loses"),
+                }}
+              />
               <p className="mt-2 text-[10px] leading-relaxed text-muted/80">{t("chart.forecast.caveat")}</p>
             </>
           ) : (

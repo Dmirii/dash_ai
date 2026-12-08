@@ -70,23 +70,25 @@ export interface MatrixPayload {
   note: string;
 }
 
+export interface IndexSummary {
+  partial: boolean;
+  empty_pillars: string[];
+  date: string;
+  value: number;
+  mom_change: number | null;
+  yoy_change: number | null;
+  percentile: number;
+  all_time_high: number;
+  all_time_high_date: string;
+  pillars: Record<string, number | null>;
+  components: Record<string, number | null>;
+}
+
 export interface IndexPayload {
   methodology_version: string;
   variant: Variant;
   series: IndexRow[];
-  summary: {
-    partial: boolean;
-    empty_pillars: string[];
-    date: string;
-    value: number;
-    mom_change: number | null;
-    yoy_change: number | null;
-    percentile: number;
-    all_time_high: number;
-    all_time_high_date: string;
-    pillars: Record<string, number | null>;
-    components: Record<string, number | null>;
-  };
+  summary: IndexSummary;
   pillars: Record<string, { label: Labels; weight: number; metrics: Record<string, number> }>;
   normalization: Meta["normalization"];
 }

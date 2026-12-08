@@ -1,0 +1,71 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "AIDX 3-month forecast",
+  "description": "Monthly 3-month projection of the AIDX index with an interval widened by the backtest error, plus the backtest against a random walk.",
+  "url": "https://aidx.space/forecast.jsonld",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "creator": {
+    "@type": "Organization",
+    "name": "AIDX",
+    "url": "https://aidx.space"
+  },
+  "isAccessibleForFree": true,
+  "temporalCoverage": "2026-11/2027-02",
+  "variableMeasured": [
+    {
+      "@type": "PropertyValue",
+      "name": "AIDX index",
+      "value": 52.55
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "trend per month",
+      "value": 1.6
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "MAE trend",
+      "value": 6.04
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "MAE random walk",
+      "value": 5.9
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://aidx.space/data/forecast.json"
+    }
+  ],
+  "citation": [
+    {
+      "@type": "CreativeWork",
+      "name": "Google doubles Gemini 4 Carbon and Argon prices",
+      "url": "https://tecadmin.net/november-2026-ai-model-releases/"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "GPT-6.2 Astra and Sol",
+      "url": "https://tecadmin.net/november-2026-ai-model-releases/"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Claude Fable 5.2 becomes Anthropic's top model",
+      "url": "https://tecadmin.net/november-2026-ai-model-releases/"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Gemini 4 Argon opens to all paying users",
+      "url": "https://local-ai-zone.github.io/blog/October_2026_AI_Model_Updates.html"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Meta ships Muse Wonder",
+      "url": "https://tecadmin.net/november-2026-ai-model-releases/"
+    }
+  ]
+}
