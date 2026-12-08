@@ -18,7 +18,11 @@
  */
 (function () {
   var script = document.currentScript;
-  var origin = script && script.src ? new URL(script.src).origin : "https://aidx.space";
+  // Where the loader came from is where the embed page lives: on the custom
+  // domain that is aidx.space/embed/, on the Pages mirror it is
+  // dmirii.github.io/dash_ai/embed/. Deriving it means one file works on both.
+  var self = script && script.src ? new URL(script.src) : null;
+  var root = self ? self.origin + self.pathname.replace(/\/?widget\.js$/, "/") : "https://aidx.space/";
   var langs = ["ru", "en", "zh"];
 
   function mount(host) {
@@ -31,10 +35,10 @@
     var theme = host.dataset.theme === "light" ? "light" : "dark";
 
     var url =
-      origin + "/embed/?lang=" + encodeURIComponent(lang) +
+      root + "embed/?lang=" + encodeURIComponent(lang) +
       "&metric=" + encodeURIComponent(metric) +
       "&theme=" + encodeURIComponent(theme) +
-      "&base=/";
+      "&base=" + encodeURIComponent(root.slice((self ? self.origin : "").length) || "/");
 
     var frame = document.createElement("iframe");
     frame.src = url;

@@ -52,9 +52,11 @@ jobs:
         working-directory: site
         run: npm run build
         env:
-          # "/" for the custom domain (site/public/CNAME). The /dash_ai/ mirror
-          # was the temporary address before the domain existed.
-          VITE_BASE: /
+          # "/" is what the custom domain (site/public/CNAME) needs, but the domain
+          # is not live yet: with base "/" every asset resolved to aidx.space/...
+          # and the Pages mirror at /dash_ai/ served a blank page. Keep the repo
+          # prefix until the domain actually answers, then flip this single line.
+          VITE_BASE: /${{ github.event.repository.name }}/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

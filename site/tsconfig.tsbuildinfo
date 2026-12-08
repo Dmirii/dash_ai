@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/i18n.ts","./src/lib.ts","./src/main.tsx","./src/types.ts","./src/components/Charts.tsx","./src/components/LineChart.tsx","./src/components/Matrix.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/i18n.ts","./src/lib.ts","./src/main.tsx","./src/types.ts","./src/components/Charts.tsx","./src/components/ForecastSummary.tsx","./src/components/LineChart.tsx","./src/components/Matrix.tsx"],"version":"5.9.3"}
