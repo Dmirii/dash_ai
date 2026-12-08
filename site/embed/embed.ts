@@ -64,10 +64,14 @@ document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
 const t = (key: string) => translate(lang, key);
 const fmt = (value: number | null | undefined, digits = 1) =>
   typeof value === "number" ? value.toFixed(digits) : "—";
+// timeZone is not optional: payload dates are month starts in UTC, and a viewer
+// west of Greenwich would otherwise see the previous month ("сент." for 2026-10).
 const month = (iso: string) =>
-  new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : lang, { month: "short", year: "numeric" }).format(
-    new Date(`${iso.slice(0, 7)}-01T00:00:00Z`),
-  );
+  new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : lang, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso.slice(0, 7)}-01T00:00:00Z`));
 
 async function load<T>(name: string): Promise<T> {
   const res = await fetch(`${base}data/${name}.json`, { cache: "no-store" });
