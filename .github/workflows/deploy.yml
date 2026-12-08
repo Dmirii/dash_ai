@@ -8,11 +8,6 @@ on:
       - ".github/workflows/deploy.yml"
       - "pipeline/data/**"
   workflow_dispatch:
-    inputs:
-      probe:
-        description: "Optional marker printed in the build log (used to verify dispatch wiring)"
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -43,8 +38,6 @@ jobs:
         working-directory: site
         run: npm run smoke
 
-      - name: Echo probe marker
-        run: echo "probe marker: ${{ inputs.probe }}"
 
       - name: Build
         working-directory: site
