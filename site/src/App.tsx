@@ -531,6 +531,7 @@ export default function App() {
               height={300}
               min={0}
               max={100}
+              window={60}
               series={Object.entries(data.regional.regions)
                 .filter(([, region]) => region.points.length > 6)
                 .map(([id, region], index) => ({
