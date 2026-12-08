@@ -38,47 +38,43 @@ def _year_months(year: int) -> list[str]:
 # --------------------------------------------------------------------------
 # Attention
 # --------------------------------------------------------------------------
-WIKI_ARTICLES = [
-    ("en.wikipedia", "Artificial_intelligence"),
-    ("en.wikipedia", "Large_language_model"),
-    ("ru.wikipedia", "Искусственный_интеллект"),
-    ("zh.wikipedia", "人工智能"),
-]
+# Metric id -> (project, article). Every article becomes its own series; the
+# combined "views of AI articles" metric is summed from them, never fetched.
+WIKI_ARTICLES = {mid: (project, article) for mid, project, article in config.WIKIPEDIA_ARTICLES}
 
 
-def wikipedia_ai_views(start: str = config.HISTORY_START) -> dict[str, float]:
-    """Monthly sum of AI article views across en/ru/zh Wikipedias."""
+def wikipedia_views(metric_id: str, start: str = config.HISTORY_START) -> dict[str, float]:
+    """Monthly views of one AI article on one Wikipedia.
+
+    Sibling collectors call this once per article; the combined "all languages"
+    metric is summed from the results instead of being fetched on its own, so a
+    single failing project can never look like a fall in global attention.
+    """
     import urllib.parse
 
+    project, article = WIKI_ARTICLES[metric_id]
     end = TODAY.strftime("%Y%m01")
+    url = (
+        "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
+        f"{project}/all-access/user/"
+        f"{urllib.parse.quote(article, safe='')}/monthly/"
+        f"{start.replace('-', '')}/{end}"
+    )
+    payload = net.get_json(url)
     totals: dict[str, float] = defaultdict(float)
-    for project, article in WIKI_ARTICLES:
-        url = (
-            "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
-            f"{project}/all-access/user/"
-            f"{urllib.parse.quote(article, safe='')}/monthly/"
-            f"{start.replace('-', '')}/{end}"
-        )
-        try:
-            payload = net.get_json(url)
-        except net.FetchError as exc:
-            # One flaky project must not subtract itself from the total: the
-            # others keep answering, and the partial sum looks like a real fall.
-            log(f"  wikipedia {project}/{article}: {exc}")
-            raise net.FetchError(f"wikipedia {project}/{article} unavailable: {exc}") from exc
-        for item in payload.get("items", []):  # type: ignore[union-attr]
-            ts = str(item.get("timestamp", ""))[:8]
-            if len(ts) != 8:
-                continue
-            month = f"{ts[:4]}-{ts[4:6]}"
-            if month >= TODAY.strftime("%Y-%m"):
-                continue  # the current month is still filling up
-            totals[f"{month}-01"] += float(item.get("views") or 0)
+    for item in payload.get("items", []):  # type: ignore[union-attr]
+        ts = str(item.get("timestamp", ""))[:8]
+        if len(ts) != 8:
+            continue
+        month = f"{ts[:4]}-{ts[4:6]}"
+        if month >= TODAY.strftime("%Y-%m"):
+            continue  # the current month is still filling up
+        totals[f"{month}-01"] += float(item.get("views") or 0)
     if len(totals) < 24:
         # A handful of months is not a history: a source that answered with
         # almost nothing would otherwise replace a good committed series.
         raise net.FetchError(
-            f"only {len(totals)} months of pageviews returned; keeping the stored series"
+            f"{metric_id}: only {len(totals)} months of pageviews returned"
         )
     return dict(totals)
 
