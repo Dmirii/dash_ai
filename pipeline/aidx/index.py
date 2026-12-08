@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from typing import Iterable
 
-from . import config, store
+from . import config, methods, store
 
 # --------------------------------------------------------------------------
 # small stats helpers
@@ -126,8 +126,8 @@ def align(series: dict[str, float], months: list[str], max_gap: int = 1) -> dict
 # --------------------------------------------------------------------------
 # index
 # --------------------------------------------------------------------------
-def build() -> dict:
-    """Return the full computed payload (also used by site.py)."""
+def build(variant_id: str | None = None) -> dict:
+    """Return the computed payload for one methodology variant (default: balanced)."""
     metrics = {mid: store.load(mid) for mid in config.METRICS}
     months = store.month_keys(config.COMPOSITE_START, _latest_month(metrics))
 
@@ -142,6 +142,9 @@ def build() -> dict:
             config.NORMALIZATION["high_percentile"] / 100,
         )
 
+    variant = methods.by_id(variant_id)
+    weights = methods.resolved_weights(variant, list(config.PILLARS))
+
     rows: list[dict] = []
     for month in months:
         pillars: dict[str, float | None] = {}
@@ -149,18 +152,18 @@ def build() -> dict:
         total_weight = 0.0
         total = 0.0
         for pillar_id, pillar in config.PILLARS.items():
-            parts, weights = [], []
+            parts, weights_list = [], []
             for mid, weight in pillar["metrics"].items():
                 value = scores.get(mid, {}).get(month)
                 components[mid] = value
                 if value is not None:
                     parts.append(value * weight)
-                    weights.append(weight)
-            if weights:
-                score = sum(parts) / sum(weights)
+                    weights_list.append(weight)
+            if weights_inside := weights_list:
+                score = sum(parts) / sum(weights_inside)
                 pillars[pillar_id] = round(score, 2)
-                total += score * pillar["weight"]
-                total_weight += pillar["weight"]
+                total += score * weights[pillar_id]
+                total_weight += weights[pillar_id]
             else:
                 pillars[pillar_id] = None
         rows.append(
@@ -205,12 +208,18 @@ def build() -> dict:
 
     return {
         "methodology_version": config.METHODOLOGY_VERSION,
+        "variant": {
+            "id": variant["id"],
+            "label": variant["label"],
+            "rationale": variant["rationale"],
+            "weights": weights,
+        },
         "series": series,
         "summary": summary,
         "pillars": {
             pid: {
                 "label": p["label"],
-                "weight": p["weight"],
+                "weight": weights[pid],
                 "metrics": p["metrics"],
             }
             for pid, p in config.PILLARS.items()
@@ -230,6 +239,63 @@ def _latest_month(metrics: dict[str, dict[str, float]]) -> str:
 
 def _shift_year(month: str) -> str:
     return f"{int(month[:4]) - 1:04d}-{month[5:7]}-01"
+
+
+# --------------------------------------------------------------------------
+# regional pillars
+# --------------------------------------------------------------------------
+# Regions with at least this much history get their own attention index. They
+# are not "the index for a country" — they are the public-attention layer only,
+# which is the part with clean open data per geography.
+REGIONS = {
+    "global": {
+        "label": {"ru": "Мир", "en": "World", "zh": "全球"},
+        "metrics": {"attention.ai_news": 0.5, "attention.wikipedia_ai": 0.5},
+    },
+    "us": {
+        "label": {"ru": "США", "en": "United States", "zh": "美国"},
+        "metrics": {"attention.wikipedia_en": 1.0},
+    },
+    "ru": {
+        "label": {"ru": "Россия", "en": "Russia", "zh": "俄罗斯"},
+        "metrics": {"attention.wikipedia_ru": 1.0},
+    },
+    "cn": {
+        "label": {"ru": "Китай", "en": "China", "zh": "中国"},
+        "metrics": {"attention.wikipedia_zh": 1.0},
+    },
+    "crypto": {
+        "label": {"ru": "Крипта (сравнение)", "en": "Crypto (control)", "zh": "加密（对照）"},
+        "metrics": {"attention.crypto_news": 1.0},
+    },
+}
+
+
+def regional() -> dict:
+    """Per-region attention series, normalized like the main index."""
+    stored = {mid: store.load(mid) for mid in config.METRICS}
+    months = store.month_keys(config.COMPOSITE_START, _latest_month(stored))
+    out: dict = {"start": config.COMPOSITE_START, "regions": {}}
+    for region_id, region in REGIONS.items():
+        per_metric: dict[str, dict[str, float]] = {}
+        for mid in region["metrics"]:
+            series = align(stored.get(mid, {}), months)
+            per_metric[mid] = normalized(
+                series,
+                config.NORMALIZATION["low_percentile"] / 100,
+                config.NORMALIZATION["high_percentile"] / 100,
+            )
+        rows = []
+        for month in months:
+            values = [scores[month] for scores in per_metric.values() if month in scores]
+            if values:
+                rows.append([month, round(sum(values) / len(values), 2)])
+        out["regions"][region_id] = {
+            "label": region["label"],
+            "metrics": list(region["metrics"]),
+            "points": rows[:-1] if len(rows) > 1 else rows,  # drop the partial month
+        }
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -281,6 +347,90 @@ def correlations(index_payload: dict, max_lag: int = 6) -> dict:
             "best_lag": best_lag,
         }
     return out
+
+
+INDEX_COMPONENTS = [
+    "attention.ai_news",
+    "attention.wikipedia_ai",
+    "attention.crypto_news",
+    "adoption.npm_openai",
+    "adoption.npm_langchain",
+    "adoption.pypi_transformers",
+    "innovation.hf_models_cum",
+    "market.btc_usd",
+    "market.usd_rub",
+    "market.memory_basket",
+    "market.ai_chips",
+]
+
+
+def matrix(max_lag: int = 6) -> dict:
+    """Growth-rate correlation matrix across every series, plus a scan of lags.
+
+    Levels are non-stationary, so everything here is month-over-month log
+    growth. The matrix answers "what moves with what"; the lead/lag scan answers
+    "what moves first" — and the honest answer is often "nothing, at n≈70".
+    """
+    growths: dict[str, dict[str, float]] = {}
+    for mid in INDEX_COMPONENTS:
+        series = store.load(mid)
+        if len(series) >= 12:
+            growths[mid] = growth(series)
+
+    labels = {
+        mid: config.METRICS.get(mid, {}).get("label", {"ru": mid})
+        for mid in growths
+    }
+    ids = list(growths)
+    cells: dict[str, dict[str, float | None]] = {}
+    for a in ids:
+        cells[a] = {}
+        for b in ids:
+            common = sorted(set(growths[a]) & set(growths[b]))
+            cells[a][b] = _round(
+                pearson([growths[a][m] for m in common], [growths[b][m] for m in common])
+            )
+
+    scan = []
+    for a in ids:
+        for b in ids:
+            if a >= b:
+                continue
+            best_lag, best_r, n_at_best = None, None, 0
+            for lag in range(-max_lag, max_lag + 1):
+                xs, ys = [], []
+                for month in sorted(growths[a]):
+                    target = _shift(month, -lag)
+                    if target in growths[b]:
+                        xs.append(growths[a][month])
+                        ys.append(growths[b][target])
+                r = pearson(xs, ys)
+                if r is not None and (best_r is None or abs(r) > abs(best_r)):
+                    best_lag, best_r, n_at_best = lag, r, len(xs)
+            if best_r is not None:
+                scan.append(
+                    {
+                        "a": a,
+                        "b": b,
+                        "best_lag": best_lag,
+                        "best_r": _round(best_r),
+                        "n": n_at_best,
+                        # ~2/sqrt(n) is the usual "bigger than noise" threshold
+                        "significant": abs(best_r) > 2 / math.sqrt(max(n_at_best, 1)),
+                    }
+                )
+    scan.sort(key=lambda row: -abs(row["best_r"]))
+    return {
+        "max_lag_months": max_lag,
+        "ids": ids,
+        "labels": labels,
+        "matrix": cells,
+        "scan": scan[:24],
+        "note": (
+            "Pearson on monthly log growth. A |r| above ~2/sqrt(n) is worth a look, "
+            "not a proof: overlapping windows and shared trends generate false leads."
+        ),
+    }
 
 
 def _shift(month: str, months: int) -> str:

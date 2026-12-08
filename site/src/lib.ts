@@ -6,6 +6,9 @@ const CACHE_TTL_MS = 30 * 60 * 1000;
 const FILES = [
   "meta",
   "index",
+  "methods",
+  "regional",
+  "matrix",
   "market",
   "components",
   "correlations",
@@ -148,3 +151,12 @@ export const PILLAR_COLORS: Record<string, string> = {
 };
 
 export const MARKET_COLORS = ["#f7b955", "#c084fc", "#6aa9ff", "#3ddc97", "#ff5d6c", "#94a3b8"];
+
+export const CATEGORY_COLORS: Record<string, string> = {
+  model: "#6aa9ff",
+  policy: "#ff8a3d",
+  chips: "#3ddc97",
+  money: "#f7b955",
+  corporate: "#c084fc",
+  war: "#ff5d6c",
+};

@@ -96,6 +96,9 @@ def main() -> None:
         if WIKI_EN[y][i] is not None and WIKI_RU[y][i] is not None and WIKI_ZH[y][i] is not None
     }
     store.save("attention.wikipedia_ai", wikipedia)
+    store.save("attention.wikipedia_en", _from_year_map(WIKI_EN))
+    store.save("attention.wikipedia_ru", _from_year_map(WIKI_RU))
+    store.save("attention.wikipedia_zh", _from_year_map(WIKI_ZH))
     store.save("market.usd_rub", _from_year_map(USD_RUB))
     store.save("market.btc_usd", _from_year_map(BTC))
     store.save(

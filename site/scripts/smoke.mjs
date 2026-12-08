@@ -59,6 +59,10 @@ const checks = [
   ["renders the method section", /Как это считается/.test(text)],
   ["draws svg charts", container.querySelectorAll("svg path").length > 5],
   ["no loading spinner left", !/Загружаем данные/.test(text)],
+  ["renders the methodology ensemble", /Ансамбль методик/.test(text) && /Базовая/.test(text)],
+  ["renders regional split", /Регионы и контроль/.test(text)],
+  ["renders the correlation matrix", /Что с чем движется/.test(text)],
+  ["renders event reaction by category", /Реакция индекса/.test(text)],
 ];
 
 let failed = 0;

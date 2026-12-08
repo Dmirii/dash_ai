@@ -318,6 +318,33 @@ def _yahoo_monthly_close(ticker: str) -> dict[str, float]:
     return out
 
 
+def manual_series(name: str) -> dict[str, float]:
+    """Read a human-curated monthly CSV from pipeline/data/manual/.
+
+    Format: `date,value,source_url`. Rows without a value or a URL are skipped,
+    so an empty file simply yields an empty series and the dashboard keeps
+    showing the market proxy instead.
+    """
+    import csv
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parents[1] / "data" / "manual" / f"{name}.csv"
+    if not path.exists():
+        return {}
+    out: dict[str, float] = {}
+    with path.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            date, value = (row.get("date") or "").strip(), (row.get("value") or "").strip()
+            source = (row.get("source_url") or "").strip()
+            if not date or not value or not source.startswith("http"):
+                continue
+            try:
+                out[f"{date[:7]}-01"] = float(value)
+            except ValueError:
+                continue
+    return out
+
+
 def basket_index(tickers: list[str], base: float = 100.0) -> dict[str, float]:
     """Equal-weight monthly-rebalanced basket, normalized to `base` at start.
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LANGS, translate, type Lang } from "./i18n";
-import { loadDataset, latest, normalize, toMap, formatDate, formatMonth, PILLAR_COLORS } from "./lib";
+import { loadDataset, latest, normalize, toMap, formatDate, formatMonth, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
+import { CorrelationMatrix } from "./components/Matrix";
 import type { Dataset, TimelineEvent } from "./types";
 import { LineChart, Sparkline } from "./components/LineChart";
 import { BarList, HeatStrip, Waterfall } from "./components/Charts";
@@ -22,6 +23,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [showContrib, setShowContrib] = useState(true);
   const [eventFilter, setEventFilter] = useState<string>("all");
+  const [variantId, setVariantId] = useState<string>("balanced");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -41,7 +43,39 @@ export default function App() {
   const t = useCallbackT(lang);
   const base = import.meta.env.BASE_URL;
 
-  const indexSeries = useMemo(() => (data?.index.series ?? []).filter((row) => row.value !== null), [data]);
+  // Switching the methodology swaps the whole index payload: the KPI, the
+  // breakdown and the "partial" note all come from the chosen variant.
+  const activeVariant = useMemo(
+    () => data?.methods.variants.find((v) => v.id === variantId) ?? data?.methods.variants[0],
+    [data, variantId],
+  );
+
+  const indexPayload = useMemo(() => {
+    if (!data) return null;
+    if (!activeVariant || activeVariant.id === data.index.variant.id) return data.index;
+    const rows = new Map(activeVariant.series.map(([date, value]) => [date, value]));
+    return {
+      ...data.index,
+      variant: {
+        id: activeVariant.id,
+        label: activeVariant.label,
+        rationale: activeVariant.rationale,
+        weights: activeVariant.weights,
+      },
+      series: data.index.series.map((row) => ({
+        ...row,
+        value: rows.has(row.date) ? (rows.get(row.date) as number) : null,
+      })),
+      pillars: Object.fromEntries(
+        Object.entries(data.index.pillars).map(([pid, pillar]) => [
+          pid,
+          { ...pillar, weight: activeVariant.weights[pid] ?? pillar.weight },
+        ]),
+      ),
+    };
+  }, [data, activeVariant]);
+
+  const indexSeries = useMemo(() => (indexPayload?.series ?? []).filter((row) => row.value !== null), [indexPayload]);
 
   const indexLine = useMemo(
     () => indexSeries.map((row) => [row.date, row.value as number] as [string, number]),
@@ -49,10 +83,10 @@ export default function App() {
   );
 
   const pillarLines = useMemo(() => {
-    if (!data) return [];
-    return Object.keys(data.index.pillars).map((pid) => ({
+    if (!indexPayload) return [];
+    return Object.keys(indexPayload.pillars).map((pid) => ({
       key: pid,
-      label: data.index.pillars[pid].label[lang] ?? pid,
+      label: indexPayload.pillars[pid].label[lang] ?? pid,
       color: PILLAR_COLORS[pid] ?? "#94a3b8",
       points: indexSeries
         .filter((row) => row.pillars[pid] !== null)
@@ -62,11 +96,11 @@ export default function App() {
     }));
   }, [data, indexSeries, lang]);
 
-  const summary = data?.index.summary;
+  const summary = indexPayload?.summary;
 
   const waterfallItems = useMemo(() => {
-    if (!data || !summary) return [];
-    return Object.entries(data.index.pillars)
+    if (!indexPayload || !summary) return [];
+    return Object.entries(indexPayload.pillars)
       .filter(([pid]) => typeof summary.pillars[pid] === "number")
       .map(([pid, pillar]) => ({
         label: pillar.label[lang] ?? pid,
@@ -156,6 +190,24 @@ export default function App() {
     const filtered = eventFilter === "all" ? list : list.filter((e) => e.category === eventFilter);
     return [...filtered].sort((a, b) => (a.date < b.date ? 1 : -1));
   }, [data, eventFilter]);
+
+  // Reaction per category: mean z-score around events that have index history.
+  const byCategory = useMemo(() => {
+    const acc: Record<string, { sum: number; count: number }> = {};
+    for (const event of data?.events.events ?? []) {
+      const bucket = (acc[event.category] ??= { sum: 0, count: 0 });
+      bucket.count += 1;
+      if (typeof event.z_in_window === "number") bucket.sum += event.z_in_window;
+    }
+    return Object.fromEntries(
+      Object.entries(acc).map(([category, bucket]) => {
+        const withHistory = (data?.events.events ?? []).filter(
+          (e) => e.category === category && typeof e.z_in_window === "number",
+        ).length;
+        return [category, { count: bucket.count, mean: withHistory ? bucket.sum / withHistory : null }];
+      }),
+    );
+  }, [data]);
 
   const markers = useMemo(
     () => (data?.events.events ?? []).filter((e) => e.importance === 3).map((e) => ({ month: e.date.slice(0, 7) + "-01" })),
@@ -257,9 +309,74 @@ export default function App() {
                 <p className="mt-3 text-[11px] leading-relaxed text-muted">
                   {hasValue ? t(`pillar.${pid}.desc`) : t("state.pillar_pending")}
                 </p>
+                {indexPayload?.variant && (
+                  <p className="mt-2 border-t border-line/60 pt-2 text-[10px] leading-relaxed text-muted/70">
+                    {indexPayload.variant.rationale?.[lang] ?? indexPayload.variant.rationale?.en}
+                  </p>
+                )}
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------- methods */}
+      <section id="methods" className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="card p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-medium text-fg">{t("ens.ensemble_title")}</h2>
+              <p className="mt-1 max-w-2xl text-xs text-muted">{t("ens.ensemble_sub")}</p>
+            </div>
+            <div className="flex items-center gap-2 text-[11px]">
+              <span className="numeric text-muted">
+                {t("ens.spread")}: <span className="text-fg">{data.methods.ensemble.spread.toFixed(1)}</span>
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 ${
+                  data.methods.ensemble.verdict === "robust"
+                    ? "bg-adoption/15 text-adoption"
+                    : data.methods.ensemble.verdict === "sensitive"
+                      ? "bg-attention/15 text-attention"
+                      : "bg-risk/15 text-risk"
+                }`}
+              >
+                {t(`ens.${data.methods.ensemble.verdict}`)}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {data.methods.variants.map((variant) => {
+              const active = variant.id === variantId;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  onClick={() => setVariantId(variant.id)}
+                  className={`rounded-xl border p-3 text-left transition-colors ${
+                    active ? "border-fg/45 bg-white/6" : "border-line hover:border-fg/25"
+                  }`}
+                  aria-pressed={active}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-medium text-fg">{variant.label[lang] ?? variant.id}</span>
+                    {active && <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-muted">{t("ens.current")}</span>}
+                  </div>
+                  <div className="numeric mt-1 text-lg text-fg">
+                    {variant.latest_value === null ? "—" : variant.latest_value.toFixed(1)}
+                  </div>
+                  <div className="mt-1 flex gap-1">
+                    {Object.entries(variant.weights).map(([pid, weight]) => (
+                      <span key={pid} className="h-1 flex-1 rounded-full" style={{ background: PILLAR_COLORS[pid], opacity: 0.35 + weight }} title={`${pid}: ${weight.toFixed(2)}`} />
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[10px] leading-relaxed text-muted/80">{variant.rationale[lang] ?? variant.rationale.en}</p>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[10px] text-muted/70">{t("ens.method_note")}</p>
         </div>
       </section>
 
@@ -338,6 +455,81 @@ export default function App() {
         </div>
       </section>
 
+      {/* --------------------------------------------------------------- matrix */}
+      <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="card p-5">
+          <h2 className="text-lg font-medium text-fg">{t("matrix.title")}</h2>
+          <p className="mt-1 max-w-3xl text-xs text-muted">{t("matrix.sub")}</p>
+          <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <CorrelationMatrix data={data.matrix} lang={lang} />
+            <div>
+              <h3 className="text-sm font-medium text-fg">{t("matrix.scan")}</h3>
+              <p className="mt-1 text-[11px] text-muted">{t("matrix.scan_sub")}</p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-[11px]">
+                  <thead className="text-[10px] uppercase tracking-wider text-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-1.5 text-left font-medium">{t("matrix.pair")}</th>
+                      <th className="py-1.5 text-right font-medium">{t("matrix.lag")}</th>
+                      <th className="py-1.5 text-right font-medium">{t("matrix.r")}</th>
+                      <th className="py-1.5 text-right font-medium">{t("matrix.n")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.matrix.scan.slice(0, 10).map((row) => {
+                      const name = (id: string) => {
+                        const label = data.matrix.labels[id];
+                        return (label?.[lang] as string) || label?.en || id;
+                      };
+                      return (
+                        <tr key={`${row.a}-${row.b}`} className="border-b border-line/50 last:border-0">
+                          <td className="py-1.5 pr-2 text-fg/85">
+                            {name(row.a)} <span className="text-muted">×</span> {name(row.b)}
+                          </td>
+                          <td className="py-1.5 text-right numeric text-muted">{row.best_lag > 0 ? `+${row.best_lag}` : row.best_lag}</td>
+                          <td className={`py-1.5 text-right numeric ${row.significant ? "text-fg" : "text-muted/60"}`}>
+                            {row.best_r.toFixed(2)}
+                          </td>
+                          <td className="py-1.5 text-right numeric text-muted/70">{row.n}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-[10px] text-muted/60">{t("matrix.noise")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- regions */}
+      <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="card p-5">
+          <h2 className="text-lg font-medium text-fg">{t("reg.title")}</h2>
+          <p className="mt-1 max-w-3xl text-xs text-muted">{t("reg.sub")}</p>
+          <div className="mt-4">
+            <LineChart
+              lang={lang}
+              height={300}
+              min={0}
+              max={100}
+              series={Object.entries(data.regional.regions)
+                .filter(([, region]) => region.points.length > 6)
+                .map(([id, region], index) => ({
+                  key: id,
+                  label: region.label[lang] ?? id,
+                  color: ["#e7edf6", "#6aa9ff", "#ff8a3d", "#3ddc97", "#c084fc"][index % 5],
+                  points: region.points,
+                  width: id === "global" ? 2.4 : 1.5,
+                  dashed: id === "crypto",
+                }))}
+            />
+          </div>
+          <p className="mt-2 text-[11px] text-muted">{t("reg.note")}</p>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------------- attention */}
       <section className="mx-auto mt-4 grid max-w-7xl gap-4 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div className="card p-5">
@@ -399,7 +591,7 @@ export default function App() {
               <p className="mt-1 max-w-2xl text-xs text-muted">{t("events.subtitle")}</p>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {["all", "model", "policy", "chips", "money"].map((cat) => (
+              {["all", "model", "policy", "chips", "money", "corporate", "war"].map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -411,6 +603,37 @@ export default function App() {
                   {t(`events.filter.${cat}`)}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-line/70 bg-white/2 p-4">
+            <h3 className="text-sm font-medium text-fg">{t("events.reaction.title")}</h3>
+            <p className="mt-1 text-[11px] text-muted">{t("events.reaction.sub")}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {Object.entries(byCategory)
+                .filter(([, stat]) => stat.count > 0)
+                .map(([category, stat]) => (
+                  <div key={category} className="rounded-lg border border-line/60 p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-[11px] text-fg/90">
+                        <span className="h-2 w-2 rounded-full" style={{ background: CATEGORY_COLORS[category] }} />
+                        {t(`events.filter.${category}`)}
+                      </span>
+                      <span className="numeric text-[10px] text-muted">{stat.count} {t("events.reaction.count")}</span>
+                    </div>
+                    <div className="numeric mt-1 text-base">
+                      {stat.mean === null ? (
+                        <span className="text-[11px] text-muted">{t("events.reaction.none")}</span>
+                      ) : (
+                        <span className={stat.mean >= 0 ? "text-adoption" : "text-risk"}>
+                          {stat.mean > 0 ? "+" : ""}
+                          {stat.mean.toFixed(1)}
+                          <span className="ml-1 text-[10px] text-muted">σ</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
 
@@ -536,12 +759,7 @@ export default function App() {
 
 // ---------------------------------------------------------------- sub-views
 function EventRow({ event, lang, t }: { event: TimelineEvent; lang: Lang; t: (key: string) => string }) {
-  const color: Record<string, string> = {
-    model: "#6aa9ff",
-    policy: "#ff8a3d",
-    chips: "#3ddc97",
-    money: "#f7b955",
-  };
+  const color = CATEGORY_COLORS;
   const title = event.title[lang] ?? event.title.en ?? event.title.ru ?? "";
   const note = event.note?.[lang] ?? event.note?.en;
   return (
@@ -560,6 +778,25 @@ function EventRow({ event, lang, t }: { event: TimelineEvent; lang: Lang; t: (ke
         )}
       </div>
       {note && <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-muted">{note}</p>}
+      {(typeof event.index_value === "number" || typeof event.change_after === "number") && (
+        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-muted/80">
+          {typeof event.index_value === "number" && (
+            <span>
+              {t("events.detail.value")}: <span className="numeric text-fg/80">{event.index_value.toFixed(1)}</span>
+            </span>
+          )}
+          {typeof event.z_in_window === "number" && (
+            <span>
+              {t("events.detail.z")}: <span className="numeric text-fg/80">{event.z_in_window > 0 ? "+" : ""}{event.z_in_window.toFixed(1)}σ</span>
+            </span>
+          )}
+          {typeof event.change_after === "number" && (
+            <span>
+              {t("events.detail.after")}: <span className={`numeric ${event.change_after >= 0 ? "text-adoption" : "text-risk"}`}>{event.change_after > 0 ? "+" : ""}{event.change_after.toFixed(1)}%</span>
+            </span>
+          )}
+        </div>
+      )}
       <a href={event.source} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] text-muted/70 underline decoration-line hover:text-fg">
         {t("events.source")}
       </a>
@@ -597,6 +834,7 @@ function Shell({
           <nav className="ml-auto flex items-center gap-1 text-[11px]">
             <a href="#index" className="rounded px-2 py-1 text-muted hover:bg-white/6 hover:text-fg">{t("chart.index.title")}</a>
             <a href="#events" className="rounded px-2 py-1 text-muted hover:bg-white/6 hover:text-fg">{t("events.title")}</a>
+            <a href="#methods" className="rounded px-2 py-1 text-muted hover:bg-white/6 hover:text-fg">{t("ens.method")}</a>
             <a href="#data" className="rounded px-2 py-1 text-muted hover:bg-white/6 hover:text-fg">{t("data.title")}</a>
             <a href="#method" className="rounded px-2 py-1 text-muted hover:bg-white/6 hover:text-fg">{t("brand.method")}</a>
             <a

@@ -20,6 +20,9 @@
 - [meta.json](https://dmirii.github.io/dash_ai/data/meta.json) — реестр метрик, источники, свежесть, параметры нормализации
 - [components.json](https://dmirii.github.io/dash_ai/data/components.json) — сырые месячные ряды компонентов индекса
 - [market.json](https://dmirii.github.io/dash_ai/data/market.json) — рыночный контекст: BTC, USD/RUB, чипы, память
+- [methods.json](https://dmirii.github.io/dash_ai/data/methods.json) — ансамбль методик: пять взвешиваний и разброс между ними
+- [regional.json](https://dmirii.github.io/dash_ai/data/regional.json) — региональный срез слоя внимания (мир/США/Россия/Китай) и контроль
+- [matrix.json](https://dmirii.github.io/dash_ai/data/matrix.json) — матрица корреляций по приростам и скан лагов
 - [correlations.json](https://dmirii.github.io/dash_ai/data/correlations.json) — корреляции с рынком и лаги
 - [forecast.json](https://dmirii.github.io/dash_ai/data/forecast.json) — тренд и бэктест против random walk
 - [events.json](https://dmirii.github.io/dash_ai/data/events.json) — события с датами, категориями, z-оценкой и ссылками

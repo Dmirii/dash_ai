@@ -1,5 +1,21 @@
 [
   {
+    "date": "2022-10-07",
+    "category": "war",
+    "importance": 3,
+    "title": {
+      "ru": "Экспортный контроль США: запрет на передовые чипы для Китая",
+      "en": "US export controls: ban on advanced chips to China",
+      "zh": "美国出口管制：禁止向中国出口先进芯片"
+    },
+    "note": {
+      "ru": "Датируется от 7 октября 2022 (правило BIS, опубликовано 13 октября). Технологическая война институционализируется: ограничения касаются чипов, оборудования и граждан США.",
+      "en": "Effective from October 7, 2022 (BIS rule, published October 13). The tech war becomes institutional: restrictions cover chips, equipment and US persons.",
+      "zh": "自 2022 年 10 月 7 日生效（BIS 规则，10 月 13 日公布）。技术战制度化：限制涵盖芯片、设备与美国人。"
+    },
+    "source": "https://www.federalregister.gov/documents/2022/10/13/2022-21658/"
+  },
+  {
     "date": "2022-11-30",
     "category": "model",
     "importance": 3,
@@ -96,6 +112,22 @@
     "source": "https://openai.com/index/new-models-and-developer-products-announced-at-devday/"
   },
   {
+    "date": "2023-11-17",
+    "category": "corporate",
+    "importance": 3,
+    "title": {
+      "ru": "Совет OpenAI увольняет Сэма Альтмана",
+      "en": "OpenAI's board fires Sam Altman",
+      "zh": "OpenAI 董事会解雇山姆·奥特曼"
+    },
+    "note": {
+      "ru": "«Пять дней, которые потрясли ИИ»: увольнение в пятницу, 770 из 800 сотрудников угрожают уйти, Microsoft переманивает команду, 21 ноября Альтман возвращается с новым советом. Классический корпоративный конфликт — и проверка, влияет ли он на интерес к ИИ.",
+      "en": "Five days that shook AI: fired on a Friday, 770 of 800 staff threaten to quit, Microsoft hires the team, and on November 21 Altman returns with a new board. A textbook corporate conflict — and a test of whether it moves public interest.",
+      "zh": "震惊 AI 的五天：周五解雇，800 名员工中 770 人威胁辞职，微软挖走团队，11 月 21 日奥特曼携新董事会回归。典型的公司冲突，也是检验其是否影响公众关注的实验。"
+    },
+    "source": "https://abcnews.com/Business/sam-altman-reaches-deal-return-ceo-openai/story?id=105091534"
+  },
+  {
     "date": "2023-12-06",
     "category": "model",
     "importance": 2,
@@ -128,6 +160,22 @@
     "source": "https://openai.com/index/sora/"
   },
   {
+    "date": "2024-03-08",
+    "category": "corporate",
+    "importance": 2,
+    "title": {
+      "ru": "Илон Маск судится с OpenAI и Altman",
+      "en": "Elon Musk sues OpenAI and Altman",
+      "zh": "马斯克起诉 OpenAI 与奥特曼"
+    },
+    "note": {
+      "ru": "Обвинение в отходе от некоммерческой миссии. Позже иск отозван и подан заново в федеральный суд — конфликт основателей вместо конфликта совета.",
+      "en": "Claims the non-profit mission was abandoned. The suit was later withdrawn and refiled in federal court — a founder conflict instead of a board conflict.",
+      "zh": "指控其背离非营利使命。诉讼随后撤回并在联邦法院重新提起——从董事会冲突变成创始人冲突。"
+    },
+    "source": "https://www.reuters.com/technology/openai-says-elon-musks-lawsuit-is-about-his-regrets-2024-03-06/"
+  },
+  {
     "date": "2024-03-13",
     "category": "policy",
     "importance": 3,
@@ -142,6 +190,22 @@
       "zh": "首部综合性人工智能法律：风险分级与通用模型义务。"
     },
     "source": "https://www.europarl.europa.eu/news/en/press-room/20240308IPR19015/"
+  },
+  {
+    "date": "2024-04-13",
+    "category": "war",
+    "importance": 3,
+    "title": {
+      "ru": "Иран атакует Израиль: первый прямой удар",
+      "en": "Iran strikes Israel: the first direct attack",
+      "zh": "伊朗袭击以色列：首次直接攻击"
+    },
+    "note": {
+      "ru": "Проверяемая дата начала прямой эскалации на Ближнем Востоке — точка для сопоставления с вниманием к ИИ и с риск-аппетитом рынков.",
+      "en": "A verifiable date for the start of direct Middle East escalation — a control point for comparing AI attention with market risk appetite.",
+      "zh": "中东直接升级的可核实日期——用于比较 AI 关注度与市场风险偏好的对照点。"
+    },
+    "source": "https://www.reuters.com/world/middle-east/iran-launches-drone-attack-against-israel-2024-04-13/"
   },
   {
     "date": "2024-05-13",
@@ -256,6 +320,22 @@
     "source": "https://openai.com/index/announcing-the-stargate-project/"
   },
   {
+    "date": "2025-01-27",
+    "category": "corporate",
+    "importance": 3,
+    "title": {
+      "ru": "«DeepSeek-шок»: NVIDIA теряет $589 млрд за день",
+      "en": "The DeepSeek shock: NVIDIA loses $589B in a day",
+      "zh": "DeepSeek 冲击：英伟达单日蒸发 5890 亿美元"
+    },
+    "note": {
+      "ru": "Крупнейшее однодневное падение капитализации в истории. Механика: дешёвая открытая модель → сомнение в гигантских бюджетах на вычисления. Это уже не новость о продукте, а корпоративно-рыночная война нарративов.",
+      "en": "The largest single-day market-cap loss in history. The mechanism: a cheap open model → doubt about gigantic compute budgets. No longer a product story but a corporate-narrative war.",
+      "zh": "史上最大单日市值损失。机制：廉价开放模型 → 对巨额算力预算的怀疑。这已不是产品新闻，而是叙事的公司战争。"
+    },
+    "source": "https://en.wikipedia.org/wiki/DeepSeek_(AI)"
+  },
+  {
     "date": "2025-02-02",
     "category": "policy",
     "importance": 2,
@@ -272,6 +352,22 @@
     "source": "https://commission.europa.eu/law/regulatory-process/ai-act_en"
   },
   {
+    "date": "2025-02-28",
+    "category": "corporate",
+    "importance": 2,
+    "title": {
+      "ru": "Разрыв Маска и OpenAI: предложение за $97,4 млрд",
+      "en": "Musk versus OpenAI: the $97.4B bid",
+      "zh": "马斯克与 OpenAI：974 亿美元收购提议"
+    },
+    "note": {
+      "ru": "Попытка купить некоммерческое ядро OpenAI; совет отвергает. Показательный пример «подковёрных игр» вокруг контроля над лабораторией.",
+      "en": "An attempt to buy OpenAI's non-profit core; the board rejects it. A clear example of the behind-the-scenes fight for control of a lab.",
+      "zh": "试图收购 OpenAI 的非营利核心；董事会拒绝。围绕实验室控制权的幕后博弈的典型案例。"
+    },
+    "source": "https://www.reuters.com/technology/openai-board-rejects-musks-974-billion-bid-2025-02-14/"
+  },
+  {
     "date": "2025-04-05",
     "category": "model",
     "importance": 2,
@@ -286,6 +382,22 @@
       "zh": "混合专家架构与超长上下文；开放权重在基准上逼近闭源模型。"
     },
     "source": "https://ai.meta.com/blog/llama-4-multimodal-intelligence/"
+  },
+  {
+    "date": "2025-06-13",
+    "category": "war",
+    "importance": 3,
+    "title": {
+      "ru": "Удары Израиля по Ирану: эскалация и нефть",
+      "en": "Israel strikes Iran: escalation and oil",
+      "zh": "以色列空袭伊朗：升级与油价"
+    },
+    "note": {
+      "ru": "Вторая волна эскалации на Ближнем Востоке; рынки реагируют на нефть и риск, а не на ИИ — полезный контроль для проверки, действительно ли индекс ИИ «сам по себе».",
+      "en": "A second wave of Middle East escalation; markets react to oil and risk rather than AI — a useful control to test whether the AI index stands on its own.",
+      "zh": "中东第二波升级；市场反应的是石油与风险而非 AI——可用于检验 AI 指数是否独立。"
+    },
+    "source": "https://www.reuters.com/world/middle-east/israel-launches-strikes-iran-2025-06-13/"
   },
   {
     "date": "2025-07-09",
@@ -352,22 +464,6 @@
     "source": "https://intelsi.si/timeline"
   },
   {
-    "date": "2026-10-13",
-    "category": "model",
-    "importance": 2,
-    "title": {
-      "ru": "Gemini 4 Argon открывается всем платящим пользователям",
-      "en": "Gemini 4 Argon opens to all paying users",
-      "zh": "Gemini 4 Argon 向所有付费用户开放"
-    },
-    "note": {
-      "ru": "Через две недели после ограниченного запуска для киберзащитников.",
-      "en": "Two weeks after a limited launch for cyber defenders.",
-      "zh": "在面向网络防御者的有限发布两周后。"
-    },
-    "source": "https://local-ai-zone.github.io/blog/October_2026_AI_Model_Updates.html"
-  },
-  {
     "date": "2026-10-12",
     "category": "model",
     "importance": 2,
@@ -382,6 +478,22 @@
       "zh": "新的 Meta Model API 系列，定价 4/20 美元，与顶级竞品持平。"
     },
     "source": "https://tecadmin.net/november-2026-ai-model-releases/"
+  },
+  {
+    "date": "2026-10-13",
+    "category": "model",
+    "importance": 2,
+    "title": {
+      "ru": "Gemini 4 Argon открывается всем платящим пользователям",
+      "en": "Gemini 4 Argon opens to all paying users",
+      "zh": "Gemini 4 Argon 向所有付费用户开放"
+    },
+    "note": {
+      "ru": "Через две недели после ограниченного запуска для киберзащитников.",
+      "en": "Two weeks after a limited launch for cyber defenders.",
+      "zh": "在面向网络防御者的有限发布两周后。"
+    },
+    "source": "https://local-ai-zone.github.io/blog/October_2026_AI_Model_Updates.html"
   },
   {
     "date": "2026-11-09",

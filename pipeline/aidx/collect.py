@@ -44,6 +44,7 @@ SPEC: dict[str, tuple] = {
         "equal-weight basket, 100 = start",
         False,
     ),
+    "market.dram_contract": (lambda: sources.manual_series("market.dram_contract"), "curated monthly", True),
     "market.memory_basket": (
         lambda: sources.basket_index(["MU", "005930.KS", "000660.KS", "285A.T"]),
         "equal-weight basket, 100 = start",

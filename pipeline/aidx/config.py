@@ -40,6 +40,42 @@ METRICS: dict[str, dict] = {
         "source": "Wikimedia Pageviews API",
         "source_url": "https://wikimedia.org/api/rest_v1/#/",
     },
+    "attention.wikipedia_en": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статьи «Artificial intelligence» (en)",
+            "en": "Views of “Artificial intelligence” (en)",
+            "zh": "“Artificial intelligence” 条目浏览量（英）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
+    "attention.wikipedia_ru": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статьи «Искусственный интеллект» (ru)",
+            "en": "Views of “Artificial intelligence” (ru)",
+            "zh": "“人工智能” 条目浏览量（俄）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
+    "attention.wikipedia_zh": {
+        "pillar": "attention",
+        "unit": "views",
+        "format": "int",
+        "label": {
+            "ru": "Просмотры статьи «人工智能» (zh)",
+            "en": "Views of “人工智能” (zh)",
+            "zh": "“人工智能” 条目浏览量（中）",
+        },
+        "source": "Wikimedia Pageviews API",
+        "source_url": "https://wikimedia.org/api/rest_v1/#/",
+    },
     "attention.crypto_news": {
         "pillar": "attention",
         "unit": "articles_world",

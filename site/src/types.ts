@@ -33,8 +33,46 @@ export interface IndexRow {
   components: Record<string, number | null>;
 }
 
+export interface Variant {
+  id: string;
+  label: Labels;
+  rationale: Labels;
+  weights: Record<string, number>;
+}
+
+export interface MethodsPayload {
+  default: string;
+  variants: (Variant & { latest_value: number | null; series: [string, number][] })[];
+  ensemble: {
+    available: boolean;
+    values: Record<string, number>;
+    min: number;
+    max: number;
+    median: number;
+    spread: number;
+    spread_relative: number;
+    verdict: "robust" | "sensitive" | "weight_dependent";
+  };
+  note: string;
+}
+
+export interface RegionalPayload {
+  start: string;
+  regions: Record<string, { label: Labels; metrics: string[]; points: [string, number][] }>;
+}
+
+export interface MatrixPayload {
+  max_lag_months: number;
+  ids: string[];
+  labels: Record<string, Labels>;
+  matrix: Record<string, Record<string, number | null>>;
+  scan: { a: string; b: string; best_lag: number; best_r: number; n: number; significant: boolean }[];
+  note: string;
+}
+
 export interface IndexPayload {
   methodology_version: string;
+  variant: Variant;
   series: IndexRow[];
   summary: {
     partial: boolean;
@@ -100,7 +138,7 @@ export interface Forecast {
   caveat?: string;
 }
 
-export type EventCategory = "model" | "policy" | "chips" | "money";
+export type EventCategory = "model" | "policy" | "chips" | "money" | "corporate" | "war";
 
 export interface TimelineEvent {
   date: string;
@@ -118,6 +156,9 @@ export interface TimelineEvent {
 export interface Dataset {
   meta: Meta;
   index: IndexPayload;
+  methods: MethodsPayload;
+  regional: RegionalPayload;
+  matrix: MatrixPayload;
   market: SeriesMap;
   components: SeriesMap;
   correlations: Correlations;
