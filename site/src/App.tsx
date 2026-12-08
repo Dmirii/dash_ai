@@ -799,6 +799,23 @@ export default function App() {
                   </a>
                 ))}
               </div>
+              {/* The machine surface is for people too: the methodology, the
+                  forecast as text, and the widget are one click away. */}
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted">
+                {(
+                  [
+                    ["methodology.md", t("data.methodology")],
+                    [`${lang}/forecast.md`, t("data.forecastPage")],
+                    ["llms.txt", t("data.machine")],
+                    ["data/manifest.json", "manifest.json"],
+                    ["embed-example.html", t("data.widget")],
+                  ] as const
+                ).map(([href, label]) => (
+                  <a key={href} href={`${base}${href}`} className="transition-colors hover:text-fg">
+                    {label} ↗
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>

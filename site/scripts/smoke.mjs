@@ -112,6 +112,13 @@ const checks = [
     if (!provisional) return true;
     return payload.summary.date < provisional.date && payload.series.every((r) => r.date <= payload.summary.date);
   })()],
+  // the new machine files are only useful if a person can reach them
+  ["page links the machine surface", (() => {
+    const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
+    return ["methodology.md", "forecast.md", "llms.txt", "manifest.json", "embed-example.html"].every((name) =>
+      hrefs.some((href) => href.endsWith(name)),
+    );
+  })()],
   ["provisional month is disclosed in the page", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     if (!payload.summary.provisional) return true;

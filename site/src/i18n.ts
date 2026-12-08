@@ -167,6 +167,10 @@ const ru: Dict = {
   "method.weights": "Веса",
   "method.versions": "версия методики",
 
+  "data.methodology": "методика текстом",
+  "data.forecastPage": "прогноз текстом",
+  "data.machine": "описание для машин",
+  "data.widget": "виджет для сайта",
   "data.title": "Открытые данные",
   "data.subtitle":
     "Всё, что на этом экране, доступно машиночитаемо. Забирайте, цитируйте, пересчитывайте — лицензия CC BY 4.0.",
@@ -356,6 +360,10 @@ const en: Dict = {
   "method.weights": "Weights",
   "method.versions": "methodology version",
 
+  "data.methodology": "methodology as text",
+  "data.forecastPage": "forecast as text",
+  "data.machine": "machine description",
+  "data.widget": "widget for your site",
   "data.title": "Open data",
   "data.subtitle":
     "Everything on this screen is machine-readable. Take it, cite it, recompute it — CC BY 4.0.",
@@ -539,6 +547,10 @@ const zh: Dict = {
   "method.weights": "权重",
   "method.versions": "方法版本",
 
+  "data.methodology": "方法说明",
+  "data.forecastPage": "预测文本版",
+  "data.machine": "面向机器的说明",
+  "data.widget": "网站小组件",
   "data.title": "开放数据",
   "data.subtitle": "屏幕上的一切都可机器读取。取用、引用、复算——CC BY 4.0。",
   "data.files": "文件",
