@@ -77,6 +77,7 @@ const checks = [
     return text.includes(ru.format(new Date(point.date))) && text.includes(point.value.toFixed(1));
   })()],
   ["sets the iframe document language", window.document.documentElement.lang === "ru"],
+  ["sets a document title in the widget's language", /AIDX — встраиваемый виджет/.test(window.document.title)],
   // an iframe hosted on someone else's page resolves relative links against that
   // page, so every link out of the widget must be absolute
   ["links out of the iframe are absolute", (() => {

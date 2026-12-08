@@ -1,0 +1,112 @@
+{
+  "name": "AIDX — open AI development and adoption index",
+  "description": {
+    "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание, внедрение, инновации. Считается из открытых источников, обновляется ежедневно.",
+    "en": "An open index of how far AI has entered daily life: attention, adoption, innovation. Computed from open sources, updated daily.",
+    "zh": "衡量人工智能融入生活程度的开放指数：关注度、普及度、创新。由公开数据源计算，每日更新。"
+  },
+  "homepage": "https://aidx.space/",
+  "languages": [
+    "ru",
+    "en",
+    "zh"
+  ],
+  "methodology_version": "0.1.0",
+  "license": "CC BY 4.0",
+  "attribution": "AIDX — aidx.space, CC BY 4.0",
+  "generated_at": "2026-12-08T16:28:20+00:00",
+  "headline": {
+    "date": "2026-10-01",
+    "value": 73.37,
+    "provisional": 52.55
+  },
+  "datasets": [
+    {
+      "path": "data/index.json",
+      "url": "https://aidx.space/data/index.json",
+      "id": "index",
+      "description": {
+        "ru": "Сводный индекс, ряд по месяцам и последнее значение",
+        "en": "Composite index, monthly series and the latest value",
+        "zh": "综合指数、月度序列与最新值"
+      }
+    },
+    {
+      "path": "data/forecast.json",
+      "url": "https://aidx.space/data/forecast.json",
+      "id": "forecast",
+      "description": {
+        "ru": "Прогноз на три месяца с интервалами и бэктестом",
+        "en": "Three-month forecast with intervals and backtest",
+        "zh": "三个月预测、区间与回测"
+      }
+    },
+    {
+      "path": "data/components.json",
+      "url": "https://aidx.space/data/components.json",
+      "id": "components",
+      "description": {
+        "ru": "Сырые ряды по каждой метрике",
+        "en": "Raw series for every metric",
+        "zh": "各项指标的原始序列"
+      }
+    },
+    {
+      "path": "data/market.json",
+      "url": "https://aidx.space/data/market.json",
+      "id": "market",
+      "description": {
+        "ru": "Рыночный контекст: биткойн, курс, акции",
+        "en": "Market context: bitcoin, FX, equities",
+        "zh": "市场背景：比特币、汇率、股票"
+      }
+    },
+    {
+      "path": "data/events.json",
+      "url": "https://aidx.space/data/events.json",
+      "id": "events",
+      "description": {
+        "ru": "Таймлайн событий с источниками",
+        "en": "Event timeline with sources",
+        "zh": "带来源的事件时间线"
+      }
+    },
+    {
+      "path": "data/meta.json",
+      "url": "https://aidx.space/data/meta.json",
+      "id": "meta",
+      "description": {
+        "ru": "Источники, веса и описание методики",
+        "en": "Sources, weights and methodology",
+        "zh": "来源、权重与方法说明"
+      }
+    }
+  ],
+  "text": [
+    {
+      "path": "llms.txt",
+      "url": "https://aidx.space/llms.txt",
+      "description": "short machine brief"
+    },
+    {
+      "path": "llms-full.txt",
+      "url": "https://aidx.space/llms-full.txt",
+      "description": "full machine brief with series and events"
+    },
+    {
+      "path": "forecast.jsonld",
+      "url": "https://aidx.space/forecast.jsonld",
+      "description": "schema.org Dataset"
+    },
+    {
+      "path": "methodology.md",
+      "url": "https://aidx.space/methodology.md",
+      "description": "how the index is computed"
+    }
+  ],
+  "widget": {
+    "script": "https://aidx.space/widget.js",
+    "example": "https://aidx.space/embed-example.html"
+  },
+  "sitemap": "https://aidx.space/sitemap.xml"
+}

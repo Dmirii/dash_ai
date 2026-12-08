@@ -62,6 +62,15 @@ const palette =
 document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
 
 const t = (key: string) => translate(lang, key);
+
+// The page is opened directly (the link in a widget, a search result) and the
+// endpoint it lives on has a Russian <title>. Set it from the chosen language.
+const TITLES: Record<string, string> = {
+  ru: "AIDX — встраиваемый виджет",
+  en: "AIDX — embeddable widget",
+  zh: "AIDX — 可嵌入小组件",
+};
+document.title = TITLES[lang] ?? TITLES.en;
 const fmt = (value: number | null | undefined, digits = 1) =>
   typeof value === "number" ? value.toFixed(digits) : "—";
 // timeZone is not optional: payload dates are month starts in UTC, and a viewer

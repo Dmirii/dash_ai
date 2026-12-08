@@ -56,5 +56,7 @@ score = 100 * (x - p05) / (p95 - p05), clipped to [0, 100]; percentiles are take
 ## Optional
 
 - [llms-full.txt](https://aidx.space/llms-full.txt) — расширенная версия с рядами и событиями
+- [data/manifest.json](https://aidx.space/data/manifest.json) — манифест: все файлы, их назначение и дата обновления
+- [methodology.md](https://aidx.space/methodology.md) — как считается индекс
 - [widget.js](https://aidx.space/widget.js) — виджет для сторонних сайтов, пример: [embed-example.html](https://aidx.space/embed-example.html)
 - [Репозиторий](https://github.com/Dmirii/dash_ai)
