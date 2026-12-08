@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.smoke/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,88 @@
+/* AIDX visual system: dark analytical surface, one accent per pillar. */
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #05080d;
+  --color-surface: #0a0f17;
+  --color-surface-2: #111927;
+  --color-line: #1d2a3d;
+  --color-muted: #7d8da6;
+  --color-fg: #e7edf6;
+  --color-attention: #ff8a3d;
+  --color-adoption: #3ddc97;
+  --color-innovation: #6aa9ff;
+  --color-risk: #ff5d6c;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #12233a 0%, transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, #1a1230 0%, transparent 55%),
+    var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(17, 25, 39, 0.9), rgba(10, 15, 23, 0.9));
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 100%;
+}
+
+.kpi {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.grid-lines line {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.bar-track {
+  fill: rgba(255, 255, 255, 0.06);
+}
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-line), transparent);
+}
+
+.numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgba(106, 169, 255, 0.35);
+}
+
+/* keep charts crisp on high-dpi screens */
+svg {
+  shape-rendering: geometricPrecision;
+  overflow: visible;
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

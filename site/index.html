@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIDX — индекс развития и внедрения ИИ</title>
+    <meta
+      name="description"
+      content="AIDX — открытый индекс развития и внедрения искусственного интеллекта: внимание, внедрение, инновации, рыночный контекст и события. Русский, English, 中文."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="ai-content-declaration" content="open-for-indexing" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AIDX — индекс развития и внедрения ИИ" />
+    <meta
+      property="og:description"
+      content="Открытый индекс ИИ из открытых источников: внимание, внедрение, инновации, корреляции с рынком, таймлайн событий."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate" hreflang="ru" href="./ru/" />
+    <link rel="alternate" hreflang="en" href="./en/" />
+    <link rel="alternate" hreflang="zh" href="./zh/" />
+    <link rel="alternate" type="text/markdown" href="./ru/index.md" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "AIDX — AI Development & Adoption Index",
+        "description": "Composite monthly index of AI attention, adoption and innovation built from open sources (Wikimedia, npm, PyPI, Hugging Face, OpenAlex) plus market context (BTC, USD/RUB, chipmakers).",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "creator": { "@type": "Organization", "name": "Dmirii/dash_ai" },
+        "isAccessibleForFree": true,
+        "distribution": [
+          {
+            "@type": "DataDownload",
+            "encodingFormat": "application/json",
+            "contentUrl": "./data/index.json"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      AIDX — открытый индекс развития ИИ. Данные: /data/index.json, события: /data/events.json.
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

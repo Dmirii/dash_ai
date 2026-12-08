@@ -1,0 +1,96 @@
+# AIDX — полное описание для машинного чтения
+
+Сгенерировано: 2026-12-08T11:56:39+00:00. Версия методики: 0.1.0.
+
+## Значение и слои
+
+- AIDX: 79.3 / 100 (2026-10-01)
+- процентиль истории: 82.9%
+- изменение к прошлому месяцу: -3.3
+- изменение к прошлому году: 36.5
+
+### Внимание (вес 0.30)
+значение: 79.3
+- Упоминания ИИ в мировых новостях — вес 0.60, источник: GDELT 2.0 Doc API
+- Просмотры статей об ИИ (en+ru+zh) — вес 0.40, источник: Wikimedia Pageviews API
+
+### Внедрение (вес 0.40)
+значение: —
+- Скачивания npm-пакета openai — вес 0.40, источник: npm registry downloads API
+- Скачивания npm-пакета langchain — вес 0.30, источник: npm registry downloads API
+- Скачивания PyPI-пакета transformers — вес 0.30, источник: pypistats.org API
+
+### Инновации (вес 0.30)
+значение: —
+- Модели на Hugging Face (накопленно) — вес 1.00, источник: Hugging Face Hub API
+
+## Ряд индекса (последние 24 месяца)
+
+месяц, значение
+- 2024-11, 46.83
+- 2024-12, 34.24
+- 2025-01, 57.43
+- 2025-02, 49.33
+- 2025-03, 42.69
+- 2025-04, 29.18
+- 2025-05, 27.18
+- 2025-06, 17.12
+- 2025-07, 19.39
+- 2025-08, 22.80
+- 2025-09, 34.20
+- 2025-10, 42.81
+- 2025-11, 37.76
+- 2025-12, 38.54
+- 2026-01, 40.33
+- 2026-02, 37.85
+- 2026-03, 45.18
+- 2026-04, 29.25
+- 2026-05, 38.82
+- 2026-06, 21.43
+- 2026-07, 15.81
+- 2026-08, 15.81
+- 2026-09, 82.53
+- 2026-10, 79.26
+
+## Прогноз
+
+метод: median 12-month slope applied to the last value; 80% band from trend residuals
+бэктест: MAE тренда 10.73 против random walk 10.1 (лучше random walk: нет)
+- 2026-11: 78.82 (80%: 49.9–100.0)
+- 2026-12: 78.38 (80%: 37.48–100.0)
+- 2027-01: 77.94 (80%: 27.85–100.0)
+
+## События
+
+- 2022-11-30 [model] OpenAI выпускает ChatGPT — https://openai.com/index/chatgpt/
+- 2023-01-23 [money] Microsoft вкладывает $10 млрд в OpenAI — https://blogs.microsoft.com/blog/2023/01/23/microsoftandopenaiextendpartnership/
+- 2023-03-14 [model] Выходит GPT-4 — https://openai.com/index/gpt-4-research/
+- 2023-03-22 [policy] Открытое письмо о паузе в обучении мощных моделей — https://futureoflife.org/open-letter/pause-giant-ai-experiments/
+- 2023-07-18 [model] Meta открывает веса Llama 2 — https://ai.meta.com/llama/
+- 2023-11-06 [model] OpenAI DevDay: GPT-4 Turbo и GPTs — https://openai.com/index/new-models-and-developer-products-announced-at-devday/
+- 2023-12-06 [model] Google представляет Gemini 1.0 — https://blog.google/technology/ai/google-gemini-ai/
+- 2024-02-15 [model] Анонс Sora: видео из текста — https://openai.com/index/sora/
+- 2024-03-13 [policy] Европарламент принимает AI Act — https://www.europarl.europa.eu/news/en/press-room/20240308IPR19015/
+- 2024-05-13 [model] GPT-4o: голос и зрение в реальном времени — https://openai.com/index/hello-gpt-4o/
+- 2024-06-18 [chips] NVIDIA становится самой дорогой компанией мира — https://www.reuters.com/technology/nvidia-becomes-worlds-most-valuable-company-2024-06-18/
+- 2024-08-01 [policy] AI Act вступает в силу — https://commission.europa.eu/law/regulatory-process/ai-act_en
+- 2024-09-12 [model] OpenAI o1: модели, которые «думают» перед ответом — https://openai.com/index/introducing-openai-o1-preview/
+- 2024-12-26 [model] DeepSeek V3: сильная открытая модель — https://github.com/deepseek-ai/DeepSeek-V3
+- 2025-01-20 [model] DeepSeek R1 и обвал NVIDIA на 17% — https://github.com/deepseek-ai/DeepSeek-R1
+- 2025-01-21 [money] Stargate: $500 млрд на дата-центры — https://openai.com/index/announcing-the-stargate-project/
+- 2025-02-02 [policy] Запреты AI Act начинают применяться — https://commission.europa.eu/law/regulatory-process/ai-act_en
+- 2025-04-05 [model] Meta выпускает Llama 4 — https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+- 2025-07-09 [chips] NVIDIA — первая компания с капитализацией $4 трлн — https://www.reuters.com/business/view-nvidia-becomes-first-company-hit-4-trillion-market-value-2025-07-09/
+- 2025-08-07 [model] GPT-5: единая система с маршрутизацией — https://openai.com/index/introducing-gpt-5/
+- 2025-11-24 [model] Anthropic выпускает Claude Opus 4.5 — https://www.anthropic.com/news
+- 2026-09-03 [model] OpenAI выпускает GPT-6 Astra — https://intelsi.si/timeline
+- 2026-10-13 [model] Gemini 4 Argon открывается всем платящим пользователям — https://local-ai-zone.github.io/blog/October_2026_AI_Model_Updates.html
+- 2026-10-12 [model] Meta выпускает Muse Wonder — https://tecadmin.net/november-2026-ai-model-releases/
+- 2026-11-09 [model] Claude Fable 5.2 — новый топ Anthropic — https://tecadmin.net/november-2026-ai-model-releases/
+- 2026-11-17 [model] GPT-6.2 Astra и Sol — https://tecadmin.net/november-2026-ai-model-releases/
+- 2026-12-01 [money] Google удваивает цены на Gemini 4 Carbon и Argon — https://tecadmin.net/november-2026-ai-model-releases/
+
+## Лицензия и цитирование
+
+Данные: CC BY 4.0, ссылка на https://github.com/Dmirii/dash_ai. 
+При использовании укажите версию методики и дату генерации.

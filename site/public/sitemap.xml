@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://dmirii.github.io/dash_ai/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+  </url>
+  <url>
+    <loc>https://dmirii.github.io/dash_ai/ru/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+  </url>
+  <url>
+    <loc>https://dmirii.github.io/dash_ai/en/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+  </url>
+  <url>
+    <loc>https://dmirii.github.io/dash_ai/zh/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dmirii.github.io/dash_ai/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dmirii.github.io/dash_ai/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://dmirii.github.io/dash_ai/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dmirii.github.io/dash_ai/"/>
+  </url>
+  <url>
+    <loc>https://dmirii.github.io/dash_ai/llms.txt</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://dmirii.github.io/dash_ai/llms-full.txt</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+</urlset>
