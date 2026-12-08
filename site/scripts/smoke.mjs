@@ -51,6 +51,12 @@ createRoot(container).render(React.createElement(App));
 await new Promise((resolve) => setTimeout(resolve, 400));
 
 const text = container.textContent ?? "";
+// renderToString vs DOM: SVG labels and the Σ check both read from this string,
+// so surface the mismatch during debugging.
+if (process.env.SMOKE_DEBUG) {
+  const m = text.match(/Σ [\d.]+ ≠ [\d.]+/);
+  console.log("debug Σ:", m ? m[0] : "not found");
+}
 const checks = [
   ["renders the index title", /Сводный индекс|Composite index|综合指数/.test(text)],
   ["renders all three pillars", /Внимание/.test(text) && /Внедрение/.test(text) && /Инновации/.test(text)],
@@ -63,6 +69,14 @@ const checks = [
   ["renders regional split", /Регионы и контроль/.test(text)],
   ["renders the correlation matrix", /Что с чем движется/.test(text)],
   ["renders event reaction by category", /Реакция индекса/.test(text)],
+  // regressions found on the live Pages build
+  ["no raw i18n keys leak into the page", !/state\.partial|chart\.index\.note_partial|events\.filter\.|ens\.|matrix\.|reg\./.test(text)],
+  ["forecast MAE renders as numbers", !/MAE vs random walk: *\/ /.test(text)],
+  ["waterfall contributions add up", (() => {
+    const m = text.match(/Σ ([\d.]+) ≠ ([\d.]+)/);
+    return !m || Math.abs(Number(m[1]) - Number(m[2])) < 0.5;
+  })()],
+  ["russian route renders russian", /Сводный индекс|Ансамбль методик/.test(text)],
 ];
 
 let failed = 0;

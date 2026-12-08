@@ -155,9 +155,12 @@ export function LineChart({
           {yTicks.map((v, i) => (
             <g key={`yt-${i}`}>
               <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} />
-              <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" fill="#7d8da6" fontSize="10">
-                {tickFormat(v)}
-              </text>
+              {/* the lowest tick would collide with the month labels below */}
+              {y(v) < PAD.top + usableH - 10 && (
+                <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" fill="#7d8da6" fontSize="10">
+                  {tickFormat(v)}
+                </text>
+              )}
             </g>
           ))}
         </g>
