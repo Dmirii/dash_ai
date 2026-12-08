@@ -14,6 +14,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -x
-          out=$(gh workflow run deploy.yml --ref main 2>&1) && rc=0 || rc=$?
-          msg=$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-400)
-          echo "::error title=probe rc=${rc}::trigger message: ${msg}"
+          sha=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          out=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy.yml/dispatches" -X POST -f ref=main -f "inputs[probe]=$sha" 2>&1) && rc=0 || rc=$?
+          msg=$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-300)
+          echo "::error title=probe rc=${rc} sha=${sha}::${msg}"
