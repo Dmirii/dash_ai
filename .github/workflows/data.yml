@@ -42,6 +42,19 @@ jobs:
         run: python -m aidx.collect
         continue-on-error: true
 
+      - name: Collection report
+        run: |
+          python - <<'PY'
+          import pathlib
+          rows = []
+          for path in sorted(pathlib.Path("pipeline/data/series").glob("*.csv")):
+              lines = [l for l in path.read_text().splitlines() if l.strip()]
+              rows.append(f"{path.stem:30s} {max(0, len(lines) - 1):5d} points")
+          print("\n".join(rows) or "no series files at all")
+          pathlib.Path("collection-report.txt").write_text("\n".join(rows))
+          PY
+          cat collection-report.txt >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build dashboard payload
         working-directory: pipeline
         run: python -m aidx.site
@@ -57,9 +70,23 @@ jobs:
           git add pipeline/data site/public
           if git diff --cached --quiet; then
             echo "no data changes"
-          else
-            git commit -m "data: refresh $(date -u +%Y-%m-%d)"
-            git push
+            exit 0
+          fi
+          git commit -m "data: refresh $(date -u +%Y-%m-%d)"
+          # The collection takes minutes, and a release can land on main while it
+          # runs. Rebasing is what keeps the refresh from being rejected outright.
+          pushed=0
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push; then
+              pushed=1
+              break
+            fi
+            echo "push attempt $attempt rejected, retrying"
+            sleep $((attempt * 15))
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "::error::could not push the refreshed data after 3 attempts"
+            exit 1
           fi
 
       - name: Summary
