@@ -268,6 +268,15 @@ export default function App() {
             )}
           </div>
         )}
+        {summary.provisional && (
+          <div className="mt-2 rounded-xl border border-risk/25 bg-risk/6 px-4 py-3 text-[12px] leading-relaxed text-risk/90">
+            <strong className="font-medium">{t("state.provisional.title")}</strong>{" "}
+            {t("state.provisional.body")
+              .replace("{headline}", formatMonth(summary.date, lang))
+              .replace("{month}", formatMonth(summary.provisional.date, lang))
+              .replace("{value}", summary.provisional.value.toFixed(1))}
+          </div>
+        )}
       </section>
 
       {/* ----------------------------------------------------------------- kpis */}

@@ -70,8 +70,17 @@ export interface MatrixPayload {
   note: string;
 }
 
+export interface ProvisionalMonth {
+  date: string;
+  value: number;
+  missing_components: string[];
+  suspicious_components: string[];
+}
+
 export interface IndexSummary {
   partial: boolean;
+  /** The newest month, when it looked under-collected; the headline is the one before it. */
+  provisional?: ProvisionalMonth | null;
   empty_pillars: string[];
   date: string;
   value: number;
