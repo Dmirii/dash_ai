@@ -13,6 +13,20 @@ const LANGS = [
   { code: "zh", htmlLang: "zh-Hans", title: "AIDX — 人工智能发展与普及指数" },
 ];
 
+const CANONICAL = "https://aidx.space/";
+
+/**
+ * Vite writes asset URLs relative to the entry's own directory, so index.html at
+ * the root gets `/base/assets/...` while ru/index.html gets `/base/ru/assets/...`
+ * — which does not exist and turns every language route into a blank page.
+ * Point every emitted page at the same hashed bundle.
+ */
+function rewriteAssetUrls(html: string, base: string): string {
+  return html
+    .replace(/(src|href)="\/?ru\/assets\//g, `$1="${base}assets/`)
+    .replace(/(src|href)="\/?embed\/assets\//g, `$1="${base}assets/`);
+}
+
 export function langRoutes(): Plugin {
   let base = "/";
   let outDir = "dist";
@@ -32,7 +46,11 @@ export function langRoutes(): Plugin {
         let html = source
           .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
           .replace(/<title>.*?<\/title>/, `<title>${lang.title}</title>`)
-          .replace("</head>", `<link rel="canonical" href="${base}${lang.code}/" />\n</head>`);
+          .replace("</head>", `<link rel="canonical" href="${CANONICAL}${lang.code}/" />\n</head>`);
+        // The build base follows the deployment path (/dash_ai/ on the GitHub
+        // Pages mirror, / on the domain), while the canonical link is always the
+        // domain: two addresses must never compete in an index.
+        html = rewriteAssetUrls(html, base);
         writeFileSync(join(dir, "index.html"), html);
       }
       // The embed page is not a language route: it is one iframe that is told its

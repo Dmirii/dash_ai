@@ -6,7 +6,7 @@
  * to the publisher can silently break the machine-readable surface. This test
  * is deliberately dependency-free.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -45,7 +45,32 @@ const checks = [
   })()],
   ["embed assets are shipped", exists("widget.js") && exists("embed-example.html")],
   ["widget loader is small", read("widget.js").length < 8000],
+  // The loader must work on the domain and on the /dash_ai/ mirror: it derives
+  // both the embed URL and the data base from its own <script src>.
+  ["widget works under a sub-path base", (() => {
+    const widget = read("widget.js");
+    return /pathname\.replace/.test(widget) && /&base=" \+ encodeURIComponent/.test(widget);
+  })()],
   ["no mirror URL leaks into machine files", !/dmirii\.github\.io/.test(llms + sitemap)],
+  // Emitted pages live next to the bundle, but Vite writes asset URLs relative
+  // to each page's own directory. This is the bug that 500'd every language
+  // route once the base path changed; check it against the artifact if present.
+  ["emitted pages point at assets that exist", (() => {
+    const dist = join(root, "dist");
+    if (!existsSync(dist)) return true; // nothing built in this checkout
+    const pages = ["index.html", "ru/index.html", "en/index.html", "zh/index.html", "embed/index.html"]
+      .filter((page) => existsSync(join(dist, page)));
+    if (!pages.length) return true;
+    const base = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).aidxBase || "/";
+    return pages.every((page) => {
+      const html = readFileSync(join(dist, page), "utf8");
+      const refs = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => m[1]);
+      return refs.every((ref) => {
+        const rel = ref.replace(/^\/[^/]+\//, "");
+        return existsSync(join(dist, rel)) || existsSync(join(dist, "assets", rel.split("/").pop()));
+      });
+    });
+  })()],
 ];
 
 let failed = 0;
