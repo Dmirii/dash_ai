@@ -58,6 +58,12 @@ const checks = [
   ["renders the current index value", text.includes(index.value.toFixed(1))],
   ["works under a deployment prefix without ?base=", !/HTTP 404/.test(text)],
   ["renders a month label", /[а-я]{3}/i.test(text)],
+  // the headline month in the payload and the month printed on the card must be
+  // the same one; "73.4 (сент. 2026)" while the value is for October is a lie
+  ["prints the headline month", (() => {
+    const ru = new Intl.DateTimeFormat("ru", { month: "short", year: "numeric", timeZone: "UTC" });
+    return text.includes(ru.format(new Date(index.date)));
+  })()],
   ["links to the full dashboard", !!container.querySelector('a[href*="/ru/"]')],
   ["draws an svg sparkline", container.querySelectorAll("svg path").length >= 2],
   [
