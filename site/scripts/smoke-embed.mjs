@@ -70,10 +70,12 @@ const checks = [
   })()],
   ["links to the full dashboard", !!container.querySelector('a[href*="/ru/"]')],
   ["draws an svg sparkline", container.querySelectorAll("svg path").length >= 2],
-  [
-    "shows the forecast when the payload has one",
-    !forecast.available || text.includes(String(forecast.points.at(-1).value.toFixed(1))),
-  ],
+  // the teaser must be the *next* month after the headline, not the end of the horizon
+  ["forecast row shows the next month", (() => {
+    const point = forecast.points.find((p) => p.date > index.date) ?? forecast.points.at(-1);
+    const ru = new Intl.DateTimeFormat("ru", { month: "short", year: "numeric", timeZone: "UTC" });
+    return text.includes(ru.format(new Date(point.date))) && text.includes(point.value.toFixed(1));
+  })()],
   ["sets the iframe document language", window.document.documentElement.lang === "ru"],
   // an iframe hosted on someone else's page resolves relative links against that
   // page, so every link out of the widget must be absolute

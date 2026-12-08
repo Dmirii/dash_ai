@@ -229,9 +229,12 @@ async function main() {
     body.push(sparkWrap);
 
     if (forecast.available && forecast.points?.length) {
-      // points may start before the headline month (a provisional tail); the row
-      // must name the same month it shows a number for
-      const next = forecast.points[forecast.points.length - 1];
+      // The card is a teaser: show the first month that is actually ahead of the
+      // headline, not the furthest one. Points can also carry a provisional tail,
+      // so relying on the last element named January for an October value.
+      const next =
+        forecast.points.find((point) => point.date > index.summary.date) ??
+        forecast.points[forecast.points.length - 1];
       const beats = forecast.backtest?.beats_random_walk;
       const row = el("div", {
         display: "flex",
