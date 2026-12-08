@@ -51,8 +51,12 @@ jobs:
           import pathlib
           rows = []
           for path in sorted(pathlib.Path("pipeline/data/series").glob("*.csv")):
-              lines = [l for l in path.read_text().splitlines() if l.strip()]
-              rows.append(f"{path.stem:30s} {max(0, len(lines) - 1):5d} points")
+              lines = [l for l in path.read_text().splitlines() if l.strip()][1:]
+              dates = sorted(l.split(",")[0] for l in lines)
+              if not dates:
+                  rows.append(f"{path.stem:30s}     0 points   !! empty")
+                  continue
+              rows.append(f"{path.stem:30s} {len(dates):5d} points   {dates[0][:7]} .. {dates[-1][:7]}")
           print("\n".join(rows) or "no series files at all")
           pathlib.Path("collection-report.txt").write_text("\n".join(rows))
           PY

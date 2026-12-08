@@ -260,7 +260,11 @@ export default function App() {
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{t("hero.subtitle")}</p>
         {summary.partial && (
           <div className="mt-5 rounded-xl border border-attention/30 bg-attention/8 px-4 py-3 text-[12px] leading-relaxed text-attention/90">
-            <strong className="font-medium">{t("state.partial.title")}</strong> {t("state.partial.body")}
+            <strong className="font-medium">{t("state.partial.title")}</strong>{" "}
+            {t("state.partial.body").replace(
+              "{layers}",
+              (summary.empty_pillars ?? []).map((pid) => t(`pillar.${pid}`)).join(", "),
+            )}
           </div>
         )}
       </section>
