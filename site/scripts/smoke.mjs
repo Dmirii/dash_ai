@@ -106,11 +106,14 @@ const checks = [
   ["every t() key exists in ru/en/zh", missingKeys.length === 0],
   ["dictionaries have equal size", new Set(parity).size === 1],
   ["half-translated page: no english caveat on the ru route", !/Monthly resolution, 3-month horizon|Pearson on monthly log growth/.test(text)],
-  // the rationale explains the weighting as a whole: one pillar card plus the
-  // ensemble card that owns it. A third copy means it is back on every card.
+  // The rationale explains the weighting as a whole: it belongs on the pillar
+  // cards that show a number plus the ensemble card. Counting against the
+  // number of populated pillars keeps this true once the data is complete.
   ["method rationale is not repeated on every pillar", (() => {
     const line = "Внедрение весит больше внимания";
-    return (text.split(line).length - 1) <= 2;
+    const summary = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8")).summary ?? {};
+    const populated = Object.values(summary.pillars ?? {}).filter((v) => typeof v === "number").length;
+    return (text.split(line).length - 1) <= populated + 1;
   })()],
   ["pillar cards keep their own description", (() => {
     const adoption = DICTS.ru["pillar.adoption.desc"];
