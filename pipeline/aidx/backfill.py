@@ -50,15 +50,18 @@ def wikipedia_windows() -> None:
                     key = f"{ts[:4]}-{ts[4:6]}-01"
                     totals[key] = totals.get(key, 0.0) + float(item.get("views") or 0)
             print(f"  {project}/{article} {start}-{end}: ok", flush=True)
-    store.save("attention.wikipedia_ai", totals)
-    print(f"wikipedia: {len(totals)} months")
+    # Merge, never replace: the windows stop at 2024 and this step runs before
+    # the daily collection, so overwriting would delete the newer months.
+    merged = store.merge("attention.wikipedia_ai", totals)
+    store.save("attention.wikipedia_ai", merged)
+    print(f"wikipedia: {len(totals)} months fetched, {len(merged)} stored")
 
 
 def cbr_history() -> None:
     print("cbr: fetching 2014..today, one year per request")
     series = sources.usd_rub_monthly(start="2014-01-01")
-    store.save("market.usd_rub", series)
-    print(f"cbr: {len(series)} months")
+    store.save("market.usd_rub", store.merge("market.usd_rub", series))
+    print(f"cbr: {len(series)} months fetched")
 
 
 if __name__ == "__main__":
