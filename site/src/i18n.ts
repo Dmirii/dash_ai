@@ -80,7 +80,7 @@ const ru: Dict = {
     "Главное значение относится к {headline}; значение за {month} ({value}) опубликовано как предварительное: не все источники отдали месяц полностью, и оно занижено. Оно станет главным, когда данные догонят.",
   "state.partial.title": "Индекс пока неполный.",
   "state.partial.body":
-    "Часть слоёв ещё не собрана: пустые слои ({layers}) не участвуют, а веса доступных перенормируются на 1 — это видно в разбивке ниже. Источники уже в пайплайне, значения появятся после полного сбора.",
+    "Часть слоёв пока пуста: слои без данных ({layers}) не участвуют, а веса остальных перенормируются на 1 — это видно в разбивке ниже. Пустой слой не равен нулю: он просто не влияет на итог.",
   "state.partial.empty": "нет данных",
   "chart.index.note_partial": "Пока часть слоёв пуста, их веса перенормируются на доступные — поэтому значение не равно сумме 0.3/0.4/0.3.",
   "pillar.attention": "Внимание",
@@ -188,7 +188,7 @@ const ru: Dict = {
   "state.loading": "Загружаем данные…",
   "state.error": "Не удалось загрузить данные. Проверьте соединение или откройте /data/index.json.",
   "state.no_data": "Данных пока нет — первый сбор ещё не прошёл.",
-  "state.pillar_pending": "Слой наполнится после первого запуска ежедневного сбора — источники уже подключены.",
+  "state.pillar_pending": "В слое пока нет ряда: источник подключён, но надёжной истории для честного значения нет. Лучше пробел, чем выдуманное число.",
   "chart.waterfall.rounding":
     "вклады округлены до 0.1, а итог считается из неокруглённых — расхождение до 0.1",
   "unit.views": "просмотры",
@@ -287,7 +287,7 @@ const en: Dict = {
     "The headline value covers {headline}; the value for {month} ({value}) is published as provisional: not every source delivered the full month and it reads low. It becomes the headline once the data catches up.",
   "state.partial.title": "The index is not complete yet.",
   "state.partial.body":
-    "Some layers are not collected yet: empty layers ({layers}) are left out and the weights of the others are renormalised to 1 — the breakdown below shows it. The sources are already in the pipeline and will report after a full collection.",
+    "Some layers are still empty: layers without data ({layers}) are left out and the weights of the others are renormalised to 1 — the breakdown below shows it. An empty layer is not a zero: it simply does not affect the total.",
   "state.partial.empty": "no data yet",
   "chart.index.note_partial":
     "While some layers are empty, their weights are renormalised onto the available ones, so the value is not the plain 0.3/0.4/0.3 combination.",
@@ -382,7 +382,7 @@ const en: Dict = {
   "state.loading": "Loading data…",
   "state.error": "Could not load data. Check the connection or open /data/index.json.",
   "state.no_data": "No data yet — the first collection has not run.",
-  "state.pillar_pending": "This layer fills in after the first scheduled collection — the sources are already wired.",
+  "state.pillar_pending": "This layer has no series yet: the source is wired, but there is no reliable history to report honestly. A gap beats an invented number.",
   "chart.waterfall.rounding":
     "contributions are rounded to 0.1 while the total is not, so they can differ by up to 0.1",
   "unit.views": "views",
@@ -467,7 +467,7 @@ const zh: Dict = {
     "主要数值对应 {headline}；{month} 的数值（{value}）作为暂定值发布：部分数据源尚未提供整月数据，因此偏低。数据补齐后将成为主要数值。",
   "state.partial.title": "指数尚未完整。",
   "state.partial.body":
-    "部分层尚未采集：空层（{layers}）不参与计算，可用层的权重重新归一化到 1——下方分解可见。数据源已接入管道，完整采集后会出现数值。",
+    "部分层目前为空：无数据的层（{layers}）不参与计算，其余层的权重重新归一化到 1——下方分解可见。空层不等于零：它只是不影响总计。",
   "state.partial.empty": "暂无数据",
   "chart.index.note_partial": "部分层为空时，其权重会按可用层重新归一化，因此数值目前不是 0.3/0.4/0.3 的组合。",
   "pillar.attention": "关注度",
@@ -568,7 +568,7 @@ const zh: Dict = {
   "state.loading": "正在加载数据…",
   "state.error": "数据加载失败。请检查网络，或直接打开 /data/index.json。",
   "state.no_data": "暂无数据——首次采集尚未运行。",
-  "state.pillar_pending": "该层将在首次定时采集后填充——数据源已接入。",
+  "state.pillar_pending": "该层暂无时间序列：数据源已接入，但尚无可靠历史可供如实发布。空白胜过编造的数字。",
   "chart.waterfall.rounding": "各部分四舍五入到 0.1，总计未取整，因此可能相差至多 0.1",
   "unit.views": "浏览量",
   "unit.downloads": "下载量",
