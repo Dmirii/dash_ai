@@ -14,11 +14,11 @@
   "methodology_version": "0.1.0",
   "license": "CC BY 4.0",
   "attribution": "AIDX — aidx.space, CC BY 4.0",
-  "generated_at": "2026-12-08T16:28:20+00:00",
+  "generated_at": "2026-12-08T16:47:12+00:00",
   "headline": {
     "date": "2026-10-01",
-    "value": 73.37,
-    "provisional": 52.55
+    "value": 73.45,
+    "provisional": 52.67
   },
   "datasets": [
     {
@@ -108,5 +108,151 @@
     "script": "https://aidx.space/widget.js",
     "example": "https://aidx.space/embed-example.html"
   },
+  "coverage": [
+    {
+      "id": "attention.ai_news",
+      "points": 119,
+      "from": "2017-01-01",
+      "to": "2026-11-01",
+      "pillar": "attention",
+      "source": "GDELT 2.0 Doc API",
+      "sampled": false
+    },
+    {
+      "id": "attention.wikipedia_ai",
+      "points": 82,
+      "from": "2020-01-01",
+      "to": "2026-11-01",
+      "pillar": "attention",
+      "source": "Wikimedia Pageviews API",
+      "sampled": false
+    },
+    {
+      "id": "attention.wikipedia_en",
+      "points": 83,
+      "from": "2020-01-01",
+      "to": "2026-11-01",
+      "pillar": "attention",
+      "source": "Wikimedia Pageviews API",
+      "sampled": false
+    },
+    {
+      "id": "attention.wikipedia_ru",
+      "points": 82,
+      "from": "2020-01-01",
+      "to": "2026-11-01",
+      "pillar": "attention",
+      "source": "Wikimedia Pageviews API",
+      "sampled": false
+    },
+    {
+      "id": "attention.wikipedia_zh",
+      "points": 83,
+      "from": "2020-01-01",
+      "to": "2026-11-01",
+      "pillar": "attention",
+      "source": "Wikimedia Pageviews API",
+      "sampled": false
+    },
+    {
+      "id": "attention.crypto_news",
+      "points": 107,
+      "from": "2017-01-01",
+      "to": "2026-11-01",
+      "pillar": "attention",
+      "source": "GDELT 2.0 Doc API",
+      "sampled": false
+    },
+    {
+      "id": "adoption.npm_openai",
+      "points": 95,
+      "from": "2019-01-01",
+      "to": "2026-11-01",
+      "pillar": "adoption",
+      "source": "npm registry downloads API",
+      "sampled": false
+    },
+    {
+      "id": "adoption.npm_langchain",
+      "points": 95,
+      "from": "2019-01-01",
+      "to": "2026-11-01",
+      "pillar": "adoption",
+      "source": "npm registry downloads API",
+      "sampled": false
+    },
+    {
+      "id": "adoption.pypi_transformers",
+      "points": 6,
+      "from": "2026-06-01",
+      "to": "2026-11-01",
+      "pillar": "adoption",
+      "source": "pypistats.org API",
+      "sampled": false
+    },
+    {
+      "id": "innovation.hf_models_cum",
+      "points": 0,
+      "from": null,
+      "to": null,
+      "pillar": "innovation",
+      "source": "Hugging Face Hub API",
+      "sampled": false
+    },
+    {
+      "id": "research.ai_articles_year",
+      "points": 12,
+      "from": "2015-01-01",
+      "to": "2026-01-01",
+      "pillar": "research",
+      "source": "OpenAlex API",
+      "sampled": false
+    },
+    {
+      "id": "market.btc_usd",
+      "points": 120,
+      "from": "2017-01-01",
+      "to": "2026-12-01",
+      "pillar": "market",
+      "source": "Binance public API",
+      "sampled": false
+    },
+    {
+      "id": "market.usd_rub",
+      "points": 70,
+      "from": "2021-01-01",
+      "to": "2026-10-01",
+      "pillar": "market",
+      "source": "Bank of Russia XML API",
+      "sampled": false
+    },
+    {
+      "id": "market.ai_chips",
+      "points": 120,
+      "from": "2017-01-01",
+      "to": "2026-12-01",
+      "pillar": "market",
+      "source": "Yahoo Finance chart API",
+      "sampled": false
+    },
+    {
+      "id": "market.memory_basket",
+      "points": 121,
+      "from": "2016-12-01",
+      "to": "2026-12-01",
+      "pillar": "market",
+      "source": "Yahoo Finance chart API",
+      "sampled": false
+    },
+    {
+      "id": "market.dram_contract",
+      "points": 0,
+      "from": null,
+      "to": null,
+      "pillar": "market",
+      "source": "TrendForce / CFM public reports (manual)",
+      "sampled": false
+    }
+  ],
   "sitemap": "https://aidx.space/sitemap.xml"
 }

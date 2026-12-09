@@ -28,6 +28,14 @@ def _load(name: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def _first_month(metric_id: str) -> str | None:
+    """First month a series actually has data for; None when the series is empty."""
+    from . import store
+
+    values = store.load(metric_id)
+    return min(values) if values else None
+
+
 def _fmt(value: float | None, digits: int = 1) -> str:
     return "—" if value is None else f"{value:.{digits}f}"
 
@@ -246,6 +254,20 @@ def build() -> list[pathlib.Path]:
             {"path": "methodology.md", "url": f"{SITE}/methodology.md", "description": "how the index is computed"},
         ],
         "widget": {"script": f"{SITE}/widget.js", "example": f"{SITE}/embed-example.html"},
+        # A short series is not a small series: say how far back each one goes,
+        # so a reader can see that "innovation" rests on a single month.
+        "coverage": [
+            {
+                "id": mid,
+                "points": info.get("freshness", {}).get("points"),
+                "from": _first_month(mid),
+                "to": info.get("freshness", {}).get("last"),
+                "pillar": info.get("pillar"),
+                "source": info.get("source"),
+                "sampled": bool(info.get("sampled")),
+            }
+            for mid, info in (meta.get("metrics") or {}).items()
+        ],
         "sitemap": f"{SITE}/sitemap.xml",
     }
     write("data/manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")

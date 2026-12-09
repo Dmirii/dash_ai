@@ -61,6 +61,27 @@ const checks = [
       manifest.headline.value > 0
     );
   })()],
+  // A hand-edited series is the easiest place for a fake number to appear.
+  // 52.5 was the index value of the day, sitting in a GDELT news series.
+  ["no series ends in a value copied from the index", (() => {
+    const index = JSON.parse(read("data/index.json"));
+    const known = new Set([index.summary.value, ...index.series.map((r) => r.value)]);
+    const components = JSON.parse(read("data/components.json"));
+    return Object.values(components).every((c) => {
+      const points = c.points ?? [];
+      if (!points.length) return true;
+      const [date, value] = points[points.length - 1];
+      return !known.has(value);
+    });
+  })()],
+  ["manifest reports how much history each series has", (() => {
+    const manifest = JSON.parse(read("data/manifest.json"));
+    return (
+      Array.isArray(manifest.coverage) &&
+      manifest.coverage.length >= 10 &&
+      manifest.coverage.every((c) => "points" in c && "from" in c)
+    );
+  })()],
   ["methodology page is reachable from the sitemap", (() => {
     const sitemap = read("sitemap.xml");
     return sitemap.includes("/methodology.md") && read("methodology.md").length > 1200;

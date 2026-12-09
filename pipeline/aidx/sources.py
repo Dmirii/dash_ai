@@ -129,6 +129,16 @@ def gdelt_timeline(query: str, start_year: int) -> dict[str, float]:
             key = f"{raw_date[:4]}-{raw_date[4:6]}-01"
             out[key].append(value)
         time.sleep(6)  # GDELT asks for one query per 5 seconds
+    # A monthly mean over a handful of sampled days is not that month's volume:
+    # 2026-11 landed on ~3 days and read 3x low. Months with fewer than half the
+    # usual number of samples are dropped so they can be back-filled next run.
+    counts = [len(v) for v in out.values()]
+    typical = sorted(counts)[len(counts) // 2] if counts else 0
+    min_samples = max(4, typical // 2)
+    thin = {k: len(v) for k, v in out.items() if len(v) < min_samples}
+    for key in thin:
+        out.pop(key, None)
+        log(f"  gdelt: dropped {key} ({thin[key]} sampled days, need {min_samples})")
     return {k: sum(v) / len(v) for k, v in out.items() if v}
 
 
