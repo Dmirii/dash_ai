@@ -130,7 +130,7 @@ const ru: Dict = {
 
   "events.title": "События и динамика",
   "events.subtitle":
-    "Месяцы, в которых индекс отклонялся от локальной нормы. Отметки — проверяемые даты релизов, регуляторики и рыночных шоков.",
+    "Месяцы, в которых индекс отклонялся от локальной нормы. Отметки — проверяемые даты релизов, регуляторики и рыночных шоков; добавляются вручную, с источником.",
   "events.filter.all": "все",
   "events.filter.model": "модели",
   "events.filter.policy": "регуляция",
@@ -328,7 +328,7 @@ const en: Dict = {
 
   "events.title": "Events and momentum",
   "events.subtitle":
-    "Months where the index moved away from its local norm. Marks are verifiable dates of releases, regulation and market shocks.",
+    "Months where the index moved away from its local norm. Marks are verifiable dates of releases, regulation and market shocks, added by hand with a source.",
   "events.filter.all": "all",
   "events.filter.model": "models",
   "events.filter.policy": "policy",
@@ -522,7 +522,7 @@ const zh: Dict = {
     "月度分辨率、3 个月跨度，事件未纳入模型。当趋势未能优于随机漫步时，请把预测理解为当前水平的延续，而不是预报。",
 
   "events.title": "事件与动能",
-  "events.subtitle": "指数偏离局部常态的月份。标注为可核实的发布、监管与市场冲击日期。",
+  "events.subtitle": "指数偏离局部常态的月份。标注为可核实的发布、监管与市场冲击日期，人工录入并附来源。",
   "events.filter.all": "全部",
   "events.filter.model": "模型",
   "events.filter.policy": "监管",
