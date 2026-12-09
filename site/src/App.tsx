@@ -771,7 +771,7 @@ export default function App() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-medium text-fg">{t("method.title")}</h2>
             <span className="numeric text-[11px] text-muted">
-              {t("method.versions")} {data.meta.methodology_version}
+              {t("brand.methodology")} {data.meta.methodology_version}
             </span>
           </div>
           <p className="mt-2 max-w-3xl text-xs leading-relaxed text-muted">{t("method.intro")}</p>
