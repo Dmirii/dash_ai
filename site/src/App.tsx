@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { LANGS, translate, type Lang } from "./i18n";
-import { loadDataset, latest, normalize, toMap, formatDate, formatMonth, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
+import { loadDataset, latest, normalize, toMap, formatDate, formatMonth, hoursSince, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
 import { CorrelationMatrix } from "./components/Matrix";
 import type { Dataset, TimelineEvent } from "./types";
 import { LineChart, Sparkline } from "./components/LineChart";
@@ -252,6 +252,23 @@ export default function App() {
   const momPositive = (summary.mom_change ?? 0) >= 0;
   const yoyPositive = (summary.yoy_change ?? 0) >= 0;
 
+  // Two different dates matter here and they are not the same date. The index
+  // is dated by the month it describes (2026-10); the payload is dated by the
+  // day it was assembled. Readers took the first for the second, so both are
+  // now shown, and a collection that stopped is said out loud instead of
+  // looking like a quiet month.
+  const generatedAt = data.meta.generated_at;
+  const ageHours = hoursSince(generatedAt);
+  const stale = ageHours !== null && ageHours >= 48;
+  const ageLabel =
+    ageHours === null
+      ? ""
+      : ageHours < 2
+        ? t("age.hours").replace("{n}", "1")
+        : ageHours < 48
+          ? t("age.hours").replace("{n}", String(ageHours))
+          : t("age.days").replace("{n}", String(Math.floor(ageHours / 24)));
+
   return (
     <Shell lang={lang} setLang={setLang} base={base} generatedAt={data.meta.generated_at}>
       {/* ---------------------------------------------------------------- hero */}
@@ -266,6 +283,12 @@ export default function App() {
               "{layers}",
               (summary.empty_pillars ?? []).map((pid) => t(`pillar.${pid}`)).join(", "),
             )}
+          </div>
+        )}
+        {stale && (
+          <div className="mt-2 rounded-xl border border-risk/40 bg-risk/10 px-4 py-3 text-[12px] leading-relaxed text-risk">
+            <strong className="font-medium">{t("fresh.title")}</strong>{" "}
+            {t("fresh.body").replace("{age}", ageLabel)}
           </div>
         )}
         {summary.provisional && (
@@ -302,10 +325,13 @@ export default function App() {
             <div className="mt-3">
               <Sparkline points={indexLine.slice(-30)} color="#e7edf6" height={44} />
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px] text-muted">
+              <span className="text-fg">{formatMonth(summary.date, lang)}</span>
+              <span className="text-muted/80">{t("kpi.data")}: {generatedAt ? formatDate(generatedAt.slice(0, 10), lang) : "—"}</span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
               <span>{t("kpi.month")}: <span className={momPositive ? "text-adoption" : "text-risk"}>{signed(summary.mom_change)}</span></span>
               <span>{t("kpi.year")}: <span className={yoyPositive ? "text-adoption" : "text-risk"}>{signed(summary.yoy_change)}</span></span>
-              <span>{formatMonth(summary.date, lang)}</span>
             </div>
             <div className="mt-3 text-[11px] text-muted">
               {t("kpi.percentile")}: <span className="text-fg">{summary.percentile}%</span> · {t("kpi.ath")}:{" "}
@@ -941,7 +967,11 @@ function Shell({
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 text-[11px] text-muted sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>{t("footer.built")}</span>
-            {generatedAt && <span className="numeric">· {formatDate(generatedAt.slice(0, 10), lang)}</span>}
+            {generatedAt && (
+              <span className="numeric">
+                · {t("kpi.asof")} {formatDate(generatedAt.slice(0, 10), lang)}
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>{t("footer.disclaimer")}</span>

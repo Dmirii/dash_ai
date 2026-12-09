@@ -131,6 +131,25 @@ const checks = [
       hrefs.some((href) => href.endsWith(name)),
     );
   })()],
+  // Two dates, two meanings. The index is dated by the month it describes; the
+  // payload by the day it was assembled. Showing only the first let a reader
+  // assume the second, and a stopped collection look like a quiet month.
+  ["the page shows the index month and the collection date", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const meta = JSON.parse(readFileSync(join(root, "public/data/meta.json"), "utf8"));
+    const month = new Intl.DateTimeFormat("ru-RU", { month: "short", year: "numeric", timeZone: "UTC" })
+      .format(new Date(`${payload.summary.date.slice(0, 7)}-01T00:00:00Z`))
+      .replace(/\s*г\.$/, "");
+    const day = new Date(`${meta.generated_at.slice(0, 10)}T00:00:00Z`).getUTCDate();
+    return text.includes(month) && text.includes(`данные собраны`) && new RegExp(`\\b0?${day}\\b`).test(text);
+  })()],
+  ["a stale payload says so, a fresh one stays quiet", (() => {
+    const meta = JSON.parse(readFileSync(join(root, "public/data/meta.json"), "utf8"));
+    const hours = (Date.now() - new Date(meta.generated_at).getTime()) / 3_600_000;
+    const warned = /Данные устарели|The data is stale|数据已过期/.test(text);
+    // The fixture is months old by construction, so a missing warning is a bug.
+    return hours >= 48 ? warned : !warned;
+  })()],
   ["provisional month is disclosed in the page", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     if (!payload.summary.provisional) return true;

@@ -1,6 +1,6 @@
 # AIDX — open AI development and adoption index
 
-**Now: 73.6 / 100 for 2026-10.**
+**Now: 73.6 / 100 for 2026-10.** Data collected 2026-12-09.
 
 ## What AIDX is
 

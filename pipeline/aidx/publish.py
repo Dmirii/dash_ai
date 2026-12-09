@@ -23,6 +23,10 @@ SITE_MIRROR = "https://dmirii.github.io/dash_ai"
 
 # Who answers for the number. An index with no author is not citable, and a
 # crawler that finds a name, a profile and a contact treats the page as a source.
+# The index has two dates and they answer different questions: the month the
+# number describes, and the day the sources were last read.
+COLLECTED = {"ru": "Данные собраны", "en": "Data collected", "zh": "数据采集于"}
+
 AUTHOR = {
     "name": "Дмитрий Антонов",
     "role": "инженер-программист, автор методики",
@@ -613,7 +617,8 @@ def build() -> list[pathlib.Path]:
         }[lang]
         head = {
             "ru": f"# AIDX — индекс развития и внедрения ИИ\n\n"
-                  f"**Сейчас: {summary_line} / 100 за {str(summary.get('date', '—'))[:7]}.**\n\n"
+                  f"**Сейчас: {summary_line} / 100 за {str(summary.get('date', '—'))[:7]}.** "
+                  f"{COLLECTED['ru']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
                   "Открытый месячный индекс того, насколько ИИ вошёл в жизнь. Считается из открытых "
                   "источников (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex), код и данные — в "
@@ -625,7 +630,8 @@ def build() -> list[pathlib.Path]:
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
             "en": f"# AIDX — open AI development and adoption index\n\n"
-                  f"**Now: {summary_line} / 100 for {str(summary.get('date', '—'))[:7]}.**\n\n"
+                  f"**Now: {summary_line} / 100 for {str(summary.get('date', '—'))[:7]}.** "
+                  f"{COLLECTED['en']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
                   "An open monthly index of how deeply AI has entered real life. Computed from open "
                   "sources (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex); the code and data are "
@@ -637,7 +643,8 @@ def build() -> list[pathlib.Path]:
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
             "zh": f"# AIDX — 人工智能发展与普及开放指数\n\n"
-                  f"**当前：{summary_line} / 100，对应 {str(summary.get('date', '—'))[:7]}。**\n\n"
+                  f"**当前：{summary_line} / 100，对应 {str(summary.get('date', '—'))[:7]}。**"
+                  f" {COLLECTED['zh']} {str(meta.get('generated_at', ''))[:10]}。\n\n"
                   f"## {ns[0]}\n\n"
                   "衡量人工智能融入生活程度的开放月度指数。由公开数据源计算（Wikimedia、GDELT、"
                   "npm、PyPI、Hugging Face、OpenAlex），代码与数据在仓库中，任何人可自行重算。"

@@ -93,6 +93,18 @@ export function formatDate(iso: string, lang: string): string {
   }).format(date);
 }
 
+/**
+ * How old the payload is, in whole hours. The index is a monthly number, so a
+ * fresh one changes nothing: this is here to catch a collection that stopped,
+ * which otherwise looks exactly like a quiet month.
+ */
+export function hoursSince(iso: string | undefined, now = Date.now()): number | null {
+  if (!iso) return null;
+  const then = new Date(`${iso.slice(0, 19)}Z`).getTime();
+  if (Number.isNaN(then)) return null;
+  return Math.floor((now - then) / 3_600_000);
+}
+
 export function signed(value: number | null | undefined, digits = 1): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   const rounded = value.toFixed(digits).replace(/\.0+$/, "");
