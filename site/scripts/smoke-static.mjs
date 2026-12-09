@@ -93,6 +93,9 @@ const checks = [
     return sitemap.includes("/methodology.md") && read("methodology.md").length > 1200;
   })()],
   ["llms.txt points at the manifest", read("llms.txt").includes("data/manifest.json")],
+  // A "#method" anchor only exists inside the SPA; a machine brief that sends a
+  // crawler there lands on a page with no text.
+  ["machine files point at real documents", !/#method/.test(read("llms.txt") + read("llms-full.txt"))],
   // On the Pages mirror the site lives under /dash_ai/, so a root-absolute href
   // in a static page escapes the site entirely.
   ["example page uses absolute links", !/(?:href|src)="\/(?!\/)/.test(read("embed-example.html"))],
