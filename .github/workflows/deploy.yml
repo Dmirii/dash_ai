@@ -48,14 +48,31 @@ jobs:
           test "$bytes" -lt 8000
 
 
+      # "/" is what the custom domain (site/public/CNAME) needs, but it is only
+      # correct once that domain answers: with base "/" every asset resolved to
+      # aidx.space/... and the Pages mirror at /dash_ai/ served a blank page
+      # (deploy 48105117541 broke production this way). Flip this one line when
+      # DNS and the Pages custom domain are live; the guard below refuses a build
+      # for a domain that does not answer yet.
+      - name: Guard the custom-domain switch
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+        run: |
+          if [ "$VITE_BASE" = "/" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 25 https://aidx.space/ || true)
+            echo "aidx.space -> HTTP $code"
+            if [ "$code" != "200" ]; then
+              echo "::error::VITE_BASE=/ but aidx.space answers $code. Building for the domain now would serve a blank site."
+              exit 1
+            fi
+          else
+            echo "building for the Pages path $VITE_BASE"
+          fi
+
       - name: Build
         working-directory: site
         run: npm run build
         env:
-          # "/" is what the custom domain (site/public/CNAME) needs, but the domain
-          # is not live yet: with base "/" every asset resolved to aidx.space/...
-          # and the Pages mirror at /dash_ai/ served a blank page. Keep the repo
-          # prefix until the domain actually answers, then flip this single line.
           VITE_BASE: /${{ github.event.repository.name }}/
 
       - name: Configure Pages
