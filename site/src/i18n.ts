@@ -189,7 +189,8 @@ const ru: Dict = {
   "state.error": "Не удалось загрузить данные. Проверьте соединение или откройте /data/index.json.",
   "state.no_data": "Данных пока нет — первый сбор ещё не прошёл.",
   "state.pillar_pending": "Слой наполнится после первого запуска ежедневного сбора — источники уже подключены.",
-  "chart.waterfall.rounding": "шаг округления",
+  "chart.waterfall.rounding":
+    "вклады округлены до 0.1, а итог считается из неокруглённых — расхождение до 0.1",
   "unit.views": "просмотры",
   "unit.downloads": "скачивания",
   "unit.usd": "USD",
@@ -382,7 +383,8 @@ const en: Dict = {
   "state.error": "Could not load data. Check the connection or open /data/index.json.",
   "state.no_data": "No data yet — the first collection has not run.",
   "state.pillar_pending": "This layer fills in after the first scheduled collection — the sources are already wired.",
-  "chart.waterfall.rounding": "rounding step",
+  "chart.waterfall.rounding":
+    "contributions are rounded to 0.1 while the total is not, so they can differ by up to 0.1",
   "unit.views": "views",
   "unit.downloads": "downloads",
   "unit.usd": "USD",
@@ -567,7 +569,7 @@ const zh: Dict = {
   "state.error": "数据加载失败。请检查网络，或直接打开 /data/index.json。",
   "state.no_data": "暂无数据——首次采集尚未运行。",
   "state.pillar_pending": "该层将在首次定时采集后填充——数据源已接入。",
-  "chart.waterfall.rounding": "四舍五入",
+  "chart.waterfall.rounding": "各部分四舍五入到 0.1，总计未取整，因此可能相差至多 0.1",
   "unit.views": "浏览量",
   "unit.downloads": "下载量",
   "unit.usd": "美元",

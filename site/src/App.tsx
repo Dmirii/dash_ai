@@ -461,7 +461,7 @@ export default function App() {
           <div className="mt-4">
             <Waterfall
               items={waterfallItems}
-              total={waterfallItems.reduce((acc, item) => acc + item.value, 0)}
+              total={summary.value}
               totalLabel={`AIDX · ${formatMonth(summary.date, lang)}`}
               roundingNote={t("chart.waterfall.rounding")}
             />

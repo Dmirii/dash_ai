@@ -113,6 +113,15 @@ const checks = [
     return payload.summary.date < provisional.date && payload.series.every((r) => r.date <= payload.summary.date);
   })()],
   // the new machine files are only useful if a person can reach them
+  // The waterfall used to sum its own bars, so the headline said 73.5 and the
+  // breakdown said 73.4 on the same screen. It must show the headline value.
+  ["breakdown total equals the headline", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const headline = payload.summary.value.toFixed(1);
+    const occurrences = text.split(headline).length - 1;
+    // the value appears in the KPI and again in the breakdown footer
+    return occurrences >= 2;
+  })()],
   ["page links the machine surface", (() => {
     const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
     return ["methodology.md", "forecast.md", "llms.txt", "manifest.json", "embed-example.html"].every((name) =>
