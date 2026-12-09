@@ -10,7 +10,8 @@ type Dict = Record<string, string>;
 
 const ru: Dict = {
   "brand.tagline": "индекс развития и внедрения ИИ",
-  "brand.method": "методика",
+  "brand.method": "как считается",
+  "brand.methodology": "методика",
   "brand.data": "данные",
   "brand.github": "GitHub",
   "hero.kicker": "Открытый индекс · обновляется из открытых источников",
@@ -38,7 +39,7 @@ const ru: Dict = {
   "kpi.percentile": "процентиль истории",
   "kpi.ath": "исторический максимум",
 
-  "ens.method": "Методика",
+  "ens.method": "Ансамбль",
   "ens.weights_short": "веса",
   "ens.ensemble_title": "Ансамбль методик",
   "ens.ensemble_sub": "одни и те же данные при пяти защитимых взвешиваниях. Значение, которое держится только при одном наборе весов, — не вывод.",
@@ -215,7 +216,8 @@ const ru: Dict = {
 
 const en: Dict = {
   "brand.tagline": "index of AI development & adoption",
-  "brand.method": "methodology",
+  "brand.method": "how it counts",
+  "brand.methodology": "methodology",
   "brand.data": "data",
   "brand.github": "GitHub",
   "hero.kicker": "Open index · refreshed from open sources",
@@ -243,7 +245,7 @@ const en: Dict = {
   "kpi.percentile": "historical percentile",
   "kpi.ath": "all-time high",
 
-  "ens.method": "Method",
+  "ens.method": "Ensemble",
   "ens.weights_short": "weights",
   "ens.ensemble_title": "Ensemble of methods",
   "ens.ensemble_sub": "the same data under five defensible weightings. A value that survives only one weight set is not a finding.",
@@ -420,7 +422,8 @@ const en: Dict = {
 
 const zh: Dict = {
   "brand.tagline": "人工智能发展与普及指数",
-  "brand.method": "方法论",
+  "brand.method": "计算方法",
+  "brand.methodology": "方法论",
   "brand.data": "数据",
   "brand.github": "GitHub",
   "hero.kicker": "开放指数 · 数据来自公开来源，自动更新",
@@ -448,7 +451,7 @@ const zh: Dict = {
   "kpi.percentile": "历史分位",
   "kpi.ath": "历史最高",
 
-  "ens.method": "方法",
+  "ens.method": "方法集成",
   "ens.weights_short": "权重",
   "ens.ensemble_title": "方法集成",
   "ens.ensemble_sub": "同一组数据在五种可辩护的权重下的结果。只在某一组权重下成立的数值，不算结论。",
