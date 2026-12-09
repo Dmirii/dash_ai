@@ -39,6 +39,12 @@ const checks = [
     const zh = read("zh/forecast.md");
     return !ruWords.test(en) && /[\u4e00-\u9fff]/.test(zh) && !ruWords.test(zh);
   })()],
+  // index.md mirrors had the same leak: a Russian footer on the English page
+  ["index pages are localised", (() => {
+    const ruWords = /[а-яА-Я]/;
+    const zhWords = /[\u4e00-\u9fff]/;
+    return !ruWords.test(read("en/index.md")) && zhWords.test(read("zh/index.md")) && !ruWords.test(read("zh/index.md"));
+  })()],
   [
     "forecast page value matches the JSON",
     forecastJson.available

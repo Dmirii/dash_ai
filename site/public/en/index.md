@@ -4,9 +4,9 @@ Current value: **73.5 / 100** (2026-10-01).
 
 Layers:
 
-- Attention: 71.3 (вес/weight 0.30)
-- Adoption: 75.1 (вес/weight 0.40)
-- Innovation: — (вес/weight 0.30)
+- Attention: 71.3 (weight 0.30)
+- Adoption: 75.1 (weight 0.40)
+- Innovation: — (weight 0.30)
 
 Recent events:
 
@@ -23,4 +23,4 @@ Recent events:
 
 Data: [index.json](https://aidx.space/data/index.json), [meta.json](https://aidx.space/data/meta.json), [events.json](https://aidx.space/data/events.json), [llms.txt](https://aidx.space/llms.txt).
 
-Методика 0.1.0, лицензия CC BY 4.0.
+Methodology 0.1.0, licence CC BY 4.0.
