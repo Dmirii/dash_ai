@@ -423,7 +423,22 @@ def build() -> list[pathlib.Path]:
             "如何验证",
         ),
     }
+    # The body text was translated, the chrome was not: English and Chinese pages
+    # shipped a Russian footer and Russian link labels. Every visible string
+    # belongs to a language, including the small ones.
+    chrome = {
+        "ru": ("Дашборд", "Прогноз текстом", "Методика", "Исходный код", "пересчитайте сами",
+               AUTHOR["role"], "Все контакты", "Данные — CC BY 4.0. Методика", "обновлено"),
+        "en": ("Dashboard", "Forecast as text", "Methodology", "Source code", "recompute it yourself",
+               "software engineer, author of the methodology", "All contacts",
+               "Data under CC BY 4.0. Methodology", "updated"),
+        "zh": ("仪表盘", "文本版预测", "方法论", "源代码", "请自行重算",
+               "软件工程师、方法论作者", "全部联系方式", "数据采用 CC BY 4.0 许可。方法论", "更新于"),
+    }
     for lang, (title, h_what, p_what, h_why, p_why, h_no, p_no, h_check) in about.items():
+        c = chrome[lang]
+        t = dict(zip(("dashboard", "forecast", "method", "code", "recompute", "role",
+                      "all_contacts", "licence", "updated"), c))
         html = f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -449,14 +464,14 @@ def build() -> list[pathlib.Path]:
 <h2>{h_no}</h2><p>{p_no}</p>
 <h2>{h_check}</h2>
 <ul>
-<li><a href="{SITE}/{lang}/">Дашборд</a> · <a href="{SITE}/{lang}/forecast.md">Прогноз текстом</a> · <a href="{SITE}/methodology.md">Методика</a></li>
+<li><a href="{SITE}/{lang}/">{t['dashboard']}</a> · <a href="{SITE}/{lang}/forecast.md">{t['forecast']}</a> · <a href="{SITE}/methodology.md">{t['method']}</a></li>
 <li><a href="{SITE}/data/index.json">data/index.json</a> · <a href="{SITE}/data/manifest.json">data/manifest.json</a> · <a href="{SITE}/llms.txt">llms.txt</a></li>
-<li><a href="https://github.com/Dmirii/dash_ai">Исходный код</a> — пересчитайте сами</li>
+<li><a href="https://github.com/Dmirii/dash_ai">{t['code']}</a> — {t['recompute']}</li>
 </ul>
 <footer>
-<p>{AUTHOR['name']} — {AUTHOR['role']}<br>
-<a href="mailto:{AUTHOR['email']}">{AUTHOR['email']}</a> · <a href="{AUTHOR['telegram']}">Telegram</a> · <a href="{AUTHOR['github']}">GitHub</a> · <a href="{AUTHOR['site']}">Все контакты</a></p>
-<p>Данные — CC BY 4.0. Методика {config.METHODOLOGY_VERSION}, обновлено {meta.get('generated_at', '—')}.</p>
+<p>{AUTHOR['name']} — {t['role']}<br>
+<a href="mailto:{AUTHOR['email']}">{AUTHOR['email']}</a> · <a href="{AUTHOR['telegram']}">Telegram</a> · <a href="{AUTHOR['github']}">GitHub</a> · <a href="{AUTHOR['site']}">{t['all_contacts']}</a></p>
+<p>{t['licence']} {config.METHODOLOGY_VERSION}, {t['updated']} {meta.get('generated_at', '—')}.</p>
 </footer>
 </main></body></html>
 """
