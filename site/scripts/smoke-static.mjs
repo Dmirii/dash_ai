@@ -116,6 +116,18 @@ const checks = [
       return page.includes("dimaa@dimaa.ru") && page.includes("https://dimaa.ru/contact.html");
     });
   })()],
+  // The about pages shipped a Russian footer on the English and Chinese
+  // versions: the prose was translated and the chrome was not.
+  ["about pages translate their chrome", (() => {
+    const prose = (page) => page.split("\n").filter((l) => !l.includes("Дмитрий Антонов")).join("\n");
+    const ruWords = /[а-яА-Я]/;
+    return (
+      !ruWords.test(prose(read("en/about.html"))) &&
+      !ruWords.test(prose(read("zh/about.html"))) &&
+      read("en/about.html").includes("All contacts") &&
+      read("zh/about.html").includes("全部联系方式")
+    );
+  })()],
   ["about pages carry Person structured data", (() => {
     const page = read("en/about.html");
     return /"@type"\s*:\s*"Person"/.test(page) && /sameAs/.test(page);
