@@ -134,14 +134,16 @@ METRICS: dict[str, dict] = {
         "source": "pypistats.org API",
         "source_url": "https://pypistats.org/api/",
     },
+    # The collector counts models created in the last 24 h — a one-day sample, not
+    # a cumulative stock. The id keeps its historical name; the label must not.
     "innovation.hf_models_cum": {
         "pillar": "innovation",
-        "unit": "models",
+        "unit": "models/day",
         "format": "int",
         "label": {
-            "ru": "Модели на Hugging Face (накопленно)",
-            "en": "Hugging Face models (cumulative)",
-            "zh": "Hugging Face 模型数（累计）",
+            "ru": "Новые модели на Hugging Face в сутки",
+            "en": "New Hugging Face models per day",
+            "zh": "Hugging Face 每日新增模型",
         },
         "source": "Hugging Face Hub API",
         "source_url": "https://huggingface.co/api/models",
