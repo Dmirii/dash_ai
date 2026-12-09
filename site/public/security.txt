@@ -1,0 +1,5 @@
+Contact: mailto:dimaa@dimaa.ru
+Expires: 2027-12-31T00:00:00Z
+Canonical: https://aidx.space/security.txt
+Preferred-Languages: ru, en
+Policy: https://github.com/Dmirii/dash_ai/blob/main/SECURITY.md

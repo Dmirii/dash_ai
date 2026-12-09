@@ -75,12 +75,12 @@ const ru: Dict = {
   "table.col.fresh": "последние данные",
   "table.col.points": "точек",
   "table.col.spark": "динамика",
-  "state.provisional.title": "Последний месяц ещё собирается.",
-  "state.provisional.body":
-    "Главное значение относится к {headline}; значение за {month} ({value}) опубликовано как предварительное: не все источники отдали месяц полностью, и оно занижено. Оно станет главным, когда данные догонят.",
-  "state.partial.title": "Индекс пока неполный.",
+  "state.partial.title": "Индекс собран не полностью.",
   "state.partial.body":
-    "Часть слоёв пока пуста: слои без данных ({layers}) не участвуют, а веса остальных перенормируются на 1 — это видно в разбивке ниже. Пустой слой не равен нулю: он просто не влияет на итог.",
+    "Слои без данных ({layers}) в сумму не входят, веса остальных пересчитаны. Так честнее, чем подставлять ноль.",
+  "state.provisional.title": "Свежий месяц ещё в пути.",
+  "state.provisional.body":
+    "Число — за {headline}. {month} ({value}) неполный: источники отдали не весь месяц. Станет главным, когда догонят.",
   "state.partial.empty": "нет данных",
   "chart.index.note_partial": "Пока часть слоёв пуста, их веса перенормируются на доступные — поэтому значение не равно сумме 0.3/0.4/0.3.",
   "pillar.attention": "Внимание",
@@ -183,6 +183,8 @@ const ru: Dict = {
     "Не инвестиционная рекомендация. Индекс — исследовательский инструмент, а не прогноз рынка.",
   "footer.llms": "llms.txt",
   "footer.sitemap": "sitemap",
+  "footer.author": "Автор",
+  "footer.contact": "связаться",
 
   "lang.switch": "Язык",
   "state.loading": "Загружаем данные…",
@@ -282,12 +284,12 @@ const en: Dict = {
   "chart.index.toggle.level": "Index only",
   "chart.index.note":
     "0–100 scale: robust min-max against 5–95th percentiles of each metric's own history.",
-  "state.provisional.title": "The newest month is still assembling.",
-  "state.provisional.body":
-    "The headline value covers {headline}; the value for {month} ({value}) is published as provisional: not every source delivered the full month and it reads low. It becomes the headline once the data catches up.",
-  "state.partial.title": "The index is not complete yet.",
+  "state.partial.title": "The index is not complete.",
   "state.partial.body":
-    "Some layers are still empty: layers without data ({layers}) are left out and the weights of the others are renormalised to 1 — the breakdown below shows it. An empty layer is not a zero: it simply does not affect the total.",
+    "Layers without data ({layers}) are left out and the rest are reweighted. That is more honest than pasting in a zero.",
+  "state.provisional.title": "The newest month is still in transit.",
+  "state.provisional.body":
+    "The number is for {headline}. {month} ({value}) is incomplete: sources did not deliver the whole month. It takes over once they catch up.",
   "state.partial.empty": "no data yet",
   "chart.index.note_partial":
     "While some layers are empty, their weights are renormalised onto the available ones, so the value is not the plain 0.3/0.4/0.3 combination.",
@@ -377,6 +379,8 @@ const en: Dict = {
     "Not investment advice. The index is a research instrument, not a market forecast.",
   "footer.llms": "llms.txt",
   "footer.sitemap": "sitemap",
+  "footer.author": "Author",
+  "footer.contact": "get in touch",
 
   "lang.switch": "Language",
   "state.loading": "Loading data…",
@@ -462,12 +466,12 @@ const zh: Dict = {
   "table.col.fresh": "最新数据",
   "table.col.points": "数据点",
   "table.col.spark": "走势",
-  "state.provisional.title": "最新月份仍在汇总中。",
-  "state.provisional.body":
-    "主要数值对应 {headline}；{month} 的数值（{value}）作为暂定值发布：部分数据源尚未提供整月数据，因此偏低。数据补齐后将成为主要数值。",
   "state.partial.title": "指数尚未完整。",
   "state.partial.body":
-    "部分层目前为空：无数据的层（{layers}）不参与计算，其余层的权重重新归一化到 1——下方分解可见。空层不等于零：它只是不影响总计。",
+    "无数据的层（{layers}）不计入，其余层权重已重新归一化。这比填零更诚实。",
+  "state.provisional.title": "最新月份仍在路上。",
+  "state.provisional.body":
+    "数值对应 {headline}。{month}（{value}）不完整：数据源未提供整月。补齐后将成为主要数值。",
   "state.partial.empty": "暂无数据",
   "chart.index.note_partial": "部分层为空时，其权重会按可用层重新归一化，因此数值目前不是 0.3/0.4/0.3 的组合。",
   "pillar.attention": "关注度",
@@ -563,6 +567,8 @@ const zh: Dict = {
   "footer.disclaimer": "非投资建议。该指数是研究工具，不是市场预测。",
   "footer.llms": "llms.txt",
   "footer.sitemap": "sitemap",
+  "footer.author": "作者",
+  "footer.contact": "联系",
 
   "lang.switch": "语言",
   "state.loading": "正在加载数据…",

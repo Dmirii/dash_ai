@@ -1,0 +1,31 @@
+# AIDX — 人工智能发展与普及开放指数
+
+**当前：73.5 / 100，对应 2026-10。**
+
+## AIDX 是什么
+
+衡量人工智能融入生活程度的开放月度指数。由公开数据源计算（Wikimedia、GDELT、npm、PyPI、Hugging Face、OpenAlex），代码与数据在仓库中，任何人可自行重算。数据许可 CC BY 4.0。
+
+## 如何解读该数值
+
+100 表示该指标的历史最高值，0 表示历史最低值。这是在其自身历史中的位置，而不是人工智能占生活的比例。当前值处于历史的第 95.1 百分位。
+
+## 各层
+
+关注度: 71.3, 应用普及: 75.1
+
+## 预测
+- 2026-11: 75.13 (62.18–88.07)
+- 2026-12: 76.81 (58.5–95.12)
+- 2027-01: 78.48 (56.06–100.0)
+
+## 验证
+
+- [仪表盘](https://aidx.space/zh/)
+- [关于项目与作者](https://aidx.space/zh/about.html)
+- [方法论](https://aidx.space/methodology.md)
+- [数据](https://aidx.space/data/index.json)
+- [面向机器的说明](https://aidx.space/llms.txt)
+- [源代码](https://github.com/Dmirii/dash_ai)
+
+Дмитрий Антонов — 软件工程师、方法论作者 · dimaa@dimaa.ru

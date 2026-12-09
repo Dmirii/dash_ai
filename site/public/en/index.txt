@@ -1,0 +1,31 @@
+# AIDX — open AI development and adoption index
+
+**Now: 73.5 / 100 for 2026-10.**
+
+## What AIDX is
+
+An open monthly index of how deeply AI has entered real life. Computed from open sources (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex); the code and data are in the repository and the number can be recomputed. Data licence CC BY 4.0.
+
+## How to read the number
+
+100 is the metric's historical maximum, 0 its historical minimum. This is a position in its own history, not the share of life AI occupies. The current value sits at percentile 95.1 of that history.
+
+## Layers
+
+Attention: 71.3, Adoption: 75.1
+
+## Forecast
+- 2026-11: 75.13 (62.18–88.07)
+- 2026-12: 76.81 (58.5–95.12)
+- 2027-01: 78.48 (56.06–100.0)
+
+## Verify
+
+- [Dashboard](https://aidx.space/en/)
+- [About the project and the author](https://aidx.space/en/about.html)
+- [Methodology](https://aidx.space/methodology.md)
+- [Data](https://aidx.space/data/index.json)
+- [Description for machines](https://aidx.space/llms.txt)
+- [Source code](https://github.com/Dmirii/dash_ai)
+
+Дмитрий Антонов — software engineer, author of the methodology · dimaa@dimaa.ru
