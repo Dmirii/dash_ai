@@ -10,7 +10,8 @@ pipeline/   сбор и расчёт индекса (Python, без зависи
   data/     series/*.csv — сырые месячные ряды, events.json — таймлайн
 site/       Vite + React + TypeScript, статика для GitHub Pages
   src/      App, LineChart, Charts, i18n, lib
-  public/   data/*.json, llms.txt, robots.txt, sitemap.xml, <lang>/index.md
+  public/   data/*.json, llms.txt, robots.txt, sitemap.xml, feed.xml, humans.txt,
+            security.txt, <lang>/index.md, <lang>/index.txt, <lang>/about.html
 docs/       CONCEPT.md — решения и открытые вопросы
 ```
 
@@ -65,6 +66,32 @@ python3 -m aidx.backfill wikipedia   # длинная история Викип�
 CCBot, Bytespider и Яндекс; `robots` meta — `index, follow, max-image-preview:large`.
 Для машин добавлены `llms.txt`, `llms-full.txt`, `sitemap.xml`, JSON-LD `Dataset`
 и markdown-версии страниц. Данные — обычные JSON по стабильным путям: это и есть API.
+
+## Кому отвечать за число
+
+Индекс подписан человеком, а не проектом: у него есть автор, страница о проекте в трёх
+языках (`/<lang>/about.html`), `humans.txt`, `feed.xml` и `security.txt`.
+
+**Дмитрий Антонов** — инженер-программист, автор методики.
+
+| | |
+|---|---|
+| Почта | dimaa@dimaa.ru |
+| Страница контактов | https://dimaa.ru/contact.html |
+| Telegram | https://t.me/Dimaa_ru |
+| GitHub | https://github.com/Dmirii |
+| VK | https://vk.com/dimaa_ru |
+| LinkedIn | https://www.linkedin.com/in/dimaa-ru/ |
+| Телефон | +7 (911) 733-55-15 — только для издателей, СМИ и мероприятий |
+
+## Чего на сайте нет (и почему)
+
+Дашборд — React-приложение: в HTML приходит пустой `<div>`, всё остальное рисует скрипт.
+Краулер, который не выполняет JavaScript, увидел бы заглушку. Поэтому рядом лежат
+**одностраничные текстовые версии**: `/<lang>/index.txt` — весь смысл страницы словами,
+`/<lang>/about.html` — кто это сделал, `llms.txt` — вход для машин. Они статические,
+их отдаёт тот же деплой, и они не могут разойтись с числами: генерирует их тот же
+`publish.py`, а `npm run smoke` падает, если они перестанут сходиться.
 
 ## Лицензия
 
