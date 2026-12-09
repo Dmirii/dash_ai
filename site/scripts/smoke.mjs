@@ -115,6 +115,9 @@ const checks = [
   // the new machine files are only useful if a person can reach them
   // The waterfall used to sum its own bars, so the headline said 73.5 and the
   // breakdown said 73.4 on the same screen. It must show the headline value.
+  // The layers are empty because their data was removed for being unreliable, not
+  // because a collection has not run. The copy must not promise numbers "soon".
+  ["empty layer copy makes no promise", !/появятся после|after a full collection|完整采集后会出现/.test(text)],
   ["breakdown total equals the headline", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     const headline = payload.summary.value.toFixed(1);
