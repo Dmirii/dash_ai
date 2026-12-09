@@ -146,6 +146,42 @@ const checks = [
     return /<rss[\s>]/.test(feed) && /<item>/.test(feed) && /<pubDate>[A-Z][a-z]{2}, /.test(feed);
   })()],
   ["sitemap lists the support files", ["/humans.txt", "/security.txt", "/feed.xml"].every((p) => read("sitemap.xml").includes(p))],
+  // ------------------------------------------------ per-language head, in dist
+  // The body is an empty div, so the head is what a crawler and a search snippet
+  // ever see. This plugin used to copy the Russian head into /ru/ and /en/.
+  ["each language route has its own head", (() => {
+    const dist = join(root, "dist");
+    if (!existsSync(join(dist, "index.html"))) return true; // nothing built yet
+    const want = { ru: "индекс развития", en: "AI development", zh: "人工智能发展" };
+    return Object.entries(want).every(([code, needle]) => {
+      const html = readFileSync(join(dist, code, "index.html"), "utf8");
+      const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+      const desc = (html.match(/<meta\s+name="description"\s+content="([^"]*)"/) || [])[1] || "";
+      const og = (html.match(/og:url" content="([^"]*)"/) || [])[1] || "";
+      const canon = (html.match(/rel="canonical" href="([^"]*)"/) || [])[1] || "";
+      return title.includes(needle) && desc.length > 40 && og === `https://aidx.space/${code}/` && canon === og;
+    });
+  })()],
+  // A relative hreflang href resolves against /u/ru/ and lands on /ru/ru/ — 404.
+  ["hreflang targets are absolute and complete", (() => {
+    const dist = join(root, "dist");
+    if (!existsSync(join(dist, "index.html"))) return true;
+    return ["index.html", "ru/index.html", "en/index.html", "zh/index.html"].every((page) => {
+      const html = readFileSync(join(dist, page), "utf8");
+      const hrefs = [...html.matchAll(/hreflang="([a-z-]+)" href="([^"]*)"/g)].map((m) => [m[1], m[2]]);
+      const codes = hrefs.map(([c]) => c).sort();
+      return (
+        JSON.stringify(codes) === JSON.stringify(["en", "ru", "x-default", "zh"]) &&
+        hrefs.every(([, href]) => href.startsWith("https://aidx.space/"))
+      );
+    });
+  })()],
+  ["the 404 fallback is not indexed", (() => {
+    const dist = join(root, "dist");
+    if (!existsSync(join(dist, "404.html"))) return true;
+    const html = readFileSync(join(dist, "404.html"), "utf8");
+    return /name="robots" content="noindex/.test(html) && !/rel="canonical"/.test(html) && /<div id="root">/.test(html);
+  })()],
   // Social previews: an absolute URL and a raster file that actually exists.
   ["shell declares a social image that exists", (() => {
     const shell = readFileSync(join(root, "index.html"), "utf8");
