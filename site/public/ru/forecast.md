@@ -40,4 +40,4 @@
 - [https://aidx.space/data/index.json](https://aidx.space/data/index.json) — Текущее значение
 - [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — описание для машин
 
-Методика 0.1.0, данные CC BY 4.0, сгенерировано 2026-12-09T08:14:40+00:00.
+Методика 0.1.0, данные CC BY 4.0, сгенерировано 2026-12-09T18:09:44+00:00.
