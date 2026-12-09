@@ -14,11 +14,11 @@
   "methodology_version": "0.1.0",
   "license": "CC BY 4.0",
   "attribution": "AIDX — aidx.space, CC BY 4.0",
-  "generated_at": "2026-12-08T16:47:12+00:00",
+  "generated_at": "2026-12-09T08:14:40+00:00",
   "headline": {
     "date": "2026-10-01",
-    "value": 73.45,
-    "provisional": 52.67
+    "value": 73.58,
+    "provisional": 52.79
   },
   "datasets": [
     {
@@ -194,8 +194,8 @@
     },
     {
       "id": "attention.wikipedia_ai",
-      "points": 82,
-      "from": "2020-01-01",
+      "points": 137,
+      "from": "2015-07-01",
       "to": "2026-11-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
@@ -203,8 +203,8 @@
     },
     {
       "id": "attention.wikipedia_en",
-      "points": 83,
-      "from": "2020-01-01",
+      "points": 137,
+      "from": "2015-07-01",
       "to": "2026-11-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
@@ -212,8 +212,8 @@
     },
     {
       "id": "attention.wikipedia_ru",
-      "points": 82,
-      "from": "2020-01-01",
+      "points": 137,
+      "from": "2015-07-01",
       "to": "2026-11-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
@@ -221,8 +221,8 @@
     },
     {
       "id": "attention.wikipedia_zh",
-      "points": 83,
-      "from": "2020-01-01",
+      "points": 137,
+      "from": "2015-07-01",
       "to": "2026-11-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
