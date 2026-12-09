@@ -216,7 +216,7 @@ const ru: Dict = {
 
 const en: Dict = {
   "brand.tagline": "index of AI development & adoption",
-  "brand.method": "how it counts",
+  "brand.method": "the method",
   "brand.methodology": "methodology",
   "brand.data": "data",
   "brand.github": "GitHub",
