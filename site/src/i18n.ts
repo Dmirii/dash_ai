@@ -87,7 +87,8 @@ const ru: Dict = {
     "Слои без данных ({layers}) в сумму не входят, веса остальных пересчитаны. Так честнее, чем подставлять ноль.",
   "state.provisional.title": "Свежий месяц ещё в пути.",
   "state.provisional.body":
-    "Число — за {headline}. {month} ({value}) неполный: источники отдали не весь месяц. Станет главным, когда догонят.",
+    // The month already ends in a dot in ru ("окт. 2026 г."), so no second one.
+    "Число — за {headline} · {month} ({value}) неполный: источники отдали не весь месяц. Станет главным, когда догонят.",
   "state.partial.empty": "нет данных",
   "chart.index.note_partial": "Пока часть слоёв пуста, их веса перенормируются на доступные — поэтому значение не равно сумме 0.3/0.4/0.3.",
   "pillar.attention": "Внимание",
@@ -305,7 +306,7 @@ const en: Dict = {
     "Layers without data ({layers}) are left out and the rest are reweighted. That is more honest than pasting in a zero.",
   "state.provisional.title": "The newest month is still in transit.",
   "state.provisional.body":
-    "The number is for {headline}. {month} ({value}) is incomplete: sources did not deliver the whole month. It takes over once they catch up.",
+    "The number is for {headline} · {month} ({value}) is incomplete: sources did not deliver the whole month. It takes over once they catch up.",
   "state.partial.empty": "no data yet",
   "chart.index.note_partial":
     "While some layers are empty, their weights are renormalised onto the available ones, so the value is not the plain 0.3/0.4/0.3 combination.",
