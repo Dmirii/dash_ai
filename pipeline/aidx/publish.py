@@ -20,12 +20,37 @@ DATA = PUBLIC / "data"
 # /dash_ai/, and every machine-readable file must point at the first one.
 SITE = "https://aidx.space"
 SITE_MIRROR = "https://dmirii.github.io/dash_ai"
+
+# Who answers for the number. An index with no author is not citable, and a
+# crawler that finds a name, a profile and a contact treats the page as a source.
+AUTHOR = {
+    "name": "Дмитрий Антонов",
+    "role": "инженер-программист, автор методики",
+    "email": "dimaa@dimaa.ru",
+    "site": "https://dimaa.ru/contact.html",
+    "telegram": "https://t.me/Dimaa_ru",
+    "github": "https://github.com/Dmirii",
+    "vk": "https://vk.com/dimaa_ru",
+    "linkedin": "https://www.linkedin.com/in/dimaa-ru/",
+}
 LANGS = {"ru": "Русский", "en": "English", "zh": "中文"}
 
 
 def _load(name: str) -> dict:
     path = DATA / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def _rfc822(month: str) -> str:
+    """RSS wants RFC 822 dates; a monthly value is dated to its first day."""
+    import email.utils
+    import datetime as _dt
+
+    try:
+        stamp = _dt.datetime(int(month[:4]), int(month[5:7]), 1, tzinfo=_dt.timezone.utc)
+    except (ValueError, IndexError):
+        stamp = _dt.datetime.now(_dt.timezone.utc)
+    return email.utils.format_datetime(stamp)
 
 
 def _first_month(metric_id: str) -> str | None:
@@ -143,6 +168,11 @@ def build() -> list[pathlib.Path]:
         f"- [widget.js]({SITE}/widget.js) — виджет для сторонних сайтов, "
         f"пример: [embed-example.html]({SITE}/embed-example.html)",
         f"- [Репозиторий](https://github.com/Dmirii/dash_ai)",
+        f"- [О проекте и автор]({SITE}/ru/about.html) · [contact]({SITE}/en/about.html)",
+        f"- [Автор]({AUTHOR['site']}) — {AUTHOR['name']}, {AUTHOR['email']}",
+        f"- [RSS]({SITE}/feed.xml) · [humans.txt]({SITE}/humans.txt)",
+        f"- Текстовая версия дашборда без JS: [ru]({SITE}/ru/index.txt), "
+        f"[en]({SITE}/en/index.txt), [zh]({SITE}/zh/index.txt)",
     ]
     write("llms.txt", "\n".join(lines) + "\n")
 
@@ -340,6 +370,258 @@ def build() -> list[pathlib.Path]:
     ]
     write("methodology.md", "\n".join(method))
 
+    # ----------------------------------------------------------- about / contact
+    # Crawlers and readers need a real page with a name, a face and a way to get
+    # in touch: a dashboard alone has no author, and an index with no author is
+    # not citable. These are plain HTML — no JavaScript, no React.
+    about = {
+        "ru": (
+            "AIDX — открытый индекс того, насколько ИИ вошёл в жизнь",
+            "Что это",
+            "AIDX — один месячный показатель из трёх слоёв: внимание (упоминания в "
+            "новостях и просмотры статей об ИИ), внедрение (скачивания ИИ-библиотек) и "
+            "инновации. Всё считается из открытых источников, код и данные лежат в "
+            "репозитории, число можно пересчитать самому.",
+            "Зачем",
+            "Чтобы был воспроизводимый ответ на вопрос «ИИ растёт или это разговор?». "
+            "Большинство подобных индексов нельзя пересчитать: они построены на закрытых "
+            "данных. Этот — можно.",
+            "Чего здесь нет",
+            "Рейтингов стран, абсолютного процента «ИИ в жизни» и обещаний будущего. "
+            "Прогноз публикуется отдельно и честно сообщает, когда он не лучше случайного блуждания.",
+            "Как проверить",
+        ),
+        "en": (
+            "AIDX — an open index of how deeply AI has entered real life",
+            "What it is",
+            "AIDX is one monthly number built from three layers: attention (news mentions "
+            "and views of AI articles), adoption (downloads of AI libraries) and innovation. "
+            "Everything is computed from open sources; the code and the data are in the "
+            "repository and anyone can recompute the number.",
+            "Why",
+            "To give a reproducible answer to «is AI growing, or is it just talk?». Most "
+            "indexes like this cannot be recomputed because they rest on closed data. This "
+            "one can.",
+            "What is not here",
+            "Country rankings, an absolute percentage of «AI in life», and promises about "
+            "the future. The forecast is published separately and says plainly when it is "
+            "no better than a random walk.",
+            "How to verify",
+        ),
+        "zh": (
+            "AIDX — 衡量人工智能融入生活程度的开放指数",
+            "这是什么",
+            "AIDX 是一个月度指标，由三层构成：关注度（新闻提及与相关条目浏览量）、"
+            "普及度（人工智能库的下载量）与创新。全部由公开数据源计算，代码与数据在仓库中，"
+            "任何人都可以自行重算。",
+            "为什么",
+            "为「人工智能是在增长，还是只是讨论？」提供一个可复现的答案。多数同类指数依赖"
+            "封闭数据，无法重算；这个可以。",
+            "这里没有什么",
+            "没有国家排名，没有「人工智能占生活多少」的绝对百分比，也不承诺未来。"
+            "预测单独发布，并如实说明它在何时并不优于随机漫步。",
+            "如何验证",
+        ),
+    }
+    for lang, (title, h_what, p_what, h_why, p_why, h_no, p_no, h_check) in about.items():
+        html = f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{p_what[:180]}">
+<link rel="canonical" href="{SITE}/{lang}/about.html">
+<link rel="alternate" hreflang="ru" href="{SITE}/ru/about.html">
+<link rel="alternate" hreflang="en" href="{SITE}/en/about.html">
+<link rel="alternate" hreflang="zh" href="{SITE}/zh/about.html">
+<link rel="author" href="https://dimaa.ru/contact.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{title}">
+<meta property="og:url" content="{SITE}/{lang}/about.html">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"AboutPage","name":"{title}","url":"{SITE}/{lang}/about.html","author":{{"@type":"Person","name":"{AUTHOR['name']}","url":"{AUTHOR['site']}","sameAs":["{AUTHOR['telegram']}","{AUTHOR['github']}","{AUTHOR['linkedin']}"]}},"isPartOf":{{"@type":"WebSite","name":"AIDX","url":"{SITE}/"}}}}</script>
+<style>body{{margin:0;background:#05080d;color:#e7edf5;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}}main{{max-width:44rem;margin:0 auto;padding:3rem 1.25rem 5rem}}h1{{font-size:1.9rem;line-height:1.25;margin:0 0 1.5rem}}h2{{font-size:1.05rem;margin:2rem 0 .5rem;color:#9fb0c6}}p,li{{color:#c3cfdd}}a{{color:#6aa9ff}}code{{background:#0a0f17;padding:.1em .35em;border-radius:4px}}footer{{margin-top:3rem;padding-top:1.25rem;border-top:1px solid #1a2432;font-size:.86rem;color:#7f8ea3}}</style>
+</head>
+<body><main>
+<h1>{title}</h1>
+<h2>{h_what}</h2><p>{p_what}</p>
+<h2>{h_why}</h2><p>{p_why}</p>
+<h2>{h_no}</h2><p>{p_no}</p>
+<h2>{h_check}</h2>
+<ul>
+<li><a href="{SITE}/{lang}/">Дашборд</a> · <a href="{SITE}/{lang}/forecast.md">Прогноз текстом</a> · <a href="{SITE}/methodology.md">Методика</a></li>
+<li><a href="{SITE}/data/index.json">data/index.json</a> · <a href="{SITE}/data/manifest.json">data/manifest.json</a> · <a href="{SITE}/llms.txt">llms.txt</a></li>
+<li><a href="https://github.com/Dmirii/dash_ai">Исходный код</a> — пересчитайте сами</li>
+</ul>
+<footer>
+<p>{AUTHOR['name']} — {AUTHOR['role']}<br>
+<a href="mailto:{AUTHOR['email']}">{AUTHOR['email']}</a> · <a href="{AUTHOR['telegram']}">Telegram</a> · <a href="{AUTHOR['github']}">GitHub</a> · <a href="{AUTHOR['site']}">Все контакты</a></p>
+<p>Данные — CC BY 4.0. Методика {config.METHODOLOGY_VERSION}, обновлено {meta.get('generated_at', '—')}.</p>
+</footer>
+</main></body></html>
+"""
+        write(f"{lang}/about.html", html)
+
+    # -------------------------------------------------------- humans / security
+    write(
+        "humans.txt",
+        "\n".join(
+            [
+                "/* TEAM */",
+                f"  Author: {AUTHOR['name']}",
+                f"  Role:   {AUTHOR['role']}",
+                f"  Contact: {AUTHOR['email']}",
+                f"  Site:   {AUTHOR['site']}",
+                f"  GitHub: {AUTHOR['github']}",
+                "/* PROJECT */",
+                "  Name:   AIDX — open AI development and adoption index",
+                f"  Site:   {SITE}/",
+                "  Code:   https://github.com/Dmirii/dash_ai",
+                f"  Method: {config.METHODOLOGY_VERSION}",
+                "  Data:   CC BY 4.0",
+                f"  Updated: {meta.get('generated_at', '—')}",
+                "/* SOURCES */",
+                "  Wikimedia Pageviews API, GDELT 2.0 Doc API, npm registry, PyPI (pypistats),",
+                "  Hugging Face Hub, OpenAlex, Binance, Bank of Russia, Yahoo Finance",
+                "",
+            ]
+        ),
+    )
+
+    # A security contact is what a person looks for before they report a problem
+    # instead of posting it publicly.
+    write(
+        "security.txt",
+        "\n".join(
+            [
+                "Contact: mailto:" + AUTHOR["email"],
+                "Expires: 2027-12-31T00:00:00Z",
+                f"Canonical: {SITE}/security.txt",
+                f"Preferred-Languages: ru, en",
+                "Policy: https://github.com/Dmirii/dash_ai/blob/main/SECURITY.md",
+                "",
+            ]
+        ),
+    )
+
+    # ---------------------------------------------------------------- feed.xml
+    # A monthly index that only lives on a page is invisible to feed readers and
+    # to anyone who wants to follow it without an account.
+    items = []
+    for import_row in index.get("series", [])[-12:][::-1]:
+        month = import_row["date"][:7]
+        items.append(
+            "  <item>\n"
+            f"    <title>AIDX {month}: {_fmt(import_row['value'], 2)} / 100</title>\n"
+            f"    <link>{SITE}/ru/#{month}</link>\n"
+            f"    <guid isPermaLink=\"false\">aidx-{month}</guid>\n"
+            f"    <pubDate>{_rfc822(month)}</pubDate>\n"
+            f"    <description>Индекс за {month}: {_fmt(import_row['value'], 1)} из 100 "
+            f"(внимание {_fmt((import_row.get('pillars') or {{}}).get('attention'), 1)}, "
+            f"внедрение {_fmt((import_row.get('pillars') or {{}}).get('adoption'), 1)}).</description>\n"
+            "  </item>"
+        )
+    write(
+        "feed.xml",
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+        "  <title>AIDX — индекс развития и внедрения ИИ</title>\n"
+        f"  <link>{SITE}/</link>\n"
+        "  <description>Открытый месячный индекс: внимание, внедрение, инновации.</description>\n"
+        "  <language>ru</language>\n"
+        f"  <atom:link href=\"{SITE}/feed.xml\" rel=\"self\" type=\"application/rss+xml\"/>\n"
+        + "\n".join(items)
+        + "\n</channel>\n</rss>\n",
+    )
+
+    # --------------------------------------------------- crawler heading file
+    # The dashboard is a React SPA: its HTML body is an empty div and every word
+    # arrives later, by script. A crawler that does not run JavaScript sees
+    # nothing. These three files are the readable spine — static, per language,
+    # no JS — and the pages link to them so they are not orphans.
+    for lang in LANGS:
+        summary_line = _fmt(summary.get("value"))
+        pillars_line = ", ".join(
+            f"{name}: {_fmt((summary.get('pillars') or {}).get(pid))}"
+            for pid, name in (
+                (pid, (pillar.get("label") or {}).get(lang, pid))
+                for pid, pillar in pillars.items()
+            )
+            if isinstance((summary.get("pillars") or {}).get(pid), (int, float))
+        )
+        ns = {
+            "ru": ("Что такое AIDX", "Как читать число", "Слои", "Прогноз", "Проверить",
+                   ("Дашборд", "О проекте и авторе", "Методика", "Данные", "Описание для машин", "Код")),
+            "en": ("What AIDX is", "How to read the number", "Layers", "Forecast", "Verify",
+                   ("Dashboard", "About the project and the author", "Methodology", "Data",
+                    "Description for machines", "Source code")),
+            "zh": ("AIDX 是什么", "如何解读该数值", "各层", "预测", "验证",
+                   ("仪表盘", "关于项目与作者", "方法论", "数据", "面向机器的说明", "源代码")),
+        }[lang]
+        head = {
+            "ru": f"# AIDX — индекс развития и внедрения ИИ\n\n"
+                  f"**Сейчас: {summary_line} / 100 за {str(summary.get('date', '—'))[:7]}.**\n\n"
+                  f"## {ns[0]}\n\n"
+                  "Открытый месячный индекс того, насколько ИИ вошёл в жизнь. Считается из открытых "
+                  "источников (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex), код и данные — в "
+                  "репозитории, число можно пересчитать. Лицензия данных CC BY 4.0.\n\n"
+                  f"## {ns[1]}\n\n"
+                  "100 — исторический максимум метрики, 0 — её исторический минимум. Это позиция в "
+                  "собственной истории, а не доля жизни, занятая ИИ. Текущее значение находится в "
+                  f"процентиле {summary.get('percentile', '—')} своей истории.\n\n"
+                  f"## {ns[2]}\n\n{pillars_line}\n\n"
+                  f"## {ns[3]}\n\n",
+            "en": f"# AIDX — open AI development and adoption index\n\n"
+                  f"**Now: {summary_line} / 100 for {str(summary.get('date', '—'))[:7]}.**\n\n"
+                  f"## {ns[0]}\n\n"
+                  "An open monthly index of how deeply AI has entered real life. Computed from open "
+                  "sources (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex); the code and data are "
+                  "in the repository and the number can be recomputed. Data licence CC BY 4.0.\n\n"
+                  f"## {ns[1]}\n\n"
+                  "100 is the metric's historical maximum, 0 its historical minimum. This is a position "
+                  "in its own history, not the share of life AI occupies. The current value sits at "
+                  f"percentile {summary.get('percentile', '—')} of that history.\n\n"
+                  f"## {ns[2]}\n\n{pillars_line}\n\n"
+                  f"## {ns[3]}\n\n",
+            "zh": f"# AIDX — 人工智能发展与普及开放指数\n\n"
+                  f"**当前：{summary_line} / 100，对应 {str(summary.get('date', '—'))[:7]}。**\n\n"
+                  f"## {ns[0]}\n\n"
+                  "衡量人工智能融入生活程度的开放月度指数。由公开数据源计算（Wikimedia、GDELT、"
+                  "npm、PyPI、Hugging Face、OpenAlex），代码与数据在仓库中，任何人可自行重算。"
+                  "数据许可 CC BY 4.0。\n\n"
+                  f"## {ns[1]}\n\n"
+                  "100 表示该指标的历史最高值，0 表示历史最低值。这是在其自身历史中的位置，"
+                  f"而不是人工智能占生活的比例。当前值处于历史的第 {summary.get('percentile', '—')} 百分位。\n\n"
+                  f"## {ns[2]}\n\n{pillars_line}\n\n"
+                  f"## {ns[3]}\n\n",
+        }[lang]
+        body = [head.rstrip()]
+        for point in forecast.get("points", []):
+            body.append(
+                f"- {point['date'][:7]}: {point['value']} "
+                f"({point['low']}–{point['high']})"
+            )
+        lab, author_line = ns[5], {
+            "ru": f"{AUTHOR['name']} — {AUTHOR['role']} · {AUTHOR['email']}",
+            "en": f"{AUTHOR['name']} — software engineer, author of the methodology · {AUTHOR['email']}",
+            "zh": f"{AUTHOR['name']} — 软件工程师、方法论作者 · {AUTHOR['email']}",
+        }[lang]
+        body += [
+            "",
+            f"## {ns[4]}",
+            "",
+            f"- [{lab[0]}]({SITE}/{lang}/)",
+            f"- [{lab[1]}]({SITE}/{lang}/about.html)",
+            f"- [{lab[2]}]({SITE}/methodology.md)",
+            f"- [{lab[3]}]({SITE}/data/index.json)",
+            f"- [{lab[4]}]({SITE}/llms.txt)",
+            f"- [{lab[5]}](https://github.com/Dmirii/dash_ai)",
+            "",
+            author_line,
+            "",
+        ]
+        write(f"{lang}/index.txt", "\n".join(body))
+
     # ------------------------------------------------------------- sitemap.xml
     today = dt.date.today().isoformat()
     urls = []
@@ -359,6 +641,16 @@ def build() -> list[pathlib.Path]:
             f"  <url>\n    <loc>{SITE}/{lang}/forecast.md</loc>\n    <lastmod>{today}</lastmod>\n"
             f"    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>"
         )
+    for lang in LANGS:
+        urls.append(
+            f"  <url>\n    <loc>{SITE}/{lang}/about.html</loc>\n    <lastmod>{today}</lastmod>\n"
+            f"    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>"
+        )
+        # The same content with no JavaScript: this is what a crawler can read.
+        urls.append(
+            f"  <url>\n    <loc>{SITE}/{lang}/index.txt</loc>\n    <lastmod>{today}</lastmod>\n"
+            f"    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>"
+        )
     for name in [
         "llms.txt",
         "llms-full.txt",
@@ -366,6 +658,9 @@ def build() -> list[pathlib.Path]:
         "embed-example.html",
         "methodology.md",
         "data/manifest.json",
+        "humans.txt",
+        "security.txt",
+        "feed.xml",
     ]:
         urls.append(f"  <url>\n    <loc>{SITE}/{name}</loc>\n    <lastmod>{today}</lastmod>\n  </url>")
     write(

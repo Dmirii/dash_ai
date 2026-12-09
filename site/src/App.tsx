@@ -949,6 +949,40 @@ function Shell({
             <a className="underline decoration-line hover:text-fg" href={`${base}sitemap.xml`}>{t("footer.sitemap")}</a>
             <span>CC BY 4.0</span>
           </div>
+          {/* A person, not an organisation: the index is a research instrument and
+              someone has to answer for it. rel="me" ties the profile to the site. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>
+              {t("footer.author")}:{" "}
+              <a
+                className="text-fg/80 underline decoration-line hover:text-fg"
+                href="https://dimaa.ru/contact.html"
+                rel="me noopener"
+                target="_blank"
+              >
+                Дмитрий Антонов
+              </a>
+            </span>
+            <a className="underline decoration-line hover:text-fg" href="mailto:dimaa@dimaa.ru" rel="me">
+              dimaa@dimaa.ru
+            </a>
+            <a
+              className="underline decoration-line hover:text-fg"
+              href="https://t.me/Dimaa_ru"
+              rel="me noopener"
+              target="_blank"
+            >
+              Telegram
+            </a>
+            <a
+              className="underline decoration-line hover:text-fg"
+              href="https://github.com/Dmirii"
+              rel="me noopener"
+              target="_blank"
+            >
+              GitHub
+            </a>
+          </div>
         </div>
       </footer>
     </div>

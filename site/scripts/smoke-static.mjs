@@ -88,6 +88,57 @@ const checks = [
       manifest.coverage.every((c) => "points" in c && "from" in c)
     );
   })()],
+  // ------------------------------------------------ text mirrors, no JavaScript
+  // The SPA ships an empty body; these files are the only text a crawler that
+  // ignores JavaScript will ever see. Losing them silently would be invisible.
+  ["text mirrors exist in three languages", ["ru", "en", "zh"].every((l) => exists(`${l}/index.txt`))],
+  ["text mirrors are localised and carry the value", (() => {
+    const ruWords = /[а-яА-Я]/;
+    const zhWords = /[\u4e00-\u9fff]/;
+    const ru = read("ru/index.txt");
+    // A proper name stays in Cyrillic in every language; only prose must switch.
+    const prose = (text) => text.split("\n").filter((line) => !line.includes("Дмитрий Антонов")).join("\n");
+    const en = prose(read("en/index.txt"));
+    const zh = prose(read("zh/index.txt"));
+    return (
+      ruWords.test(ru) &&
+      !ruWords.test(en) && !zhWords.test(en) &&
+      zhWords.test(zh) && !ruWords.test(zh) &&
+      [ru, read("en/index.txt"), read("zh/index.txt")].every((t) => t.includes(index.summary.value.toFixed(1)))
+    );
+  })()],
+  ["text mirrors are in the sitemap", ["ru/index.txt", "en/index.txt", "zh/index.txt"].every((p) => read("sitemap.xml").includes(`/${p}`))],
+  // Contacts are the point: a source nobody signs is not citable.
+  ["about pages name the author in three languages", (() => {
+    if (!["ru", "en", "zh"].every((l) => exists(`${l}/about.html`))) return false;
+    return ["ru", "en", "zh"].every((l) => {
+      const page = read(`${l}/about.html`);
+      return page.includes("dimaa@dimaa.ru") && page.includes("https://dimaa.ru/contact.html");
+    });
+  })()],
+  ["about pages carry Person structured data", (() => {
+    const page = read("en/about.html");
+    return /"@type"\s*:\s*"Person"/.test(page) && /sameAs/.test(page);
+  })()],
+  ["humans.txt and security.txt are served and linked", exists("humans.txt") && exists("security.txt") && read("humans.txt").includes("dimaa@dimaa.ru") && read("security.txt").includes("Contact:")],
+  ["feed is valid RSS with items", (() => {
+    if (!exists("feed.xml")) return false;
+    const feed = read("feed.xml");
+    return /<rss[\s>]/.test(feed) && /<item>/.test(feed) && /<pubDate>[A-Z][a-z]{2}, /.test(feed);
+  })()],
+  ["sitemap lists the support files", ["/humans.txt", "/security.txt", "/feed.xml"].every((p) => read("sitemap.xml").includes(p))],
+  // Social previews: an absolute URL and a raster file that actually exists.
+  ["shell declares a social image that exists", (() => {
+    const shell = readFileSync(join(root, "index.html"), "utf8");
+    const url = (shell.match(/property="og:image"[^>]*content="([^"]+)"/) ||
+      shell.match(/content="([^"]+)"[^>]*property="og:image"/) || [])[1];
+    if (!url || !url.startsWith("https://") || !/\.(png|jpg)$/.test(url)) return false;
+    return exists(url.split("/").pop());
+  })()],
+  ["shell credits the author", (() => {
+    const shell = readFileSync(join(root, "index.html"), "utf8");
+    return shell.includes("dimaa@dimaa.ru") && shell.includes("rel=\"author\"");
+  })()],
   ["methodology page is reachable from the sitemap", (() => {
     const sitemap = read("sitemap.xml");
     return sitemap.includes("/methodology.md") && read("methodology.md").length > 1200;

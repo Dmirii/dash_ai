@@ -134,7 +134,9 @@ const checks = [
   ["provisional month is disclosed in the page", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     if (!payload.summary.provisional) return true;
-    return /ещё собирается|still assembling|仍在汇总/.test(text);
+    // Wording is a product decision, so match the intent (month is incomplete)
+    // rather than one phrase: the ru/en/zh strings all say "incomplete".
+    return /неполный|incomplete|不完整/.test(text);
   })()],
   ["forecast is readable without javascript", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/forecast.json"), "utf8"));
