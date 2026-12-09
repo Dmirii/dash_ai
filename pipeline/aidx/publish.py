@@ -378,12 +378,50 @@ def build() -> list[pathlib.Path]:
     )
 
     # -------------------------------------------------------- markdown mirrors
+    # Every visible string per language: the same Russian footer on a Chinese page
+    # is a half-translated document, which is worse than no page at all.
     titles = {
-        "ru": ("AIDX — индекс развития и внедрения ИИ", "Текущее значение", "Слои", "Последние события", "Данные"),
-        "en": ("AIDX — AI development and adoption index", "Current value", "Layers", "Recent events", "Data"),
-        "zh": ("AIDX — 人工智能发展与普及指数", "当前数值", "各层", "近期事件", "数据"),
+        "ru": (
+            "AIDX — индекс развития и внедрения ИИ",
+            "Текущее значение",
+            "Слои",
+            "Последние события",
+            "Данные",
+            "вес",
+            "Методика",
+            "лицензия",
+        ),
+        "en": (
+            "AIDX — AI development and adoption index",
+            "Current value",
+            "Layers",
+            "Recent events",
+            "Data",
+            "weight",
+            "Methodology",
+            "licence",
+        ),
+        "zh": (
+            "AIDX — 人工智能发展与普及指数",
+            "当前数值",
+            "各层",
+            "近期事件",
+            "数据",
+            "权重",
+            "方法版本",
+            "许可",
+        ),
     }
-    for lang, (title, label_value, label_layers, label_events, label_data) in titles.items():
+    for lang, (
+        title,
+        label_value,
+        label_layers,
+        label_events,
+        label_data,
+        label_weight,
+        label_footer,
+        label_license,
+    ) in titles.items():
         block = [
             f"# {title}",
             "",
@@ -394,7 +432,7 @@ def build() -> list[pathlib.Path]:
         ]
         for pid, pillar in pillars.items():
             name = (pillar.get("label") or {}).get(lang) or (pillar.get("label") or {}).get("en", pid)
-            block.append(f"- {name}: {_fmt(summary.get('pillars', {}).get(pid))} (вес/weight {pillar.get('weight', 0):.2f})")
+            block.append(f"- {name}: {_fmt(summary.get('pillars', {}).get(pid))} ({label_weight} {pillar.get('weight', 0):.2f})")
         block += ["", f"{label_events}:", ""]
         for event in list(reversed(events))[:10]:
             name = (event.get("title") or {}).get(lang) or (event.get("title") or {}).get("en", "")
@@ -405,7 +443,7 @@ def build() -> list[pathlib.Path]:
             f"[meta.json]({SITE}/data/meta.json), [events.json]({SITE}/data/events.json), "
             f"[llms.txt]({SITE}/llms.txt).",
             "",
-            f"Методика {config.METHODOLOGY_VERSION}, лицензия CC BY 4.0.",
+            f"{label_footer} {config.METHODOLOGY_VERSION}, {label_license} CC BY 4.0.",
         ]
         write(f"{lang}/index.md", "\n".join(block) + "\n")
 

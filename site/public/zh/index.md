@@ -4,9 +4,9 @@
 
 各层:
 
-- 关注度: 71.3 (вес/weight 0.30)
-- 应用普及: 75.1 (вес/weight 0.40)
-- 创新: — (вес/weight 0.30)
+- 关注度: 71.3 (权重 0.30)
+- 应用普及: 75.1 (权重 0.40)
+- 创新: — (权重 0.30)
 
 近期事件:
 
@@ -23,4 +23,4 @@
 
 数据: [index.json](https://aidx.space/data/index.json), [meta.json](https://aidx.space/data/meta.json), [events.json](https://aidx.space/data/events.json), [llms.txt](https://aidx.space/llms.txt).
 
-Методика 0.1.0, лицензия CC BY 4.0.
+方法版本 0.1.0, 许可 CC BY 4.0.
