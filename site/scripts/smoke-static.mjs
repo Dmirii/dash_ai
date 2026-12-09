@@ -113,7 +113,11 @@ const checks = [
     const pages = ["index.html", "ru/index.html", "en/index.html", "zh/index.html", "embed/index.html"]
       .filter((page) => existsSync(join(dist, page)));
     if (!pages.length) return true;
-    const base = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).aidxBase || "/";
+    // The artifact on disk may have been built for a different base (CI builds
+    // for the domain, a local check may build for the Pages mirror): trust the
+    // base actually present in the emitted HTML rather than a constant.
+    const firstHtml = readFileSync(join(dist, "index.html"), "utf8");
+    const base = (firstHtml.match(/(?:src|href)="(\/[^"]*?)assets\//) || [])[1] || "/";
     return pages.every((page) => {
       const html = readFileSync(join(dist, page), "utf8");
       const refs = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => m[1]);

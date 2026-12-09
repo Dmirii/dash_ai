@@ -56,7 +56,7 @@ jobs:
       # for a domain that does not answer yet.
       - name: Guard the custom-domain switch
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_BASE: /
         run: |
           if [ "$VITE_BASE" = "/" ]; then
             code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 25 https://aidx.space/ || true)
@@ -73,7 +73,7 @@ jobs:
         working-directory: site
         run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_BASE: /
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
