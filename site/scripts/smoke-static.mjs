@@ -107,6 +107,13 @@ const checks = [
       [ru, read("en/index.txt"), read("zh/index.txt")].every((t) => t.includes(index.summary.value.toFixed(1)))
     );
   })()],
+  // Machine mirrors must carry both dates, or a crawler quotes a month-old
+  // number as if it were today's.
+  ["text mirrors state when the data was collected", (() => {
+    const meta = JSON.parse(read("data/meta.json"));
+    const day = meta.generated_at.slice(0, 10);
+    return ["ru", "en", "zh"].every((l) => read(`${l}/index.txt`).includes(day));
+  })()],
   ["text mirrors are in the sitemap", ["ru/index.txt", "en/index.txt", "zh/index.txt"].every((p) => read("sitemap.xml").includes(`/${p}`))],
   // Contacts are the point: a source nobody signs is not citable.
   ["about pages name the author in three languages", (() => {

@@ -28,6 +28,13 @@ const ru: Dict = {
   "kpi.index.hint": "0–100, 100 = исторический максимум",
   "kpi.month": "к прошлому месяцу",
   "kpi.year": "к прошлому году",
+  "kpi.data": "данные собраны",
+  "age.hours": "{n} ч",
+  "age.days": "{n} дн.",
+  "kpi.asof": "по данным на",
+  "fresh.title": "Данные устарели.",
+  "fresh.body":
+    "Последний сбор был {age} назад. Число считается по завершённым месяцам, поэтому оно не меняется каждый день, но сбор должен идти ежесуточно: тишина здесь означает, что источник или задание сбора остановились.",
   "kpi.percentile": "процентиль истории",
   "kpi.ath": "исторический максимум",
 
@@ -225,6 +232,13 @@ const en: Dict = {
   "kpi.index.hint": "0–100, 100 = historical high",
   "kpi.month": "vs last month",
   "kpi.year": "vs last year",
+  "kpi.data": "data collected",
+  "age.hours": "{n} h",
+  "age.days": "{n} d",
+  "kpi.asof": "as of",
+  "fresh.title": "The data is stale.",
+  "fresh.body":
+    "The last collection ran {age} ago. The number is computed over completed months, so it does not move daily — but the collection is meant to run every day, and silence here means a source or the collection job stopped.",
   "kpi.percentile": "historical percentile",
   "kpi.ath": "all-time high",
 
@@ -423,6 +437,13 @@ const zh: Dict = {
   "kpi.index.hint": "0–100，100 = 历史最高",
   "kpi.month": "较上月",
   "kpi.year": "较去年",
+  "kpi.data": "数据采集于",
+  "age.hours": "{n} 小时",
+  "age.days": "{n} 天",
+  "kpi.asof": "截至",
+  "fresh.title": "数据已过期。",
+  "fresh.body":
+    "最近一次采集在 {age}前。数值按完整月份计算，因此不会每天变化，但采集应每日运行；此处静默意味着数据源或采集任务已停止。",
   "kpi.percentile": "历史分位",
   "kpi.ath": "历史最高",
 
