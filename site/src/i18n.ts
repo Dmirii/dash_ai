@@ -183,6 +183,8 @@ const ru: Dict = {
     "Не инвестиционная рекомендация. Индекс — исследовательский инструмент, а не прогноз рынка.",
   "footer.llms": "llms.txt",
   "footer.sitemap": "sitemap",
+  "footer.text": "текстовая версия",
+  "footer.feed": "RSS",
   "footer.author": "Автор",
   "footer.contact": "связаться",
 
@@ -379,6 +381,8 @@ const en: Dict = {
     "Not investment advice. The index is a research instrument, not a market forecast.",
   "footer.llms": "llms.txt",
   "footer.sitemap": "sitemap",
+  "footer.text": "plain text",
+  "footer.feed": "RSS",
   "footer.author": "Author",
   "footer.contact": "get in touch",
 
@@ -567,6 +571,8 @@ const zh: Dict = {
   "footer.disclaimer": "非投资建议。该指数是研究工具，不是市场预测。",
   "footer.llms": "llms.txt",
   "footer.sitemap": "sitemap",
+  "footer.text": "文本版",
+  "footer.feed": "RSS",
   "footer.author": "作者",
   "footer.contact": "联系",
 

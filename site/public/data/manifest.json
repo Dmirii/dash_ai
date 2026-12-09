@@ -82,6 +82,80 @@
       }
     }
   ],
+  "pages": [
+    {
+      "path": "ru/about.html",
+      "url": "https://aidx.space/ru/about.html",
+      "id": "about_ru",
+      "description": {
+        "ru": "О проекте и авторе, с контактами",
+        "en": "About the project and the author, with contacts",
+        "zh": "关于项目与作者，含联系方式"
+      }
+    },
+    {
+      "path": "en/about.html",
+      "url": "https://aidx.space/en/about.html",
+      "id": "about_en",
+      "description": {
+        "ru": "О проекте и авторе, с контактами",
+        "en": "About the project and the author, with contacts",
+        "zh": "关于项目与作者，含联系方式"
+      }
+    },
+    {
+      "path": "zh/about.html",
+      "url": "https://aidx.space/zh/about.html",
+      "id": "about_zh",
+      "description": {
+        "ru": "О проекте и авторе, с контактами",
+        "en": "About the project and the author, with contacts",
+        "zh": "关于项目与作者，含联系方式"
+      }
+    },
+    {
+      "path": "ru/index.txt",
+      "url": "https://aidx.space/ru/index.txt",
+      "id": "text_ru",
+      "description": {
+        "ru": "Дашборд текстом, без JavaScript",
+        "en": "The dashboard as text, without JavaScript",
+        "zh": "文本版仪表盘，无需 JavaScript"
+      }
+    },
+    {
+      "path": "en/index.txt",
+      "url": "https://aidx.space/en/index.txt",
+      "id": "text_en",
+      "description": {
+        "ru": "Дашборд текстом, без JavaScript",
+        "en": "The dashboard as text, without JavaScript",
+        "zh": "文本版仪表盘，无需 JavaScript"
+      }
+    },
+    {
+      "path": "zh/index.txt",
+      "url": "https://aidx.space/zh/index.txt",
+      "id": "text_zh",
+      "description": {
+        "ru": "Дашборд текстом, без JavaScript",
+        "en": "The dashboard as text, without JavaScript",
+        "zh": "文本版仪表盘，无需 JavaScript"
+      }
+    }
+  ],
+  "feeds": [
+    {
+      "path": "feed.xml",
+      "url": "https://aidx.space/feed.xml",
+      "id": "rss",
+      "description": {
+        "ru": "RSS: по элементу на месяц",
+        "en": "RSS, one item per month",
+        "zh": "RSS，每月一条"
+      }
+    }
+  ],
   "text": [
     {
       "path": "llms.txt",

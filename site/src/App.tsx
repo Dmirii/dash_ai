@@ -947,6 +947,12 @@ function Shell({
             <span>{t("footer.disclaimer")}</span>
             <a className="underline decoration-line hover:text-fg" href={`${base}llms.txt`}>{t("footer.llms")}</a>
             <a className="underline decoration-line hover:text-fg" href={`${base}sitemap.xml`}>{t("footer.sitemap")}</a>
+            <a className="underline decoration-line hover:text-fg" href={`${base}feed.xml`}>{t("footer.feed")}</a>
+            {/* Not everyone can run the bundle: a reader with scripts off, or a
+                crawler, needs one page of plain text that says what this is. */}
+            <a className="underline decoration-line hover:text-fg" href={`${base}${lang}/index.txt`}>
+              {t("footer.text")}
+            </a>
             <span>CC BY 4.0</span>
           </div>
           {/* A person, not an organisation: the index is a research instrument and

@@ -277,6 +277,44 @@ def build() -> list[pathlib.Path]:
             }
             for name, key, ru, en, zh in datasets
         ],
+        "pages": [
+            {
+                "path": f"{lang}/about.html",
+                "url": f"{SITE}/{lang}/about.html",
+                "id": f"about_{lang}",
+                "description": {
+                    "ru": "О проекте и авторе, с контактами",
+                    "en": "About the project and the author, with contacts",
+                    "zh": "关于项目与作者，含联系方式",
+                },
+            }
+            for lang in LANGS
+        ]
+        + [
+            {
+                "path": f"{lang}/index.txt",
+                "url": f"{SITE}/{lang}/index.txt",
+                "id": f"text_{lang}",
+                "description": {
+                    "ru": "Дашборд текстом, без JavaScript",
+                    "en": "The dashboard as text, without JavaScript",
+                    "zh": "文本版仪表盘，无需 JavaScript",
+                },
+            }
+            for lang in LANGS
+        ],
+        "feeds": [
+            {
+                "path": "feed.xml",
+                "url": f"{SITE}/feed.xml",
+                "id": "rss",
+                "description": {
+                    "ru": "RSS: по элементу на месяц",
+                    "en": "RSS, one item per month",
+                    "zh": "RSS，每月一条",
+                },
+            }
+        ],
         "text": [
             {"path": "llms.txt", "url": f"{SITE}/llms.txt", "description": "short machine brief"},
             {"path": "llms-full.txt", "url": f"{SITE}/llms-full.txt", "description": "full machine brief with series and events"},
@@ -930,7 +968,13 @@ def _forecast_jsonld(index: dict, forecast: dict, events: list[dict]) -> dict:
         ),
         "url": f"{SITE}/forecast.jsonld",
         "license": "https://creativecommons.org/licenses/by/4.0/",
-        "creator": {"@type": "Organization", "name": "AIDX", "url": SITE},
+        "creator": {
+            "@type": "Person",
+            "name": AUTHOR["name"],
+            "url": AUTHOR["site"],
+            "sameAs": [AUTHOR["github"], AUTHOR["telegram"], AUTHOR["linkedin"]],
+        },
+        "publisher": {"@type": "Organization", "name": "AIDX", "url": SITE},
         "isAccessibleForFree": True,
         "temporalCoverage": f"{summary.get('date', '')[:7]}/{forecast['points'][-1]['date'][:7]}" if forecast.get("points") else None,
         "variableMeasured": [

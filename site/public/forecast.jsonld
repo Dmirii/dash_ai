@@ -6,6 +6,16 @@
   "url": "https://aidx.space/forecast.jsonld",
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "creator": {
+    "@type": "Person",
+    "name": "Дмитрий Антонов",
+    "url": "https://dimaa.ru/contact.html",
+    "sameAs": [
+      "https://github.com/Dmirii",
+      "https://t.me/Dimaa_ru",
+      "https://www.linkedin.com/in/dimaa-ru/"
+    ]
+  },
+  "publisher": {
     "@type": "Organization",
     "name": "AIDX",
     "url": "https://aidx.space"
