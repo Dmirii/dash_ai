@@ -111,12 +111,12 @@ def _citation_text(lang: str, summary: dict, meta: dict) -> str:
     collected = str(meta.get("generated_at", ""))[:10]
     if lang == "ru":
         return (
-            f"AIDX — индекс развития и внедрения ИИ. {month}: {value} из 100. "
+            f"AIDX — индекс внимания и применения ИИ. {month}: {value} из 100. "
             f"Методика {version}, данные собраны {collected}. https://aidx.space"
         )
     if lang == "en":
         return (
-            f"AIDX, the AI development and adoption index. {month}: {value} out of 100. "
+            f"AIDX, the AI attention and usage index. {month}: {value} out of 100. "
             f"Method {version}, data collected {collected}. https://aidx.space"
         )
     return (
@@ -221,7 +221,7 @@ def write_readme(index: dict, meta: dict) -> pathlib.Path:
         "",
         "## Licence and attribution",
         "",
-        f"Data: CC BY 4.0. Attribute as: “AIDX — AI development and adoption index, {date}, "
+        f"Data: CC BY 4.0. Attribute as: “AIDX — AI attention and usage index, {date}, "
         f"method {method}, {SITE}”. A citation is also in `cite.json`.",
         "",
         "## Sources",

@@ -26,7 +26,7 @@ series itself. It does not say what share of companies adopted AI.
 
 ## Licence and attribution
 
-Data: CC BY 4.0. Attribute as: “AIDX — AI development and adoption index, 2026-10, method 0.2.0, https://aidx.space”. A citation is also in `cite.json`.
+Data: CC BY 4.0. Attribute as: “AIDX — AI attention and usage index, 2026-10, method 0.2.0, https://aidx.space”. A citation is also in `cite.json`.
 
 ## Sources
 

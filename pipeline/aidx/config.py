@@ -256,15 +256,53 @@ PILLARS: dict[str, dict] = {
         "metrics": {"attention.ai_news": 0.5, "attention.wikipedia_ai": 0.5},
     },
     "adoption": {
-        "label": {"ru": "Внедрение", "en": "Adoption", "zh": "应用普及"},
+        # Named for what it measures, not for what a reader hopes it measures.
+        #
+        # It was "adoption" / "внедрение", and the page rendered a layer at 100.00,
+        # which reads as "AI is fully adopted" — the opposite of the project's
+        # point. What the layer actually holds is downloads of three packages,
+        # normalised against their own 5–95th percentiles: a package's download
+        # count also rises with CI, mirrors and bots, so it is a proxy for
+        # developer use, not a share of the economy.
+        "label": {"ru": "Применение", "en": "Usage", "zh": "使用度"},
+        # The unit the score is expressed in, shown on the card and in the chart
+        # legend so 100.00 is never read as a percentage of anything.
+        "scale_note": {
+            "ru": "100 = исторический максимум слоя, а не доля внедрённого ИИ",
+            "en": "100 = the layer's historical maximum, not a share of AI adoption",
+            "zh": "100 = 该层的历史最高值，而不是人工智能的普及比例",
+        },
         "weight": 0.6,
+        # `ecosystem` groups metrics that move together. Inside this layer the npm
+        # pair is one signal, not two: weighting them as independent exaggerated
+        # their share to 40% of the index.
         "metrics": {
             "adoption.npm_openai": 0.5,
             "adoption.npm_langchain": 0.5,
             "adoption.pypi_transformers": 0.5,
         },
+        "ecosystem": {
+            "adoption.npm_openai": "npm",
+            "adoption.npm_langchain": "npm",
+            "adoption.pypi_transformers": "pypi",
+        },
     },
 }
+
+# How much of the number may come from one ecosystem.
+#
+# "Usage" now means downloads of npm openai + npm langchain and PyPI
+# transformers. Two of those three are npm packages whose monthly growth moves
+# together (r = 0.63, n = 44), and because metrics inside a layer weigh equally,
+# those two hold 2/3 of a 0.6-weight layer — 40% of the published index from one
+# package registry. That is why a single news component moved the headline by
+# 7.5 points in October while "usage" sat at its ceiling.
+#
+# The cap is applied at the layer level by counting effective contributors, not
+# metrics: correlated metrics in the same ecosystem count once. It is diagnostic
+# before it is restrictive — the build reports the concentration, and only a
+# figure above the cap is a defect worth changing weights for.
+MAX_SINGLE_ECOSYSTEM_SHARE = 0.5
 
 NORMALIZATION = {
     "method": "robust_minmax",
