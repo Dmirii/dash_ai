@@ -282,15 +282,28 @@ export default function App() {
   }
 
   // The verdict before the reasoning: a reader should get one sentence out of
-  // this page even if they read nothing else. It is derived from the percentile
-  // and says nothing the number does not already support.
+  // this page even if they read nothing else.
+  //
+  // It used to be built from the percentile alone, and the percentile was the
+  // wrong instrument. On a series that mostly rises, it saturates: this value
+  // was at or above the 95th percentile in 18 of the last 24 months. Worse, the
+  // first sentence read "at or near its own record" while one month stood
+  // higher — the word "record" was doing work the number did not support.
+  //
+  // What is actually rare is being the closest month to the high, so the
+  // sentence is built from the count, and the percentile is shown next to it
+  // with a note on why it reads high.
+  const above = summary.months_above ?? null;
+  const totalMonths = summary.months_total ?? null;
   const verdictKey =
-    summary.percentile >= 90
-      ? "verdict.template"
-      : summary.percentile >= 50
-        ? "verdict.template_down"
-        : "verdict.template_low";
-  const verdict = t(verdictKey).replace("{p}", String(Math.round(summary.percentile)));
+    above === 0 ? "verdict.record" : above === 1 ? "verdict.second" : "verdict.above";
+  const verdict = t(verdictKey)
+    .replace("{a}", String(above ?? "—"))
+    .replace("{n}", String(totalMonths ?? "—"));
+  const percentileNote = t("verdict.percentile_note").replace(
+    "{p}",
+    String(Math.round(summary.percentile)),
+  );
 
   const momPositive = (summary.mom_change ?? 0) >= 0;
   const yoyPositive = (summary.yoy_change ?? 0) >= 0;
@@ -337,6 +350,7 @@ export default function App() {
             leading with it would bury the answer under methodology. */}
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-fg/90">
           {verdict}{" "}
+          <span className="text-muted/80">{percentileNote}</span>{" "}
           <span className="text-muted/80">{t("verdict.caveat")}</span>
         </p>
         {summary.partial && (

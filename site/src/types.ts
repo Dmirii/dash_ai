@@ -106,6 +106,12 @@ export interface IndexSummary {
   mom_change: number | null;
   yoy_change: number | null;
   percentile: number;
+  /** Months strictly above the current value, and the length of the series.
+   *
+   * Needed because the percentile alone cannot be read honestly: on a rising
+   * series it saturates, and 98.8 both looked like a record and was not one. */
+  months_above: number;
+  months_total: number;
   all_time_high: number;
   all_time_high_date: string;
   pillars: Record<string, number | null>;

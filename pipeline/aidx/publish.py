@@ -69,6 +69,45 @@ def _fmt(value: float | None, digits: int = 1) -> str:
     return "—" if value is None else f"{value:.{digits}f}"
 
 
+def _position_sentence(summary: dict, lang: str) -> str:
+    """Say what the number's position actually is, instead of a bare percentile.
+
+    The page used to print "percentile 98.8 of its own history", which is true
+    and useless: on a trending series the percentile saturates, and it was at or
+    above the 95th in 18 of the last 24 months. It also encouraged the reading
+    "99th percentile = at its maximum", which is false — one month was higher.
+
+    The rare thing is proximity to the record, so that is what the sentence
+    says, with the count behind it. Both halves come from index.json so a
+    crawler and a reader get the same claim.
+    """
+    above = summary.get("months_above")
+    total = summary.get("months_total")
+    if above == 0:
+        return {
+            "ru": f"Это рекорд: выше текущего значения не было ни одного из {total} месяцев ряда.",
+            "en": f"This is the record: no month in the {total}-month series is higher.",
+            "zh": f"这是最高值：{total} 个月的序列中没有任何月份更高。",
+        }[lang]
+    if above == 1:
+        return {
+            "ru": f"Второй результат в истории: выше только один месяц из {total}, текущее значение "
+                  "не рекорд.",
+            "en": f"Second-best month on record: exactly one of {total} months is higher, so this "
+                  "is not the high.",
+            "zh": f"历史第二高：{total} 个月中只有一个月更高，因此这并非最高值。",
+        }[lang]
+    return {
+        "ru": f"Выше текущего значения было {above} мес. из {total}; процентиль "
+              f"{summary.get('percentile', '—')}.",
+        "en": f"{above} of {total} months are higher; percentile "
+              f"{summary.get('percentile', '—')}. The percentile reads high on any rising series, "
+              "which is why the count is given next to it.",
+        "zh": f"{total} 个月中有 {above} 个月更高；百分位 "
+              f"{summary.get('percentile', '—')}。百分位在上升序列上总是很高，因此与计数并列给出。",
+    }[lang]
+
+
 def build() -> list[pathlib.Path]:
     index = _load("index.json")
     meta = _load("meta.json")
@@ -669,8 +708,8 @@ def build() -> list[pathlib.Path]:
                   "входят: у них нет истории нужной длины. Лицензия данных CC BY 4.0.\n\n"
                   f"## {ns[1]}\n\n"
                   "100 — исторический максимум метрики, 0 — её исторический минимум. Это позиция в "
-                  "собственной истории, а не доля жизни, занятая ИИ. Текущее значение находится в "
-                  f"процентиле {summary.get('percentile', '—')} своей истории.\n\n"
+                  "собственной истории, а не доля жизни, занятая ИИ. "
+                  f"{_position_sentence(summary, 'ru')}\n\n"
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
             "en": f"# AIDX — open AI development and adoption index\n\n"
@@ -683,8 +722,8 @@ def build() -> list[pathlib.Path]:
                   "not in the number: they have no history of the required length. Data licence CC BY 4.0.\n\n"
                   f"## {ns[1]}\n\n"
                   "100 is the metric's historical maximum, 0 its historical minimum. This is a position "
-                  "in its own history, not the share of life AI occupies. The current value sits at "
-                  f"percentile {summary.get('percentile', '—')} of that history.\n\n"
+                  "in its own history, not the share of life AI occupies. "
+                  f"{_position_sentence(summary, 'en')}\n\n"
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
             "zh": f"# AIDX — 人工智能发展与普及开放指数\n\n"
@@ -696,7 +735,7 @@ def build() -> list[pathlib.Path]:
                   "数据许可 CC BY 4.0。\n\n"
                   f"## {ns[1]}\n\n"
                   "100 表示该指标的历史最高值，0 表示历史最低值。这是在其自身历史中的位置，"
-                  f"而不是人工智能占生活的比例。当前值处于历史的第 {summary.get('percentile', '—')} 百分位。\n\n"
+                  f"而不是人工智能占生活的比例。{_position_sentence(summary, 'zh')}\n\n"
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
         }[lang]

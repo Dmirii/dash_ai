@@ -28,7 +28,6 @@
 - [events.json](https://aidx.space/data/events.json) — события с датами, категориями, z-оценкой и ссылками
 - [aidx.csv](https://aidx.space/data/aidx.csv) — тот же ряд месячными строками: date, aidx, слои и метрики
 - [cite.json](https://aidx.space/data/cite.json) — готовая цитата на трёх языках + версия методики и лицензия
-- [data/README.md](https://aidx.space/data/README.md) — что лежит в папке с данными: колонки, как читать число, лицензия и источники
 
 ## Слои индекса
 

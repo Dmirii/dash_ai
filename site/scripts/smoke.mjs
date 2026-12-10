@@ -97,7 +97,7 @@ const checks = [
     // fails has cost more time than it saved.
     // The harness renders in Russian, so the probes must be language-agnostic.
     const firstOf = (needles) => Math.min(...needles.map((n) => text.indexOf(n)).filter((i) => i >= 0), Infinity);
-    const verdict = firstOf(["На историческом максимуме", "At or near its own record", "处于或接近自身历史最高"]);
+    const verdict = firstOf(["Второй результат в истории", "Second-best month on record", "历史第二高"]);
     const enter = firstOf(["Что вам нужно от индекса", "What do you need", "您需要指数的哪一部分"]);
     const kpi = text.indexOf("/ 100");
     if (process.env.SMOKE_DEBUG) console.log("order debug:", { verdict, kpi, enter });
@@ -141,6 +141,21 @@ const checks = [
     const hrefs = [...container.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href").slice(1));
     const missing = hrefs.filter((id) => !ids.has(id));
     return missing.length === 0;
+  })()],
+  // The verdict may not claim a record while the data says a month is higher.
+  // This failed in production: "at or near its own record" was printed while
+  // 2026-09 stood above 2026-10, because the sentence was built from a
+  // percentile that saturates on a rising series.
+  ["the verdict does not claim a record the data contradicts", (() => {
+    const json = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const { months_above, months_total } = json.summary;
+    if (typeof months_above !== "number" || typeof months_total !== "number") return false;
+    const claimsRecord = /Рекорд:|The record:|历史最高：/.test(text);
+    return months_above === 0 ? claimsRecord : !claimsRecord;
+  })()],
+  ["the verdict states how many months are higher, not just a percentile", (() => {
+    const json = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    return text.includes(`of ${json.summary.months_total} months`) || text.includes(`из ${json.summary.months_total}`);
   })()],
   ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
   // Every entrance must land on something. An anchor without a target is a

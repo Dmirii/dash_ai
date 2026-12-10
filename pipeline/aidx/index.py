@@ -361,6 +361,13 @@ def build(variant_id: str | None = None) -> dict:
             "mom_change": round(latest["value"] - prev, 2) if prev is not None else None,
             "yoy_change": round(latest["value"] - year_ago, 2) if year_ago is not None else None,
             "percentile": round(100 * sum(1 for v in values if v <= latest["value"]) / len(values), 1),
+            # The percentile alone cannot be read honestly. On a trending series it
+            # saturates: the value was at or above the 95th percentile in 18 of the
+            # last 24 months, so "99th percentile" described the trend, not this
+            # month. What is rare is being *the closest to the record*, so both
+            # counts are published and the page states the one that is true.
+            "months_above": sum(1 for v in values if v > latest["value"]),
+            "months_total": len(values),
             "all_time_high": round(max(values), 2),
             "all_time_high_date": series[values.index(max(values))]["date"],
             "pillars": latest["pillars"],
