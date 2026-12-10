@@ -21,14 +21,14 @@ VARIANTS: list[dict] = [
         "label": {"ru": "Базовая", "en": "Balanced", "zh": "均衡"},
         "weights": {"attention": 0.4, "adoption": 0.6},
         "rationale": {
-            "ru": "Внедрение весит больше внимания: скачивания SDK ближе к реальному использованию, чем новостной шум.",
-            "en": "Adoption outweighs attention: SDK downloads are closer to real use than news volume.",
-            "zh": "普及度高于关注度：SDK 下载比新闻热度更接近真实使用。",
+            "ru": "Применение весит больше внимания: скачивания SDK ближе к реальному использованию, чем новостной шум.",
+            "en": "Usage outweighs attention: SDK downloads are closer to real use than news volume.",
+            "zh": "使用度高于关注度：SDK 下载比新闻热度更接近真实使用。",
         },
     },
     {
         "id": "adoption_led",
-        "label": {"ru": "Внедрением", "en": "Adoption-led", "zh": "普及主导"},
+        "label": {"ru": "Применение в приоритете", "en": "Usage-led", "zh": "使用主导"},
         "weights": {"attention": 0.2, "adoption": 0.8},
         "rationale": {
             "ru": "Радикально: индекс меряет только то, чем люди реально пользуются, внимание почти отброшено.",

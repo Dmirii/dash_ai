@@ -1,5 +1,5 @@
 {
-  "name": "AIDX — open AI development and adoption index",
+  "name": "AIDX — open AI attention and usage index",
   "description": {
     "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание и внедрение. Считается из открытых источников, обновляется ежедневно.",
     "en": "An open index of how far AI has entered daily life: attention and adoption. Computed from open sources, updated daily.",
@@ -14,7 +14,7 @@
   "methodology_version": "0.2.0",
   "license": "CC BY 4.0",
   "attribution": "AIDX — aidx.space, CC BY 4.0",
-  "generated_at": "2026-12-10T11:03:19+00:00",
+  "generated_at": "2026-12-10T11:23:42+00:00",
   "headline": {
     "date": "2026-10-01",
     "value": 89.04,

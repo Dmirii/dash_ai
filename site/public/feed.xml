@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>AIDX — индекс развития и внедрения ИИ</title>
+  <title>AIDX — индекс внимания и применения ИИ</title>
   <link>https://aidx.space/</link>
-  <description>Открытый месячный индекс: внимание, внедрение, инновации.</description>
+  <description>Открытый месячный индекс: внимание и применение ИИ.</description>
   <language>ru</language>
   <atom:link href="https://aidx.space/feed.xml" rel="self" type="application/rss+xml"/>
   <item>

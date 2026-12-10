@@ -168,7 +168,9 @@ const checks = [
   ["links the CSV next to the JSON", Boolean(container.querySelector('a[href$="data/aidx.csv"]'))],
   // Two pillars since methodology 0.2: `innovation` had zero points and its
   // weight was renormalised away on every row. The check follows the method.
-  ["renders both pillars and no empty one", /Внимание/.test(text) && /Внедрение/.test(text) && !/Инновации/.test(text)],
+  // The layer is called "применение", not "внедрение": a card showing 100 must not
+  // read as "AI is fully adopted".
+  ["renders both pillars and no empty one", /Внимание/.test(text) && /Применение/.test(text) && !/Внедрение/.test(text)],
   ["renders the event timeline", /ChatGPT/.test(text) && /DeepSeek/.test(text)],
   ["renders market context", /Биткойн/.test(text)],
   ["renders the method section", /Как это считается/.test(text)],

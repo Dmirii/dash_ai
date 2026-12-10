@@ -9,7 +9,7 @@ export const LANGS: { id: Lang; label: string; htmlLang: string }[] = [
 type Dict = Record<string, string>;
 
 const ru: Dict = {
-  "brand.tagline": "индекс развития и внедрения ИИ",
+  "brand.tagline": "индекс внимания и применения ИИ",
   "brand.method": "как считается",
   "brand.methodology": "методика",
   "brand.data": "данные",
@@ -33,7 +33,7 @@ const ru: Dict = {
   "hero.kicker": "Открытый индекс · обновляется из открытых источников",
   "hero.title": "Насколько ИИ уже вошёл в жизнь",
   "hero.subtitle":
-    "Один сводный показатель из двух слоёв — внимания и внедрения — плюс рыночный контекст и таймлайн событий. Третий слой, инновации, убран: у него никогда не было истории. Всё считается из открытых данных, веса видны, методика проверяема.",
+    "Сводный показатель из двух слоёв — внимания и применения — плюс рыночный контекст и таймлайн событий. Считается из открытых данных: веса видны, методику можно пересчитать.",
   "hero.cta.explore": "Смотреть динамику",
   "hero.cta.method": "Как считается",
 
@@ -97,7 +97,7 @@ const ru: Dict = {
   "ens.current": "действует",
   "reg.title": "Регионы и контроль",
   "reg.sub": "слой внимания по географии: один и тот же метод, разные аудитории. Крипта — контрольный ряд: если ИИ просто «ещё один хайп», кривые будут двигаться похоже.",
-  "reg.note": "Региональные индексы — только внимание (просмотры статей), без внедрения и инноваций: по странам открытых рядов для них пока нет.",
+  "reg.note": "Региональные индексы — только внимание (просмотры статей): открытых рядов применения по странам нет, поэтому этот слой здесь не считается.",
   "reg.no_data": "мало данных",
   "matrix.title": "Что с чем движется",
   "matrix.sub": "корреляции по месячным приростам — поиск связей, а не доказательство причин. Уровни не используются: они нестационарны.",
@@ -139,11 +139,12 @@ const ru: Dict = {
   "state.partial.empty": "нет данных",
   "chart.index.note_partial": "Пока часть слоёв пуста, их веса перенормируются на доступные — поэтому значение не равно сумме 0.3/0.4/0.3.",
   "pillar.attention": "Внимание",
-  "pillar.adoption": "Внедрение",
+  "pillar.adoption": "Применение",
   "pillar.innovation": "Инновации",
   "pillar.attention.desc": "о чём говорят: упоминания в новостях и просмотры энциклопедий",
-  "pillar.adoption.desc": "чем пользуются: скачивания ИИ-библиотек разработчиками",
+  "pillar.adoption.desc": "разработчики скачивают ИИ-библиотеки: npm-пакеты openai и langchain, PyPI-пакет transformers",
   "pillar.innovation.desc": "что создают: новые модели и научные работы",
+  "kpi.pillar.scale": "100 — исторический максимум слоя, а не доля внедрённого ИИ",
   "pillar.variant_note": "Обоснование весов в выбранной методике",
 
   "chart.index.title": "Сводный индекс",
@@ -261,7 +262,7 @@ const ru: Dict = {
 };
 
 const en: Dict = {
-  "brand.tagline": "index of AI development & adoption",
+  "brand.tagline": "index of AI attention and usage",
   "brand.method": "the method",
   "brand.methodology": "methodology",
   "brand.data": "data",
@@ -285,7 +286,7 @@ const en: Dict = {
   "hero.kicker": "Open index · refreshed from open sources",
   "hero.title": "How deeply has AI entered real life",
   "hero.subtitle":
-    "One composite number built from two layers — attention and adoption — plus market context and an event timeline. A third layer, innovation, is gone: it never had any history. Everything is computed from open data: weights are visible, the method is auditable.",
+    "One composite number from two layers — attention and usage — plus market context and an event timeline. Computed from open data: the weights are visible and the method can be recomputed.",
   "hero.cta.explore": "Explore the trend",
   "hero.cta.method": "How it is built",
 
@@ -349,7 +350,7 @@ const en: Dict = {
   "ens.current": "active",
   "reg.title": "Regions and control",
   "reg.sub": "the attention layer by geography: same method, different audiences. Crypto is the control — if AI is just another hype cycle, the curves will move alike.",
-  "reg.note": "Regional indices are attention-only (article views): open adoption and innovation series do not exist per country yet.",
+  "reg.note": "Regional indices are attention-only (article views): there are no open usage series per country, so that layer is not counted here.",
   "reg.no_data": "not enough data",
   "matrix.title": "What moves with what",
   "matrix.sub": "correlations on monthly growth — a search for links, not proof of cause. Levels are avoided: they are non-stationary.",
@@ -379,11 +380,12 @@ const en: Dict = {
   "table.col.points": "points",
   "table.col.spark": "trend",
   "pillar.attention": "Attention",
-  "pillar.adoption": "Adoption",
+  "pillar.adoption": "Usage",
   "pillar.innovation": "Innovation",
   "pillar.attention.desc": "what people talk about: news mentions and encyclopedia views",
-  "pillar.adoption.desc": "what people use: developers downloading AI libraries",
+  "pillar.adoption.desc": "developers downloading AI libraries: npm packages openai and langchain, the PyPI package transformers",
   "pillar.innovation.desc": "what gets built: new models and research papers",
+  "kpi.pillar.scale": "100 is the layer's historical maximum, not a share of AI adoption",
   "pillar.variant_note": "Why these weights (selected method)",
 
   "chart.index.title": "Composite index",
@@ -513,7 +515,7 @@ const en: Dict = {
 };
 
 const zh: Dict = {
-  "brand.tagline": "人工智能发展与普及指数",
+  "brand.tagline": "人工智能关注度与使用度指数",
   "brand.method": "计算方法",
   "brand.methodology": "方法论",
   "brand.data": "数据",
@@ -537,7 +539,7 @@ const zh: Dict = {
   "hero.kicker": "开放指数 · 数据来自公开来源，自动更新",
   "hero.title": "人工智能究竟多深地进入了现实",
   "hero.subtitle":
-    "一个综合指标，由两层构成——关注度与应用普及——外加市场背景与事件时间线。第三层「创新」已移除：它从未有过历史。全部来自公开数据：权重可见，方法可复核。",
+    "由关注度与使用度两层构成的综合指标，外加市场背景与事件时间线。数据来自公开来源：权重公开，方法可复核。",
   "hero.cta.explore": "查看趋势",
   "hero.cta.method": "计算方法",
 
@@ -642,11 +644,12 @@ const zh: Dict = {
   "state.partial.empty": "暂无数据",
   "chart.index.note_partial": "部分层为空时，其权重会按可用层重新归一化，因此数值目前不是 0.3/0.4/0.3 的组合。",
   "pillar.attention": "关注度",
-  "pillar.adoption": "普及度",
+  "pillar.adoption": "使用度",
   "pillar.innovation": "创新力",
   "pillar.attention.desc": "人们在谈论什么：新闻提及与百科浏览量",
-  "pillar.adoption.desc": "人们在使用什么：开发者下载 AI 库",
+  "pillar.adoption.desc": "开发者下载 AI 库：npm 包 openai 与 langchain，以及 PyPI 包 transformers",
   "pillar.innovation.desc": "人们在创造什么：新模型与论文",
+  "kpi.pillar.scale": "100 是该层的历史最高值，而不是人工智能的普及比例",
   "pillar.variant_note": "所选方法的权重依据",
 
   "chart.index.title": "综合指数",

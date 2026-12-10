@@ -1,4 +1,4 @@
-# AIDX — open AI development and adoption index
+# AIDX — open AI attention and usage index
 
 **Now: 89.0 / 100 for 2026-10.** Data collected 2026-12-10.
 
@@ -12,7 +12,7 @@ An open monthly index of how deeply AI has entered real life. Computed from open
 
 ## Layers
 
-Attention: 72.6, Adoption: 100.0
+Attention: 72.6, Usage: 100.0
 
 ## Forecast
 - 2026-11: 90.54 (75.06–100.0)

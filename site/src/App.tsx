@@ -465,6 +465,10 @@ export default function App() {
                   />
                 </div>
                 <p className="mt-3 text-[11px] leading-relaxed text-muted">{t(`pillar.${pid}.desc`)}</p>
+                {/* The card shows 100.00 for a layer at its ceiling, and that number
+                    was read as "AI is fully adopted" — the opposite of the point.
+                    The scale is stated on the card, not left to the methodology. */}
+                <p className="mt-1 text-[10px] leading-relaxed text-muted/70">{t("kpi.pillar.scale")}</p>
                 {!hasValue && (
                   <p className="mt-1.5 text-[11px] leading-relaxed text-muted/70">{t("state.pillar_pending")}</p>
                 )}

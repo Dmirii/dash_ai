@@ -125,10 +125,10 @@ def build() -> list[pathlib.Path]:
 
     # ---------------------------------------------------------------- llms.txt
     lines = [
-        "# AIDX — индекс развития и внедрения ИИ",
+        "# AIDX — индекс внимания и применения ИИ",
         "",
         "> Открытый месячный индекс того, насколько искусственный интеллект вошёл в жизнь:",
-        "> два слоя (внимание, внедрение), рыночный контекст (биткойн,",
+        "> два слоя (внимание, применение), рыночный контекст (биткойн,",
         "> доллар/рубль, чипы, память) и таймлайн событий. Данные собираются из открытых",
         "> источников и пересчитываются ежедневно в GitHub Actions.",
         "",
@@ -218,8 +218,7 @@ def build() -> list[pathlib.Path]:
         "",
         "- ряд короче 24 месяцев не участвует: PyPI `transformers` (6 точек) исключён;",
         "- процентили считаются с первого ненулевого месяца, а не с первого месяца файла;",
-        "- слой «инновации» убран: у него 0 точек, а вес 0.30 перенормировывался молча;",
-        "- веса: внимание 0.4, внедрение 0.6, внутри слоёв — поровну.",
+        "- слоёв два: внимание 0.4 и применение 0.6; внутри слоя метрики весят поровну;",
         f"- ряд 0.1.0 сохранён: [{SITE}/data/archive/index-0.1.0.json]({SITE}/data/archive/index-0.1.0.json)",
         "",
         "## Как считать",
@@ -325,7 +324,7 @@ def build() -> list[pathlib.Path]:
         ("meta.json", "meta", "Источники, веса и описание методики", "Sources, weights and methodology", "来源、权重与方法说明"),
     ]
     manifest = {
-        "name": "AIDX — open AI development and adoption index",
+        "name": "AIDX — open AI attention and usage index",
         "description": {
             "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание и внедрение. Считается из открытых источников, обновляется ежедневно.",
             "en": "An open index of how far AI has entered daily life: attention and adoption. Computed from open sources, updated daily.",
@@ -442,9 +441,9 @@ def build() -> list[pathlib.Path]:
         *pillar_rows,
         "",
         "Вес метрики действует внутри слоя, вес слоя — между слоями: внимание 0.4, "
-        "внедрение 0.6. Внутри слоя метрики весят поровну. Слой «инновации» убран из "
-        "методики: его единственный ряд не накапливал историю, а вес 0.30 молча "
-        "перенормировался на каждом месяце.",
+        "применение 0.6. Внутри слоя метрики весят поровну. Слой «применение» — это "
+        "скачивания трёх библиотек, нормированные по их собственной истории: 100 здесь "
+        "означает исторический максимум слоя, а не долю внедрённого ИИ.",
         "",
         "## Как считается",
         "",
@@ -497,11 +496,10 @@ def build() -> list[pathlib.Path]:
             "AIDX — открытый индекс того, насколько ИИ вошёл в жизнь",
             "Что это",
             "AIDX — один месячный показатель из двух слоёв: внимание (упоминания в "
-            "новостях и просмотры статей об ИИ) и внедрение (скачивания ИИ-библиотек). "
-            "Третий слой, инновации, был объявлен и никогда не работал: источник не "
-            "накапливал историю, а вес 0.30 молча перенормировался. Мы убрали его из "
-            "расчёта, а не оставили пустую клетку. Всё считается из открытых источников, "
-            "код и данные лежат в репозитории, число можно пересчитать самому.",
+            "новостях и просмотры статей об ИИ) и применение (скачивания ИИ-библиотек). "
+            "100 в слое применения — исторический максимум самого слоя, а не доля "
+            "внедрённого ИИ. Всё считается из открытых источников, код и данные лежат в "
+            "репозитории, число можно пересчитать самому.",
             "Зачем",
             "Чтобы был воспроизводимый ответ на вопрос «ИИ растёт или это разговор?». "
             "Большинство подобных индексов нельзя пересчитать: они построены на закрытых "
@@ -612,7 +610,7 @@ def build() -> list[pathlib.Path]:
                 f"  Site:   {AUTHOR['site']}",
                 f"  GitHub: {AUTHOR['github']}",
                 "/* PROJECT */",
-                "  Name:   AIDX — open AI development and adoption index",
+                "  Name:   AIDX — open AI attention and usage index",
                 f"  Site:   {SITE}/",
                 "  Code:   https://github.com/Dmirii/dash_ai",
                 f"  Method: {config.METHODOLOGY_VERSION}",
@@ -664,9 +662,9 @@ def build() -> list[pathlib.Path]:
         "feed.xml",
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
-        "  <title>AIDX — индекс развития и внедрения ИИ</title>\n"
+        "  <title>AIDX — индекс внимания и применения ИИ</title>\n"
         f"  <link>{SITE}/</link>\n"
-        "  <description>Открытый месячный индекс: внимание, внедрение, инновации.</description>\n"
+        "  <description>Открытый месячный индекс: внимание и применение ИИ.</description>\n"
         "  <language>ru</language>\n"
         f"  <atom:link href=\"{SITE}/feed.xml\" rel=\"self\" type=\"application/rss+xml\"/>\n"
         + "\n".join(items)
@@ -698,7 +696,7 @@ def build() -> list[pathlib.Path]:
                    ("仪表盘", "关于项目与作者", "方法论", "数据", "面向机器的说明", "源代码")),
         }[lang]
         head = {
-            "ru": f"# AIDX — индекс развития и внедрения ИИ\n\n"
+            "ru": f"# AIDX — индекс внимания и применения ИИ\n\n"
                   f"**Сейчас: {summary_line} / 100 за {str(summary.get('date', '—'))[:7]}.** "
                   f"{COLLECTED['ru']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
@@ -712,7 +710,7 @@ def build() -> list[pathlib.Path]:
                   f"{_position_sentence(summary, 'ru')}\n\n"
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
-            "en": f"# AIDX — open AI development and adoption index\n\n"
+            "en": f"# AIDX — open AI attention and usage index\n\n"
                   f"**Now: {summary_line} / 100 for {str(summary.get('date', '—'))[:7]}.** "
                   f"{COLLECTED['en']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
@@ -726,7 +724,7 @@ def build() -> list[pathlib.Path]:
                   f"{_position_sentence(summary, 'en')}\n\n"
                   f"## {ns[2]}\n\n{pillars_line}\n\n"
                   f"## {ns[3]}\n\n",
-            "zh": f"# AIDX — 人工智能发展与普及开放指数\n\n"
+            "zh": f"# AIDX — 人工智能关注度与使用度开放指数\n\n"
                   f"**当前：{summary_line} / 100，对应 {str(summary.get('date', '—'))[:7]}。**"
                   f" {COLLECTED['zh']} {str(meta.get('generated_at', ''))[:10]}。\n\n"
                   f"## {ns[0]}\n\n"
@@ -821,7 +819,7 @@ def build() -> list[pathlib.Path]:
     # is a half-translated document, which is worse than no page at all.
     titles = {
         "ru": (
-            "AIDX — индекс развития и внедрения ИИ",
+            "AIDX — индекс внимания и применения ИИ",
             "Текущее значение",
             "Слои",
             "Последние события",
@@ -831,7 +829,7 @@ def build() -> list[pathlib.Path]:
             "лицензия",
         ),
         "en": (
-            "AIDX — AI development and adoption index",
+            "AIDX — AI attention and usage index",
             "Current value",
             "Layers",
             "Recent events",
@@ -841,7 +839,7 @@ def build() -> list[pathlib.Path]:
             "licence",
         ),
         "zh": (
-            "AIDX — 人工智能发展与普及指数",
+            "AIDX — 人工智能关注度与使用度指数",
             "当前数值",
             "各层",
             "近期事件",
@@ -901,7 +899,7 @@ def build() -> list[pathlib.Path]:
 
 FORECAST_TITLES = {
     "ru": {
-        "title": "AIDX — прогноз индекса внедрения ИИ на 3 месяца",
+        "title": "AIDX — прогноз индекса внимания и применения ИИ на 3 месяца",
         "intro": "Тренд и интервал, посчитанные из того же ряда, что и сам индекс. Цифры обновляются ежедневно.",
         "current": "Текущее значение",
         "trend": "тренд, пунктов в месяц",

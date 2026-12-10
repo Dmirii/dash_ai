@@ -204,3 +204,55 @@ def test_the_published_index_carries_the_count_behind_its_position():
         else "months are higher" in body or "Second-best" in body
     )
     assert asserted, "the Markdown mirror still states a bare percentile"
+
+
+def test_usage_layer_is_not_presented_as_a_share_of_adoption():
+    """A layer at 100.00 must not read as "AI is fully adopted".
+
+    The card showed The 100 for a layer whose only inputs are downloads of three
+    packages. The word and the number together promised something the data does
+    not contain, so the layer is named for what it measures and the scale is
+    stated where the number appears.
+    """
+    i18n = pathlib.Path(__file__).resolve().parents[2] / "site" / "src" / "i18n.ts"
+    text = i18n.read_text(encoding="utf-8")
+    for phrase in ('"pillar.adoption": "Внедрение"', '"pillar.adoption": "Adoption"', '"pillar.adoption": "普及度"'):
+        assert phrase not in text, f"the layer is still called adoption: {phrase}"
+    # And the scale note exists in every language.
+    assert text.count('"kpi.pillar.scale"') == 3
+    assert "исторический максимум слоя" in text
+
+
+def test_published_concentration_of_the_index_is_measured_not_asserted():
+    """One registry may not quietly own the number.
+
+    Two npm packages correlate at 0.63, so weighting them as independent
+    signals handed one ecosystem 40% of the index. The build now publishes the
+    share, grouped by ecosystem, and flags it when it passes the limit.
+    """
+    index, _ = payloads()
+    c = index["summary"].get("concentration")
+    assert c, "index.json does not publish concentration"
+    assert set(c) >= {"top", "share", "limit", "over_limit"}
+    assert c["top"] == "npm"
+    assert 0.2 <= c["share"] <= c["limit"] <= 0.6
+    assert c["over_limit"] is False
+
+
+def test_no_methodology_history_in_reader_facing_text():
+    """The page describes the current index, not how the method changed.
+
+    A reader arriving today does not need to know which layer was removed in
+    which release: "we removed innovation" is changelog, and it reads as an
+    excuse. It is kept in docs/, not on the page.
+    """
+    i18n = pathlib.Path(__file__).resolve().parents[2] / "site" / "src" / "i18n.ts"
+    text = i18n.read_text(encoding="utf-8")
+    banned = [
+        "Третий слой, инновации, убран",
+        "A third layer, innovation, is gone",
+        "已移除：它从未有过历史",
+        "был объявлен и никогда не работал",
+    ]
+    for phrase in banned:
+        assert phrase not in text, phrase
