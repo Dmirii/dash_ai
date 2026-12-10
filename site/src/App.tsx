@@ -348,10 +348,9 @@ export default function App() {
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{t("hero.subtitle")}</p>
         {/* Verdict first, caveat second. Hiding the caveat would be dishonest;
             leading with it would bury the answer under methodology. */}
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-fg/90">
-          {verdict}{" "}
-          <span className="text-muted/80">{percentileNote}</span>{" "}
-          <span className="text-muted/80">{t("verdict.caveat")}</span>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-fg/90">{verdict}</p>
+        <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">
+          {percentileNote} {t("verdict.caveat")}
         </p>
         {summary.partial && (
           <div className="mt-5 rounded-xl border border-attention/30 bg-attention/8 px-4 py-3 text-[12px] leading-relaxed text-attention/90">
