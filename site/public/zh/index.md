@@ -1,12 +1,11 @@
 # AIDX — 人工智能发展与普及指数
 
-当前数值: **73.6 / 100** (2026-10-01).
+当前数值: **89.0 / 100** (2026-10-01).
 
 各层:
 
-- 关注度: 71.3 (权重 0.30)
-- 应用普及: 75.3 (权重 0.40)
-- 创新: — (权重 0.30)
+- 关注度: 72.6 (权重 0.40)
+- 应用普及: 100.0 (权重 0.60)
 
 近期事件:
 
@@ -23,4 +22,4 @@
 
 数据: [index.json](https://aidx.space/data/index.json), [meta.json](https://aidx.space/data/meta.json), [events.json](https://aidx.space/data/events.json), [llms.txt](https://aidx.space/llms.txt).
 
-方法版本 0.1.0, 许可 CC BY 4.0.
+方法版本 0.2.0, 许可 CC BY 4.0.

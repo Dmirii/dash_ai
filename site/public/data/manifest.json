@@ -1,9 +1,9 @@
 {
   "name": "AIDX — open AI development and adoption index",
   "description": {
-    "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание, внедрение, инновации. Считается из открытых источников, обновляется ежедневно.",
-    "en": "An open index of how far AI has entered daily life: attention, adoption, innovation. Computed from open sources, updated daily.",
-    "zh": "衡量人工智能融入生活程度的开放指数：关注度、普及度、创新。由公开数据源计算，每日更新。"
+    "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание и внедрение. Считается из открытых источников, обновляется ежедневно.",
+    "en": "An open index of how far AI has entered daily life: attention and adoption. Computed from open sources, updated daily.",
+    "zh": "衡量人工智能融入生活程度的开放指数：关注度与普及度。由公开数据源计算，每日更新。"
   },
   "homepage": "https://aidx.space/",
   "languages": [
@@ -11,14 +11,14 @@
     "en",
     "zh"
   ],
-  "methodology_version": "0.1.0",
+  "methodology_version": "0.2.0",
   "license": "CC BY 4.0",
   "attribution": "AIDX — aidx.space, CC BY 4.0",
-  "generated_at": "2026-12-09T08:14:40+00:00",
+  "generated_at": "2026-12-10T07:38:59+00:00",
   "headline": {
     "date": "2026-10-01",
-    "value": 73.58,
-    "provisional": 52.79
+    "value": 89.04,
+    "provisional": 70.38
   },
   "datasets": [
     {

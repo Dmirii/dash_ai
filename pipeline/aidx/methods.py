@@ -11,11 +11,15 @@ number, everything else is a sensitivity check.
 """
 from __future__ import annotations
 
+# Three weightings, not five. Two of the old five needed the `innovation` pillar
+# to mean anything, and that pillar has no data; keeping them produced variants
+# that were numerically identical to each other and a spread that measured
+# nothing. A sensitivity check is only worth its code when the variants differ.
 VARIANTS: list[dict] = [
     {
         "id": "balanced",
         "label": {"ru": "Базовая", "en": "Balanced", "zh": "均衡"},
-        "weights": {"attention": 0.30, "adoption": 0.40, "innovation": 0.30},
+        "weights": {"attention": 0.4, "adoption": 0.6},
         "rationale": {
             "ru": "Внедрение весит больше внимания: скачивания SDK ближе к реальному использованию, чем новостной шум.",
             "en": "Adoption outweighs attention: SDK downloads are closer to real use than news volume.",
@@ -25,7 +29,7 @@ VARIANTS: list[dict] = [
     {
         "id": "adoption_led",
         "label": {"ru": "Внедрением", "en": "Adoption-led", "zh": "普及主导"},
-        "weights": {"attention": 0.20, "adoption": 0.55, "innovation": 0.25},
+        "weights": {"attention": 0.2, "adoption": 0.8},
         "rationale": {
             "ru": "Радикально: индекс меряет только то, чем люди реально пользуются, внимание почти отброшено.",
             "en": "Radical: the index measures what people actually use; attention is nearly discarded.",
@@ -35,7 +39,7 @@ VARIANTS: list[dict] = [
     {
         "id": "attention_led",
         "label": {"ru": "Вниманием", "en": "Attention-led", "zh": "关注主导"},
-        "weights": {"attention": 0.50, "adoption": 0.30, "innovation": 0.20},
+        "weights": {"attention": 0.8, "adoption": 0.2},
         "rationale": {
             "ru": "Хайп-версия: показывает, насколько быстро растёт общественный интерес, даже если продукт отстаёт.",
             "en": "Hype version: how fast public interest grows even when the product lags.",
@@ -43,19 +47,9 @@ VARIANTS: list[dict] = [
         },
     },
     {
-        "id": "innovation_led",
-        "label": {"ru": "Инновациями", "en": "Innovation-led", "zh": "创新主导"},
-        "weights": {"attention": 0.20, "adoption": 0.30, "innovation": 0.50},
-        "rationale": {
-            "ru": "Взгляд исследователя: важнее, что создаётся, а не что скачивается или обсуждается.",
-            "en": "Researcher view: what gets built matters more than what gets downloaded or discussed.",
-            "zh": "研究者视角：创造比下载或讨论更重要。",
-        },
-    },
-    {
         "id": "equal",
         "label": {"ru": "Равные веса", "en": "Equal weights", "zh": "等权"},
-        "weights": {},  # filled at runtime: 1/3 each
+        "weights": {},  # filled at runtime: 1/2 each
         "rationale": {
             "ru": "Нулевая гипотеза: у нас нет оснований предпочесть один слой другому — поровну.",
             "en": "The null hypothesis: no reason to prefer one layer over another — so equal split.",
