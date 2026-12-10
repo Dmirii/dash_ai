@@ -222,3 +222,62 @@ export interface CitationPayload {
   credit: Record<Lang, string>;
   text: Record<Lang, string>;
 }
+
+/**
+ * The answer to the question the index exists for: how much of each sphere of
+ * life AI has actually entered, and when it reaches "everywhere" there.
+ *
+ * Built from external surveys, not from our own series, so it lives in its own
+ * payload. A sphere without `everywhere` is not a failure: the model refuses to
+ * date a series whose definition changed or which has too few points.
+ */
+export interface AdoptionPoint {
+  year: number;
+  share: number;
+}
+
+export interface AdoptionSphere {
+  sphere: string;
+  label: Record<string, string>;
+  population: string;
+  question: string;
+  source: string;
+  url: string;
+  note: string | null;
+  comparable: boolean;
+  points: AdoptionPoint[];
+  last_observed: AdoptionPoint;
+  forecast: boolean;
+  reason?: string;
+  fit?: { method: string; slope_per_year_logit: number; max_residual_pp: number; points_used: number };
+  crossings?: Record<string, { year: number; ci90: [number | null, number | null]; beyond_measurement: boolean }>;
+  everywhere?: {
+    threshold: number;
+    year: number | null;
+    ci90: [number | null, number | null] | null;
+    beyond_horizon: boolean;
+    already: boolean;
+  };
+  model_now?: { year: number; share: number; is_estimate: boolean };
+}
+
+export interface AdoptionPayload {
+  methodology: {
+    version: string;
+    question: string;
+    model: string;
+    everywhere_threshold: number;
+    horizon_years: number;
+    not_claimed: string[];
+  };
+  spheres: AdoptionSphere[];
+  pooled: {
+    earliest: number;
+    latest: number;
+    spheres_fitted: number;
+    already_above_threshold: string[];
+    no_single_date: boolean;
+    why: string;
+  } | null;
+  as_of_year: number;
+}

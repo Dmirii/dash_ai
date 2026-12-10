@@ -157,6 +157,25 @@ const checks = [
     const json = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     return text.includes(`of ${json.summary.months_total} months`) || text.includes(`из ${json.summary.months_total}`);
   })()],
+  // The adoption section answers the question the index exists for. Two checks:
+  // it is on the page above the fold of the number, and it does not invent a
+  // single date for spheres that are a decade apart.
+  // Order is a DOM question, not a text question: "Composite index" also appears
+  // in the navigation, which sorts before everything.
+  ["answers how much of life AI has entered, before the index", (() => {
+    const ad = container.querySelector("#adoption");
+    const idx = container.querySelector("#index");
+    if (!ad || !idx) return false;
+    // BITMAP_PRECEDING is 2 and PRECEDING is 4; either means `ad` comes first.
+    return (ad.compareDocumentPosition(idx) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_PRECEDING)) !== 0
+      && Boolean(ad.compareDocumentPosition(idx) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })()],
+  ["the adoption section refuses a single date and states the threshold", (() => {
+    const hasSpread = /spheres run from|сферы разошлись/.test(text);
+    const hasThreshold = /90% of a sphere|90% населения сферы/.test(text);
+    const hasUndated = /no date is given|дата не называется/.test(text);
+    return hasSpread && hasThreshold && hasUndated;
+  })()],
   ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
   // Every entrance must land on something. An anchor without a target is a
   // button that silently does nothing.

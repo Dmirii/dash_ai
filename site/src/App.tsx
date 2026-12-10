@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { LANGS, translate, type Lang } from "./i18n";
-import { loadDataset, loadCitation, latest, normalize, toMap, formatDate, formatMonth, hoursSince, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
+import { loadDataset, loadCitation, loadAdoption, latest, normalize, toMap, formatDate, formatMonth, hoursSince, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
 import { CorrelationMatrix } from "./components/Matrix";
-import type { CitationPayload, Dataset, TimelineEvent } from "./types";
+import type { AdoptionPayload, CitationPayload, Dataset, TimelineEvent } from "./types";
 import { LineChart, Sparkline } from "./components/LineChart";
 import { BarList, HeatStrip, Waterfall } from "./components/Charts";
 import { ForecastSummary } from "./components/ForecastSummary";
 import { Entrances } from "./components/Entrances";
 import { Figure } from "./components/Figure";
+import { Adoption } from "./components/Adoption";
 
 // The app is served from a base path (/dash_ai/ on Pages), so the language is
 // the last meaningful segment, not the first character of the path.
@@ -51,6 +52,9 @@ export default function App() {
   const [variantId, setVariantId] = useState<string>("balanced");
   // Loaded separately: a missing citation costs one button, not the dashboard.
   const [citation, setCitation] = useState<CitationPayload | null>(null);
+  // The adoption forecast answers a different question and is fetched
+  // separately: if the file is missing, one section is missing, not the page.
+  const [adoption, setAdoption] = useState<AdoptionPayload | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -58,6 +62,7 @@ export default function App() {
         .then(({ data: payload }) => setData(payload))
         .catch((err: Error) => setError(err.message));
       loadCitation().then(setCitation).catch(() => setCitation(null));
+      loadAdoption().then(setAdoption).catch(() => setAdoption(null));
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -389,6 +394,11 @@ export default function App() {
           </div>
         )}
       </section>
+
+      {/* The question the index exists for, answered before the index itself.
+          It is not derived from the monthly number and does not pretend to be:
+          each sphere carries its own measured point and its own source. */}
+      <Adoption t={t} lang={lang} data={adoption} />
 
       {/* ----------------------------------------------------------------- kpis */}
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">

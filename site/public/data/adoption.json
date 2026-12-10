@@ -1,0 +1,399 @@
+{
+  "methodology": {
+    "version": "0.1.0",
+    "question": "share of a population that uses AI for that population's real work",
+    "model": "logistic in log-odds; ceiling fixed at 100%; bootstrap interval on residual resampling",
+    "everywhere_threshold": 90.0,
+    "horizon_years": 20,
+    "not_claimed": [
+      "that 90% of a surveyed population means 90% of human activity",
+      "that the last few per cent ever arrive: every series has structural non-users",
+      "that different populations can be averaged into one number about the world"
+    ]
+  },
+  "spheres": [
+    {
+      "sphere": "business",
+      "label": {
+        "ru": "Бизнес",
+        "en": "Business",
+        "zh": "企业"
+      },
+      "population": "EU enterprises, 10+ employees",
+      "question": "used at least one AI technology in the reference year",
+      "source": "Eurostat, isoc_eb_ai",
+      "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20251211-2",
+      "note": null,
+      "comparable": true,
+      "points": [
+        {
+          "year": 2021,
+          "share": 7.7
+        },
+        {
+          "year": 2023,
+          "share": 8.1
+        },
+        {
+          "year": 2024,
+          "share": 13.5
+        },
+        {
+          "year": 2025,
+          "share": 20.0
+        }
+      ],
+      "last_observed": {
+        "year": 2025,
+        "share": 20.0
+      },
+      "forecast": true,
+      "fit": {
+        "method": "OLS on log-odds, ceiling fixed at 100%",
+        "slope_per_year_logit": 0.2716,
+        "max_residual_pp": 2.74,
+        "points_used": 4
+      },
+      "crossings": {
+        "50": {
+          "year": 2030.8,
+          "ci90": [
+            2028.3,
+            2036.3
+          ],
+          "beyond_measurement": true,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "75": {
+          "year": 2034.8,
+          "ci90": [
+            2031.0,
+            2043.1
+          ],
+          "beyond_measurement": true,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "90": {
+          "year": 2038.8,
+          "ci90": [
+            2033.8,
+            2050.1
+          ],
+          "beyond_measurement": true,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "95": {
+          "year": 2041.6,
+          "ci90": [
+            2035.6,
+            2054.8
+          ],
+          "beyond_measurement": true,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        }
+      },
+      "everywhere": {
+        "threshold": 90.0,
+        "year": 2038.8,
+        "ci90": [
+          2033.8,
+          2050.1
+        ],
+        "beyond_horizon": false,
+        "already": false
+      },
+      "model_now": {
+        "year": 2026,
+        "share": 21.5,
+        "is_estimate": true
+      }
+    },
+    {
+      "sphere": "business_large",
+      "label": {
+        "ru": "Крупные организации",
+        "en": "Large organisations",
+        "zh": "大型组织"
+      },
+      "population": "large organisations, self-selected survey",
+      "question": "regularly uses AI in at least one business function",
+      "source": "McKinsey State of AI 2017–2025",
+      "url": "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/the-state-of-ai-2025",
+      "note": "The definition changed three times between 2017 and 2025, so the eight-year trend is not one series. It is here to show how much the population matters: 88% here against 20% at Eurostat.",
+      "comparable": false,
+      "points": [
+        {
+          "year": 2017,
+          "share": 20
+        },
+        {
+          "year": 2018,
+          "share": 47
+        },
+        {
+          "year": 2019,
+          "share": 58
+        },
+        {
+          "year": 2020,
+          "share": 50
+        },
+        {
+          "year": 2021,
+          "share": 56
+        },
+        {
+          "year": 2022,
+          "share": 50
+        },
+        {
+          "year": 2023,
+          "share": 55
+        },
+        {
+          "year": 2024,
+          "share": 78
+        },
+        {
+          "year": 2025,
+          "share": 88
+        }
+      ],
+      "last_observed": {
+        "year": 2025,
+        "share": 88
+      },
+      "forecast": false,
+      "reason": "definition changed between years; shown for contrast only"
+    },
+    {
+      "sphere": "education",
+      "label": {
+        "ru": "Образование",
+        "en": "Education",
+        "zh": "教育"
+      },
+      "population": "UK full-time undergraduates",
+      "question": "used AI in at least one way this academic year",
+      "source": "HEPI/Kortext Student Generative AI Survey 2024–2026",
+      "url": "https://www.hepi.ac.uk/wp-content/uploads/2026/03/HEPI-Report-199-Gen-AI-Survey-2026.pdf",
+      "note": "New answer options are added each year, so HEPI itself advises comparing the trend with caution.",
+      "comparable": true,
+      "points": [
+        {
+          "year": 2024,
+          "share": 66
+        },
+        {
+          "year": 2025,
+          "share": 92
+        },
+        {
+          "year": 2026,
+          "share": 95
+        }
+      ],
+      "last_observed": {
+        "year": 2026,
+        "share": 95
+      },
+      "forecast": true,
+      "fit": {
+        "method": "OLS on log-odds, ceiling fixed at 100%",
+        "slope_per_year_logit": 1.1406,
+        "max_residual_pp": 4.6,
+        "points_used": 3
+      },
+      "crossings": {
+        "50": {
+          "year": 2023.2,
+          "ci90": [
+            2022.3,
+            2023.6
+          ],
+          "beyond_measurement": false,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "75": {
+          "year": 2024.2,
+          "ci90": [
+            2023.6,
+            2024.4
+          ],
+          "beyond_measurement": false,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "90": {
+          "year": 2025.2,
+          "ci90": [
+            2025.0,
+            2025.3
+          ],
+          "beyond_measurement": false,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "95": {
+          "year": 2025.8,
+          "ci90": [
+            2025.5,
+            2026.1
+          ],
+          "beyond_measurement": false,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        }
+      },
+      "everywhere": {
+        "threshold": 90.0,
+        "year": 2025.2,
+        "ci90": [
+          2025.0,
+          2025.3
+        ],
+        "beyond_horizon": false,
+        "already": true
+      },
+      "model_now": {
+        "year": 2026,
+        "share": 95.9,
+        "is_estimate": true
+      }
+    },
+    {
+      "sphere": "software",
+      "label": {
+        "ru": "Разработка ПО",
+        "en": "Software",
+        "zh": "软件开发"
+      },
+      "population": "professional developers, Stack Overflow respondents",
+      "question": "currently use AI tools in their development process",
+      "source": "Stack Overflow Developer Survey 2023–2026",
+      "url": "https://survey.stackoverflow.co/2024/ai",
+      "note": "Self-selected community of engaged developers, not all developers.",
+      "comparable": true,
+      "points": [
+        {
+          "year": 2023,
+          "share": 44.2
+        },
+        {
+          "year": 2024,
+          "share": 63.3
+        },
+        {
+          "year": 2025,
+          "share": 80.8
+        },
+        {
+          "year": 2026,
+          "share": 85.2
+        }
+      ],
+      "last_observed": {
+        "year": 2026,
+        "share": 85.2
+      },
+      "forecast": true,
+      "fit": {
+        "method": "OLS on log-odds, ceiling fixed at 100%",
+        "slope_per_year_logit": 0.6842,
+        "max_residual_pp": 3.65,
+        "points_used": 4
+      },
+      "crossings": {
+        "50": {
+          "year": 2023.2,
+          "ci90": [
+            2022.9,
+            2023.4
+          ],
+          "beyond_measurement": false,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "75": {
+          "year": 2024.8,
+          "ci90": [
+            2024.7,
+            2025.0
+          ],
+          "beyond_measurement": false,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "90": {
+          "year": 2026.4,
+          "ci90": [
+            2026.1,
+            2026.8
+          ],
+          "beyond_measurement": true,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        },
+        "95": {
+          "year": 2027.5,
+          "ci90": [
+            2027.1,
+            2028.1
+          ],
+          "beyond_measurement": true,
+          "ci_caveat": "residual bootstrap: covers measurement noise, not a change of trend"
+        }
+      },
+      "everywhere": {
+        "threshold": 90.0,
+        "year": 2026.4,
+        "ci90": [
+          2026.1,
+          2026.8
+        ],
+        "beyond_horizon": false,
+        "already": false
+      },
+      "model_now": {
+        "year": 2026,
+        "share": 87.0,
+        "is_estimate": true
+      }
+    },
+    {
+      "sphere": "health",
+      "label": {
+        "ru": "Медицина",
+        "en": "Healthcare",
+        "zh": "医疗"
+      },
+      "population": "US physicians, AMA survey",
+      "question": "currently use AI in their practice",
+      "source": "American Medical Association, Augmented Intelligence survey",
+      "url": "https://www.ama-assn.org/practice-management/digital-health/2-3-physicians-are-using-health-ai-78-2023",
+      "note": "Two points only: the fit is a line through them with a very wide interval, and it is labelled as such.",
+      "comparable": true,
+      "points": [
+        {
+          "year": 2023,
+          "share": 38
+        },
+        {
+          "year": 2024,
+          "share": 66
+        }
+      ],
+      "last_observed": {
+        "year": 2024,
+        "share": 66
+      },
+      "forecast": true,
+      "reason": "needs 3 points to fit, has 2"
+    }
+  ],
+  "pooled": {
+    "earliest": 2025.2,
+    "latest": 2038.8,
+    "spheres_fitted": 3,
+    "already_above_threshold": [
+      "education"
+    ],
+    "no_single_date": true,
+    "why": "the spheres are at different stages by more than a decade; any single year would describe none of them"
+  },
+  "as_of_year": 2026
+}
