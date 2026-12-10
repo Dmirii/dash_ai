@@ -44,6 +44,28 @@ function yearLabel(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Math.round(value));
 }
 
+/** Pick the reader's language out of a field that may still be a plain string
+ *  (older payloads) or may be missing a translation. Falling back to English is
+ *  the honest behaviour: a half-translated caption is worse than a foreign one,
+ *  because the reader cannot tell which part is borrowed. */
+function localised(value: unknown, lang: string): string {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object") return "";
+  const map = value as Record<string, string>;
+  return map[lang] ?? map.en ?? Object.values(map)[0] ?? "";
+}
+
+function notClaimedText(
+  claims: AdoptionPayload["methodology"]["not_claimed"],
+  order: string[] | undefined,
+  lang: string,
+): string {
+  // Flat string array: an older payload, print as it comes.
+  if (Array.isArray(claims)) return claims.join(" ");
+  const keys = order ?? Object.keys(claims);
+  return keys.map((k) => localised(claims[k], lang)).filter(Boolean).join(" ");
+}
+
 export function Adoption({ t, lang, data }: Props) {
   if (!data) return null;
   const threshold = data.methodology.everywhere_threshold;
@@ -89,7 +111,7 @@ export function Adoption({ t, lang, data }: Props) {
         <div className="mt-4 border-t border-line/60 pt-3">
           <p className="text-[11px] leading-relaxed text-muted">
             <span className="text-fg/80">{t("adopt.not_claimed")}: </span>
-            {data.methodology.not_claimed.join(" ")}
+            {notClaimedText(data.methodology.not_claimed, data.methodology.not_claimed_order, lang)}
           </p>
           <p className="mt-1.5 text-[11px] leading-relaxed text-muted/80">
             {t("adopt.model")}: {data.methodology.model}
@@ -130,7 +152,7 @@ function SphereCard({
           population is on the card, not in a tooltip. */}
       <div className="mt-2 flex items-baseline gap-1.5">
         <span className="kpi text-2xl font-semibold text-fg">{last.share.toFixed(0)}%</span>
-        <span className="text-[10px] text-muted/80">{sphere.population}</span>
+        <span className="text-[10px] text-muted/80">{localised(sphere.text?.population, lang) || sphere.population}</span>
       </div>
 
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/6">
@@ -161,7 +183,7 @@ function SphereCard({
         ) : (
           <span className="text-muted">
             {t("adopt.nodate")}
-            {sphere.reason ? `: ${sphere.reason}` : ""}
+            {sphere.reason ? `: ${localised(sphere.reason, lang)}` : ""}
           </span>
         )}
       </div>
@@ -174,7 +196,9 @@ function SphereCard({
         </p>
       )}
 
-      <p className="mt-2 text-[10px] leading-relaxed text-muted/70">{sphere.question}</p>
+      <p className="mt-2 text-[10px] leading-relaxed text-muted/70">
+        {localised(sphere.text?.question, lang) || sphere.question}
+      </p>
       <a
         href={sphere.url}
         target="_blank"

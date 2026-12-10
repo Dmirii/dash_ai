@@ -37,7 +37,11 @@ def test_a_series_whose_definition_moved_is_never_fitted():
     large = next(s for s in built["spheres"] if s["sphere"] == "business_large")
     assert large["forecast"] is False
     assert "everywhere" not in large
-    assert "definition" in large["reason"]
+    # Named by key, not by matching prose: the test must fail when the *reason*
+    # is wrong, not when someone rewords the sentence.
+    assert isinstance(large["reason"], dict)
+    assert "definition" in large["reason"]["en"]
+    assert "определение" in large["reason"]["ru"]
 
 
 def test_a_series_with_two_points_is_not_given_a_date():
@@ -46,16 +50,19 @@ def test_a_series_with_two_points_is_not_given_a_date():
     built = m.build(2026)
     health = next(s for s in built["spheres"] if s["sphere"] == "health")
     assert "everywhere" not in health
-    assert "needs 3 points" in health["reason"]
+    assert "needs 3 points" in health["reason"]["en"]
+    assert "3 точки" in health["reason"]["ru"]
 
 
 def test_the_forecast_never_claims_that_all_of_life_is_covered():
     """'Everywhere' is a stated threshold on a named population."""
     built = m.build(2026)
     assert built["methodology"]["everywhere_threshold"] == 90.0
-    claims = " ".join(built["methodology"]["not_claimed"]).lower()
-    assert "90% of a surveyed population" in claims
-    assert "structural non-users" in claims
+    claims = built["methodology"]["not_claimed"]
+    assert "surveyed_not_activity" in claims
+    assert "structural_non_users" in claims
+    assert "90% of a surveyed population" in claims["surveyed_not_activity"]["en"].lower()
+    assert "structural non-users" in claims["structural_non_users"]["en"].lower()
 
 
 def test_no_pooled_date_is_published():
@@ -102,3 +109,34 @@ def test_published_payload_matches_the_module():
     for sphere in payload["spheres"]:
         # Every published sphere carries its provenance, dated or not.
         assert sphere["source"] and sphere["population"] and sphere["question"]
+
+
+def test_every_reader_facing_string_exists_in_all_three_languages():
+    """A Russian page that prints "EU enterprises, 10+ employees" is a
+    half-translated page: the reader cannot tell which part is borrowed.
+
+    The same rule as the site's dictionary parity check, applied to the data.
+    """
+    built = m.build(2026)
+    langs = {"ru", "en", "zh"}
+
+    for sphere in built["spheres"]:
+        for field in ("population", "question"):
+            values = sphere["text"][field]
+            assert set(values) >= langs, f"{sphere['sphere']}.{field}: {sorted(values)}"
+            assert all(v.strip() for v in values.values()), f"{sphere['sphere']}.{field} is blank"
+
+    for sphere in built["spheres"]:
+        reason = sphere.get("reason")
+        if reason is None:
+            continue
+        assert isinstance(reason, dict), f"{sphere['sphere']} reason is a bare string"
+        assert set(reason) >= langs, f"{sphere['sphere']}.reason: {sorted(reason)}"
+
+    claims = built["methodology"]["not_claimed"]
+    order = built["methodology"]["not_claimed_order"]
+    assert order, "claims must be listed in a stable order for the page"
+    for key in order:
+        assert key in claims, key
+        assert set(claims[key]) >= langs, f"{key}: {sorted(claims[key])}"
+

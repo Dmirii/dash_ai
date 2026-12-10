@@ -236,11 +236,16 @@ export interface AdoptionPoint {
   share: number;
 }
 
+/** A figure's caption in each language. English is the source text and the
+ *  fallback; `ru`/`zh` exist so a Russian page is not half English. */
+export type Localised = Record<string, string>;
+
 export interface AdoptionSphere {
   sphere: string;
   label: Record<string, string>;
   population: string;
   question: string;
+  text?: { population?: Localised; question?: Localised };
   source: string;
   url: string;
   note: string | null;
@@ -248,7 +253,7 @@ export interface AdoptionSphere {
   points: AdoptionPoint[];
   last_observed: AdoptionPoint;
   forecast: boolean;
-  reason?: string;
+  reason?: Localised | string;
   fit?: { method: string; slope_per_year_logit: number; max_residual_pp: number; points_used: number };
   crossings?: Record<string, { year: number; ci90: [number | null, number | null]; beyond_measurement: boolean }>;
   everywhere?: {
@@ -268,7 +273,10 @@ export interface AdoptionPayload {
     model: string;
     everywhere_threshold: number;
     horizon_years: number;
-    not_claimed: string[];
+    /** Keyed claims, e.g. `structural_non_users`, so a test can name the one it
+     *  asserts. Older payloads may still carry the flat string array. */
+    not_claimed: Record<string, Localised> | string[];
+    not_claimed_order?: string[];
   };
   spheres: AdoptionSphere[];
   pooled: {
