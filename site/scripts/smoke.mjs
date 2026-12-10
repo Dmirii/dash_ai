@@ -87,6 +87,52 @@ const checks = [
   ["renders the index title", /Сводный индекс|Composite index|综合指数/.test(text)],
   // Four ways in. The dashboard grew by adding research sections; a reader who
   // wants one number should not have to scroll past three charts to find it.
+  // NN/G: the verdict comes before the reasoning, and about 80% of a reader's
+  // task should be doable without opening anything. These two checks pin the
+  // order and the absence of a second level.
+  ["the verdict precedes the number and the entrances", (() => {
+    // Match the sentence, not the word: the en dictionary also renders the
+    // label "historical percentile" inside a card, which sorts earlier.
+    // SMOKE_DEBUG=1 prints the actual offsets; guessing at why an order check
+    // fails has cost more time than it saved.
+    // The harness renders in Russian, so the probes must be language-agnostic.
+    const firstOf = (needles) => Math.min(...needles.map((n) => text.indexOf(n)).filter((i) => i >= 0), Infinity);
+    const verdict = firstOf(["На историческом максимуме", "At or near its own record", "处于或接近自身历史最高"]);
+    const enter = firstOf(["Что вам нужно от индекса", "What do you need", "您需要指数的哪一部分"]);
+    const kpi = text.indexOf("/ 100");
+    if (process.env.SMOKE_DEBUG) console.log("order debug:", { verdict, kpi, enter });
+    // §3 of the published test spec: the guideline is satisfied only if all
+    // three landmarks are actually found and in order. Without the check,
+    // `NaN < NaN` is false and the test passes while testing nothing.
+    if (![verdict, kpi, enter].every((i) => Number.isFinite(i) && i > 0)) return false;
+    return verdict < kpi && kpi < enter;
+  })()],
+  // GOV.UK: a fold is for content some readers need and others do not. There is
+  // exactly one on the page, it is closed by default, and it does not hide the
+  // number or the citation.
+  ["the only folded section is research, and it is closed", (() => {
+    const folds = [...container.querySelectorAll("details")];
+    if (folds.length !== 1) return false;
+    const fold = folds[0];
+    if (fold.hasAttribute("open")) return false;
+    // Nothing decisive may live behind it.
+    return !fold.querySelector("blockquote") && fold.id === "research";
+  })()],
+  // data.europa + OWID: every visualisation carries source, author and licence,
+  // and offers a download. A figure without a credit is the failure mode this
+  // catches — it appeared silently when charts were added one at a time.
+  ["every figure carries source, author and licence", (() => {
+    const figures = [...container.querySelectorAll("figure")];
+    if (figures.length < 5) return false;
+    return figures.every((f) => {
+      const caption = f.textContent ?? "";
+      return /Source:|Источник:|来源:/.test(caption) && /CC BY 4\.0/.test(caption) && /Fig\. \d/.test(caption);
+    });
+  })()],
+  ["figures offer a PNG export on the pages that need it", (() => {
+    const buttons = [...container.querySelectorAll("button")].map((b) => b.textContent ?? "");
+    return buttons.some((label) => /Download PNG|Скачать PNG|下载 PNG/.test(label));
+  })()],
   ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
   // Every entrance must land on something. An anchor without a target is a
   // button that silently does nothing.

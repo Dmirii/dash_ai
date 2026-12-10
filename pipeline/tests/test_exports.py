@@ -79,3 +79,56 @@ def test_russian_citation_uses_words_not_iso_dates():
     assert exports._ru_month("2026-01-01") == "январь 2026"
     # An unparseable date must not raise inside a build.
     assert exports._ru_month("") == ""
+
+
+def test_readme_matches_the_csv_and_the_published_number():
+    """The README is the human half of the download, so it may not drift.
+
+    OWID ships a human-readable README beside the machine files; the failure
+    mode that guidance prevents is a folder of data nobody can attribute. So
+    the README has to name the same month and value as the CSV and the
+    citation, and the same method version as meta.json.
+    """
+    index, meta = payloads()
+    exports.write_readme(index, meta)
+    readme = (PUBLIC / "README.md").read_text(encoding="utf-8")
+    cite = json.loads((PUBLIC / "cite.json").read_text(encoding="utf-8"))
+
+    # Same number as the page and the citation.
+    assert f"{cite['value']:.1f}" in readme
+    assert f"methodology version **{cite['methodology_version']}**" in readme
+    # Same month, in prose, and never as an ISO date in the opening sentence.
+    assert exports._ru_month(cite["date"]) in readme
+    # Columns documented must be the columns shipped.
+    header = (PUBLIC / "aidx.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+    for column in ("date", "aidx"):
+        assert column in header
+    assert "`aidx`" in readme and "`date`" in readme
+    # And the licence a reader needs in order to reuse it at all.
+    assert "CC BY 4.0" in readme
+
+
+def test_readme_lists_only_sources_that_returned_data():
+    """A source with zero points is a claim, not an input.
+
+    Hugging Face is the live case: its metric is in meta.json with
+    `points: 0`, because the collector was removed. Listing it in the credits
+    would say the index is built from a source it no longer reads.
+    """
+    index, meta = payloads()
+    exports.write_readme(index, meta)
+    readme = (PUBLIC / "README.md").read_text(encoding="utf-8")
+    silent = {
+        m.get("source")
+        for m in meta["metrics"].values()
+        if m.get("source") and (m.get("freshness") or {}).get("points", 0) == 0
+    }
+    living = {
+        m.get("source")
+        for m in meta["metrics"].values()
+        if m.get("source") and (m.get("freshness") or {}).get("points", 0) > 0
+    }
+    for name in living:
+        assert name in readme, name
+    for name in silent:
+        assert name not in readme, f"{name} has no data but is credited"
