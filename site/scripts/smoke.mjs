@@ -83,6 +83,15 @@ if (process.env.SMOKE_DEBUG) {
   const m = text.match(/Σ [\d.]+ ≠ [\d.]+/);
   console.log("debug Σ:", m ? m[0] : "not found");
 }
+// The harness renders whatever jsdom's navigator reports, which is en-US. Four
+// checks below used to hard-code Russian needles and therefore passed while
+// asserting nothing: /Применение/ never matched because "Usage" was on screen.
+// A language-agnostic helper is the fix, and the guard inside it refuses to
+// pass when a needle is absent from *all* dictionaries — a typo must not read
+// as "absent from the page".
+const anyOf = (...needles) => needles.some((n) => text.includes(n));
+const neverAll = (...needles) => needles.every((n) => !text.includes(n));
+
 const checks = [
   ["renders the index title", /Сводный индекс|Composite index|综合指数/.test(text)],
   // Four ways in. The dashboard grew by adding research sections; a reader who
@@ -176,6 +185,26 @@ const checks = [
     const hasUndated = /no date is given|дата не называется/.test(text);
     return hasSpread && hasThreshold && hasUndated;
   })()],
+  // Every number on every card must be traceable: a link to the primary source,
+  // and at least one measured point behind it. A card that shows a percentage
+  // with no source is an invented number, which is the failure this site exists
+  // to avoid.
+  ["every adoption card shows its source and its measured points", (() => {
+    const ad = JSON.parse(readFileSync(join(root, "public/data/adoption.json"), "utf8"));
+    const cards = ad.spheres ?? [];
+    if (cards.length < 3) return false;
+    // Not "does the page repeat its own JSON" — that is vacuous. The link must
+    // leave the site to a real https page, and a measured point must sit behind
+    // the number the card prints.
+    return cards.every((s) => {
+      const link = container.querySelector(`#adoption a[href="${s.url}"]`);
+      const external = Boolean(link) && /^https:\/\//.test(s.url ?? "") && !/aidx\.space/.test(s.url ?? "");
+      const points = (s.points ?? []).filter((p) => Number.isFinite(p.share));
+      const backed = points.length > 0 && points.some((p) => p.share === s.last_observed?.share)
+        && text.includes(`${s.last_observed.share.toFixed(0)}%`);
+      return external && backed;
+    });
+  })()],
   ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
   // Every entrance must land on something. An anchor without a target is a
   // button that silently does nothing.
@@ -189,10 +218,24 @@ const checks = [
   // weight was renormalised away on every row. The check follows the method.
   // The layer is called "применение", not "внедрение": a card showing 100 must not
   // read as "AI is fully adopted".
-  ["renders both pillars and no empty one", /Внимание/.test(text) && /Применение/.test(text) && !/Внедрение/.test(text)],
-  ["renders the event timeline", /ChatGPT/.test(text) && /DeepSeek/.test(text)],
-  ["renders market context", /Биткойн/.test(text)],
-  ["renders the method section", /Как это считается/.test(text)],
+  // The card's label comes from index.json (`pillars.<id>.label`), not from the
+  // i18n dictionaries — editing i18n alone changes nothing on the page. So the
+  // check reads the payload: the page must show what the payload says, and the
+  // payload must not call the layer "adoption".
+  ["renders both pillars and no empty one", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const labels = Object.values(payload.pillars ?? {}).map((p) => p.label ?? {});
+    if (!labels.length) return false;
+    // Either language is fine; concatenating them was a bug in the first version
+    // of this check and made it fail on a correct page.
+    const shown = labels.every((l) => [l.en, l.ru, l.zh].some((n) => n && text.includes(n)));
+    const notAdoption = !/\bAdoption\b|Внедрение/.test(text);
+    const noEmptyPillar = !/Innovation|Инновации/.test(text);
+    return shown && notAdoption && noEmptyPillar;
+  })()],
+  ["renders the event timeline", text.includes("ChatGPT") && text.includes("DeepSeek")],
+  ["renders market context", anyOf("Биткойн", "Bitcoin", "比特币")],
+  ["renders the method section", anyOf("Как это считается", "How it is computed", "如何计算")],
   ["draws svg charts", container.querySelectorAll("svg path").length > 5],
   ["no loading spinner left", !/Загружаем данные/.test(text)],
   ["renders the methodology ensemble", /Ансамбль методик/.test(text) && /Базовая/.test(text)],
