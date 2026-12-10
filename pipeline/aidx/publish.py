@@ -559,7 +559,8 @@ def build() -> list[pathlib.Path]:
                 f"  Updated: {meta.get('generated_at', '—')}",
                 "/* SOURCES */",
                 "  Wikimedia Pageviews API, GDELT 2.0 Doc API, npm registry, PyPI (pypistats),",
-                "  Hugging Face Hub, OpenAlex, Binance, Bank of Russia, Yahoo Finance",
+                "  Binance, Bank of Russia, Yahoo Finance",
+                "  Registered but not in the index: Hugging Face Hub, OpenAlex",
                 "",
             ]
         ),
@@ -641,8 +642,9 @@ def build() -> list[pathlib.Path]:
                   f"{COLLECTED['ru']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
                   "Открытый месячный индекс того, насколько ИИ вошёл в жизнь. Считается из открытых "
-                  "источников (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex), код и данные — в "
-                  "репозитории, число можно пересчитать. Лицензия данных CC BY 4.0.\n\n"
+                  "источников (Wikimedia, GDELT, npm, PyPI), код и данные — в репозитории, число можно "
+                  "пересчитать. Hugging Face и OpenAlex остаются в реестре источников, но в число не "
+                  "входят: у них нет истории нужной длины. Лицензия данных CC BY 4.0.\n\n"
                   f"## {ns[1]}\n\n"
                   "100 — исторический максимум метрики, 0 — её исторический минимум. Это позиция в "
                   "собственной истории, а не доля жизни, занятая ИИ. Текущее значение находится в "
@@ -654,8 +656,9 @@ def build() -> list[pathlib.Path]:
                   f"{COLLECTED['en']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
                   "An open monthly index of how deeply AI has entered real life. Computed from open "
-                  "sources (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex); the code and data are "
-                  "in the repository and the number can be recomputed. Data licence CC BY 4.0.\n\n"
+                  "sources (Wikimedia, GDELT, npm, PyPI); the code and data are in the repository and the "
+                  "number can be recomputed. Hugging Face and OpenAlex stay in the source registry but are "
+                  "not in the number: they have no history of the required length. Data licence CC BY 4.0.\n\n"
                   f"## {ns[1]}\n\n"
                   "100 is the metric's historical maximum, 0 its historical minimum. This is a position "
                   "in its own history, not the share of life AI occupies. The current value sits at "
