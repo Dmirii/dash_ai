@@ -116,6 +116,8 @@ def build() -> list[pathlib.Path]:
         ("correlations.json", "корреляции с рынком и лаги"),
         ("forecast.json", "тренд и бэктест против random walk"),
         ("events.json", "события с датами, категориями, z-оценкой и ссылками"),
+        ("aidx.csv", "тот же ряд месячными строками: date, aidx, слои и метрики"),
+        ("cite.json", "готовая цитата на трёх языках + версия методики и лицензия"),
     ]:
         lines.append(f"- [{name}]({SITE}/data/{name}) — {desc}")
     lines += [
@@ -1045,5 +1047,11 @@ def _forecast_jsonld(index: dict, forecast: dict, events: list[dict]) -> dict:
 
 
 if __name__ == "__main__":
-    for path in build():
+    written = build()
+    # The CSV and the citation are derived from `index.json` and `meta.json`, so
+    # they are built after them — one command, no way to publish a stale quote.
+    from . import exports
+
+    written += exports.build()
+    for path in written:
         print(f"wrote {path.relative_to(path.parents[2])}")

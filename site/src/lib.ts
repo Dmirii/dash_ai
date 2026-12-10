@@ -1,4 +1,4 @@
-import type { Dataset, Point, SeriesBlock } from "./types";
+import type { CitationPayload, Dataset, Point, SeriesBlock } from "./types";
 
 const CACHE_KEY = "aidx.dataset.v1";
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -23,6 +23,21 @@ async function fetchJson<T>(name: FileName): Promise<T> {
   const res = await fetch(url, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`);
   return (await res.json()) as T;
+}
+
+/**
+ * The citation is fetched on its own and is allowed to fail: a missing
+ * `cite.json` costs the "copy quote" button, not the dashboard.
+ */
+export async function loadCitation(): Promise<CitationPayload | null> {
+  try {
+    const url = `${import.meta.env.BASE_URL}data/cite.json`;
+    const res = await fetch(url, { cache: "no-cache" });
+    if (!res.ok) return null;
+    return (await res.json()) as CitationPayload;
+  } catch {
+    return null;
+  }
 }
 
 /** Loads the whole payload once; falls back to the last good copy in localStorage. */
