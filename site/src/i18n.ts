@@ -92,6 +92,9 @@ const ru: Dict = {
   "state.partial.body":
     "Слои без данных ({layers}) в сумму не входят, веса остальных пересчитаны. Так честнее, чем подставлять ноль.",
   "state.provisional.title": "Свежий месяц ещё в пути.",
+  "state.provisional.overdue.title": "Месяц так и не дозалился.",
+  "state.provisional.overdue.body":
+    "Число — за {headline} · {month} ({value}) остаётся неполным больше двух месяцев. Источники за него так и не отдали весь месяц — это не задержка, а пробел в данных, и «станет главным, когда догонят» больше не обещание, а вопрос.",
   "state.provisional.body":
     // The month already ends in a dot in ru ("окт. 2026 г."), so no second one.
     "Число — за {headline} · {month} ({value}) неполный: источники отдали не весь месяц. Станет главным, когда догонят.",
@@ -317,6 +320,9 @@ const en: Dict = {
   "state.partial.body":
     "Layers without data ({layers}) are left out and the rest are reweighted. That is more honest than pasting in a zero.",
   "state.provisional.title": "The newest month is still in transit.",
+  "state.provisional.overdue.title": "That month never arrived.",
+  "state.provisional.overdue.body":
+    "The number is for {headline} · {month} ({value}) has stayed incomplete for more than two months. Sources never delivered the whole month for it. That is not a delay, it is a hole in the data, and “it takes over once they catch up” is no longer a promise but an open question.",
   "state.provisional.body":
     "The number is for {headline} · {month} ({value}) is incomplete: sources did not deliver the whole month. It takes over once they catch up.",
   "state.partial.empty": "no data yet",
@@ -514,6 +520,9 @@ const zh: Dict = {
   "state.partial.body":
     "无数据的层（{layers}）不计入，其余层权重已重新归一化。这比填零更诚实。",
   "state.provisional.title": "最新月份仍在路上。",
+  "state.provisional.overdue.title": "该月份始终未能补齐。",
+  "state.provisional.overdue.body":
+    "数值对应 {headline}。{month}（{value}）已超过两个月仍不完整：数据源始终没有提供整月数据。这不是延迟，而是数据缺口，「补齐后将成为主要数值」已不再是承诺，而是一个未解的问题。",
   "state.provisional.body":
     "数值对应 {headline}。{month}（{value}）不完整：数据源未提供整月。补齐后将成为主要数值。",
   "state.partial.empty": "暂无数据",

@@ -320,8 +320,12 @@ export default function App() {
         )}
         {summary.provisional && (
           <div className="mt-2 rounded-xl border border-risk/25 bg-risk/6 px-4 py-3 text-[12px] leading-relaxed text-risk/90">
-            <strong className="font-medium">{t("state.provisional.title")}</strong>{" "}
-            {t("state.provisional.body")
+            {/* A provisional month has an expiry. Past it, promising that the
+                month "will take over" is a claim the data has already refuted. */}
+            <strong className="font-medium">
+              {t(summary.provisional_overdue ? "state.provisional.overdue.title" : "state.provisional.title")}
+            </strong>{" "}
+            {t(summary.provisional_overdue ? "state.provisional.overdue.body" : "state.provisional.body")
               .replace("{headline}", formatMonth(summary.date, lang))
               .replace("{month}", formatMonth(summary.provisional.date, lang))
               .replace("{value}", summary.provisional.value.toFixed(1))}

@@ -94,6 +94,12 @@ export interface IndexSummary {
   stalest_source?: StalestSource | null;
   /** The newest month, when it looked under-collected; the headline is the one before it. */
   provisional?: ProvisionalMonth | null;
+  /**
+   * True when the provisional month ended two or more months ago. The page then
+   * stops promising that it "will take over" — that promise has an expiry, and
+   * without one a stuck month reads exactly like a month in transit.
+   */
+  provisional_overdue?: boolean | null;
   empty_pillars: string[];
   date: string;
   value: number;
