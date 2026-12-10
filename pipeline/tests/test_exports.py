@@ -160,3 +160,47 @@ def test_credits_name_sources_that_actually_feed_the_index():
     for source in ("GDELT", "Wikimedia", "npm", "PyPI", "OpenAlex", "Binance"):
         assert source.lower() in known, source
         assert source in text, source
+
+
+def test_position_sentence_never_calls_a_silver_medal_a_record():
+    """The sentence that replaced the percentile must survive every case.
+
+    The page shipped "at or near its own record" while one month stood higher,
+    because the sentence was built from a percentile that saturates on a rising
+    series. These cases pin the replacements.
+    """
+    from aidx import publish
+
+    def sentence(**kw):
+        base = {"percentile": 98.8, "months_total": 82}
+        base.update(kw)
+        return publish._position_sentence(base, "en")
+
+    assert "record" in sentence(months_above=0).lower()
+    assert "not the high" in sentence(months_above=1)
+    # Prose, not a numeral: "exactly one of 82" reads as a sentence.
+    assert "one of 82" in sentence(months_above=1)
+    assert "5 of 82" in sentence(months_above=5)
+    # No case may claim the record while months_above > 0.
+    for above in (1, 2, 7):
+        assert "the record" not in sentence(months_above=above).lower()
+    # Russian and Chinese exist and carry the count too.
+    assert "рекорд" in publish._position_sentence({"months_above": 1, "months_total": 82}, "ru").lower()
+    assert "82" in publish._position_sentence({"months_above": 1, "months_total": 82}, "zh")
+
+
+def test_the_published_index_carries_the_count_behind_its_position():
+    """A crawler reading llms.txt must get the same qualifier as a reader."""
+    index, _ = payloads()
+    s = index["summary"]
+    assert isinstance(s.get("months_above"), int)
+    assert isinstance(s.get("months_total"), int)
+    assert 0 <= s["months_above"] < s["months_total"]
+    page = pathlib.Path(__file__).resolve().parents[2] / "site" / "public" / "en" / "index.txt"
+    body = page.read_text(encoding="utf-8")
+    asserted = (
+        "record" in body.lower()
+        if s["months_above"] == 0
+        else "months are higher" in body or "Second-best" in body
+    )
+    assert asserted, "the Markdown mirror still states a bare percentile"

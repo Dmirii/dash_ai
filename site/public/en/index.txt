@@ -8,7 +8,7 @@ An open monthly index of how deeply AI has entered real life. Computed from open
 
 ## How to read the number
 
-100 is the metric's historical maximum, 0 its historical minimum. This is a position in its own history, not the share of life AI occupies. The current value sits at percentile 98.8 of that history.
+100 is the metric's historical maximum, 0 its historical minimum. This is a position in its own history, not the share of life AI occupies. Second-best month on record: exactly one of 82 months is higher, so this is not the high.
 
 ## Layers
 
