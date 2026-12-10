@@ -150,6 +150,21 @@ const checks = [
     // The fixture is months old by construction, so a missing warning is a bug.
     return hours >= 48 ? warned : !warned;
   })()],
+  // The cards printed the nominal weight (×0.30) while the arithmetic used a
+  // renormalised one (0.43) because a layer has no data. The waterfall already
+  // used the effective weight; the cards disagreed with it.
+  ["layer cards show the weight the number actually carried", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const live = Object.entries(payload.pillars).filter(
+      ([pid]) => typeof payload.summary.pillars[pid] === "number",
+    );
+    if (!live.length) return true;
+    const total = live.reduce((acc, [, p]) => acc + p.weight, 0);
+    const renormalised = Math.abs(total - 1) > 1e-9;
+    if (!renormalised) return true;
+    const effective = live.map(([pid, p]) => [pid, p.weight / total]);
+    return effective.every(([, w]) => text.includes(`→ ${w.toFixed(2)}`));
+  })()],
   ["provisional month is disclosed in the page", (() => {
     const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     if (!payload.summary.provisional) return true;
