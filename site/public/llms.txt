@@ -26,6 +26,8 @@
 - [correlations.json](https://aidx.space/data/correlations.json) — корреляции с рынком и лаги
 - [forecast.json](https://aidx.space/data/forecast.json) — тренд и бэктест против random walk
 - [events.json](https://aidx.space/data/events.json) — события с датами, категориями, z-оценкой и ссылками
+- [aidx.csv](https://aidx.space/data/aidx.csv) — тот же ряд месячными строками: date, aidx, слои и метрики
+- [cite.json](https://aidx.space/data/cite.json) — готовая цитата на трёх языках + версия методики и лицензия
 
 ## Слои индекса
 

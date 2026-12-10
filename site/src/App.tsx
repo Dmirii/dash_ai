@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { LANGS, translate, type Lang } from "./i18n";
-import { loadDataset, latest, normalize, toMap, formatDate, formatMonth, hoursSince, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
+import { loadDataset, loadCitation, latest, normalize, toMap, formatDate, formatMonth, hoursSince, PILLAR_COLORS, CATEGORY_COLORS } from "./lib";
 import { CorrelationMatrix } from "./components/Matrix";
-import type { Dataset, TimelineEvent } from "./types";
+import type { CitationPayload, Dataset, TimelineEvent } from "./types";
 import { LineChart, Sparkline } from "./components/LineChart";
 import { BarList, HeatStrip, Waterfall } from "./components/Charts";
 import { ForecastSummary } from "./components/ForecastSummary";
+import { Entrances } from "./components/Entrances";
 
 // The app is served from a base path (/dash_ai/ on Pages), so the language is
 // the last meaningful segment, not the first character of the path.
@@ -33,12 +34,15 @@ export default function App() {
   const [showContrib, setShowContrib] = useState(true);
   const [eventFilter, setEventFilter] = useState<string>("all");
   const [variantId, setVariantId] = useState<string>("balanced");
+  // Loaded separately: a missing citation costs one button, not the dashboard.
+  const [citation, setCitation] = useState<CitationPayload | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       loadDataset()
         .then(({ data: payload }) => setData(payload))
         .catch((err: Error) => setError(err.message));
+      loadCitation().then(setCitation).catch(() => setCitation(null));
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -332,6 +336,8 @@ export default function App() {
           </div>
         )}
       </section>
+
+      <Entrances t={t} lang={lang} base={base} citation={citation} />
 
       {/* ----------------------------------------------------------------- kpis */}
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -879,6 +885,14 @@ export default function App() {
               <h3 className="mt-4 text-sm font-medium text-fg">{t("data.title")}</h3>
               <p className="mt-1 text-[11px] text-muted">{t("data.subtitle")}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
+                {/* CSV first: the most common question is "can I have this as a
+                    table", and the answer should not require reading JSON. */}
+                <a
+                  href={`${base}data/aidx.csv`}
+                  className="rounded border border-adoption/40 bg-adoption/8 px-2 py-0.5 text-[10px] text-adoption transition-colors hover:border-adoption/70"
+                >
+                  aidx.csv
+                </a>
                 {["index", "market", "components", "correlations", "forecast", "events", "meta"].map((file) => (
                   <a
                     key={file}
@@ -891,7 +905,10 @@ export default function App() {
               </div>
               {/* The machine surface is for people too: the methodology, the
                   forecast as text, and the widget are one click away. */}
-              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted">
+              <div
+                id="widget"
+                className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted"
+              >
                 {(
                   [
                     ["methodology.md", t("data.methodology")],

@@ -85,6 +85,17 @@ if (process.env.SMOKE_DEBUG) {
 }
 const checks = [
   ["renders the index title", /Сводный индекс|Composite index|综合指数/.test(text)],
+  // Four ways in. The dashboard grew by adding research sections; a reader who
+  // wants one number should not have to scroll past three charts to find it.
+  ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
+  // Every entrance must land on something. An anchor without a target is a
+  // button that silently does nothing.
+  ["every entrance has a target section", ["cite", "data", "widget", "method"].every((id) => container.querySelector(`#${id}`))],
+  ["shows a ready citation with the same number as the page", (() => {
+    const cite = JSON.parse(readFileSync(join(root, "public/data/cite.json"), "utf8"));
+    return text.includes(cite.value.toFixed(1)) && text.includes(cite.methodology_version);
+  })()],
+  ["links the CSV next to the JSON", Boolean(container.querySelector('a[href$="data/aidx.csv"]'))],
   // Two pillars since methodology 0.2: `innovation` had zero points and its
   // weight was renormalised away on every row. The check follows the method.
   ["renders both pillars and no empty one", /Внимание/.test(text) && /Внедрение/.test(text) && !/Инновации/.test(text)],
