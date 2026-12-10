@@ -55,15 +55,15 @@ function localised(value: unknown, lang: string): string {
   return map[lang] ?? map.en ?? Object.values(map)[0] ?? "";
 }
 
-function notClaimedText(
+function notClaimedList(
   claims: AdoptionPayload["methodology"]["not_claimed"],
   order: string[] | undefined,
   lang: string,
-): string {
+): string[] {
   // Flat string array: an older payload, print as it comes.
-  if (Array.isArray(claims)) return claims.join(" ");
+  if (Array.isArray(claims)) return claims;
   const keys = order ?? Object.keys(claims);
-  return keys.map((k) => localised(claims[k], lang)).filter(Boolean).join(" ");
+  return keys.map((k) => localised(claims[k], lang)).filter(Boolean);
 }
 
 export function Adoption({ t, lang, data }: Props) {
@@ -111,10 +111,16 @@ export function Adoption({ t, lang, data }: Props) {
         <div className="mt-4 border-t border-line/60 pt-3">
           <p className="text-[11px] leading-relaxed text-muted">
             <span className="text-fg/80">{t("adopt.not_claimed")}: </span>
-            {notClaimedText(data.methodology.not_claimed, data.methodology.not_claimed_order, lang)}
+            {notClaimedList(data.methodology.not_claimed, data.methodology.not_claimed_order, lang).map((claim) => (
+              // A list, not a run-on: three claims joined by spaces read as one
+              // sentence and the reader cannot tell where one ends.
+              <span key={claim} className="mt-0.5 block before:mr-1 before:content-['·']">
+                {claim}
+              </span>
+            ))}
           </p>
           <p className="mt-1.5 text-[11px] leading-relaxed text-muted/80">
-            {t("adopt.model")}: {data.methodology.model}
+            {t("adopt.model")}: {localised(data.methodology.text?.model, lang) || data.methodology.model}
           </p>
         </div>
       </div>

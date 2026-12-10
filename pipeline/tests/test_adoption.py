@@ -133,6 +133,13 @@ def test_every_reader_facing_string_exists_in_all_three_languages():
         assert isinstance(reason, dict), f"{sphere['sphere']} reason is a bare string"
         assert set(reason) >= langs, f"{sphere['sphere']}.reason: {sorted(reason)}"
 
+    # The method line is read next to the figures, so it travels too.
+    for field in ("question", "model"):
+        values = built["methodology"]["text"][field]
+        assert set(values) >= langs, f"methodology.{field}: {sorted(values)}"
+        assert all(v.strip() for v in values.values())
+    assert "logistic" in built["methodology"]["text"]["model"]["en"]
+
     claims = built["methodology"]["not_claimed"]
     order = built["methodology"]["not_claimed_order"]
     assert order, "claims must be listed in a stable order for the page"

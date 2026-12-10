@@ -208,33 +208,29 @@ const checks = [
   // The page is mounted in Russian, so a caption that exists only in English is
   // a half-translated page: the reader cannot tell whether the number or the
   // label is the borrowed part. Proper nouns (source names) are exempt by
-  // construction — the check only looks at fields that have a Russian version.
+  // construction — the check only looks at fields that have a Russian version,
+  // and "has a Russian version" means the string contains Cyrillic. Copying the
+  // English text under the `ru` key passes a naive "is the key present" check
+  // and fails this one.
   ["the russian page prints no english-only captions", (() => {
     const ad = JSON.parse(readFileSync(join(root, "public/data/adoption.json"), "utf8"));
+    const cyrillic = /\p{Script=Cyrillic}/u;
     const leaked = [];
     const missing = [];
+    const require = (label, value) => {
+      if (!value || typeof value !== "object") { missing.push(label); return; }
+      if (!value.ru || !cyrillic.test(value.ru)) { missing.push(label); return; }
+      if (value.en && value.en !== value.ru && text.includes(value.en)) leaked.push(value.en);
+    };
     for (const sphere of ad.spheres ?? []) {
-      for (const field of ["population", "question"]) {
-        const en = sphere.text?.[field]?.en;
-        const ru = sphere.text?.[field]?.ru;
-        if (!ru) { missing.push(`${sphere.sphere}.${field}`); continue; }
-        if (en && en !== ru && text.includes(en)) leaked.push(en);
-      }
-      const r = sphere.reason;
-      if (r && typeof r === "object") {
-        if (!r.ru) missing.push(`${sphere.sphere}.reason`);
-        if (r.en && r.en !== r.ru && text.includes(r.en)) leaked.push(r.en);
-      } else if (typeof r === "string") {
-        missing.push(`${sphere.sphere}.reason`);
-      }
+      for (const field of ["population", "question"]) require(`${sphere.sphere}.${field}`, sphere.text?.[field]);
+      if (typeof sphere.reason === "string") missing.push(`${sphere.sphere}.reason`);
+      else if (sphere.reason) require(`${sphere.sphere}.reason`, sphere.reason);
     }
+    for (const field of ["model", "question"]) require(`methodology.${field}`, ad.methodology?.text?.[field]);
     const claims = ad.methodology?.not_claimed ?? {};
-    if (!Array.isArray(claims)) {
-      for (const [key, value] of Object.entries(claims)) {
-        if (!value?.ru) missing.push(`claim.${key}`);
-        if (value?.en && value.en !== value.ru && text.includes(value.en)) leaked.push(value.en);
-      }
-    }
+    if (Array.isArray(claims)) missing.push("not_claimed");
+    else for (const [key, value] of Object.entries(claims)) require(`claim.${key}`, value);
     if (process.env.SMOKE_DEBUG) console.log("i18n debug:", { leaked, missing });
     return leaked.length === 0 && missing.length === 0;
   })()],

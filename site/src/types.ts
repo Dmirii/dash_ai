@@ -273,6 +273,8 @@ export interface AdoptionPayload {
     model: string;
     everywhere_threshold: number;
     horizon_years: number;
+    /** Question and model description in three languages. */
+    text?: { question?: Localised; model?: Localised };
     /** Keyed claims, e.g. `structural_non_users`, so a test can name the one it
      *  asserts. Older payloads may still carry the flat string array. */
     not_claimed: Record<string, Localised> | string[];
