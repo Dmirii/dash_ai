@@ -14,7 +14,7 @@
   "methodology_version": "0.2.0",
   "license": "CC BY 4.0",
   "attribution": "AIDX — aidx.space, CC BY 4.0",
-  "generated_at": "2026-12-10T07:38:59+00:00",
+  "generated_at": "2026-12-10T07:43:05+00:00",
   "headline": {
     "date": "2026-10-01",
     "value": 89.04,
@@ -230,7 +230,7 @@
     },
     {
       "id": "attention.crypto_news",
-      "points": 107,
+      "points": 119,
       "from": "2017-01-01",
       "to": "2026-11-01",
       "pillar": "attention",
