@@ -127,6 +127,26 @@ def build() -> list[pathlib.Path]:
         weight = pillar.get("weight", 0)
         value = summary.get("pillars", {}).get(pid)
         lines.append(f"- {pillar.get('label', {}).get('ru', pid)} — вес {weight:.2f}, значение {_fmt(value)}")
+
+    # The provisional month is mentioned in every machine-readable surface, and
+    # until now without an expiry: "it takes over once sources catch up" read the
+    # same whether the month was two days or two months late.
+    provisional = summary.get("provisional") or {}
+    if provisional:
+        month = str(provisional.get("date", ""))[:7]
+        if summary.get("provisional_overdue"):
+            lines += [
+                "",
+                f"**{month} так и не дозалился.** Месяц остаётся неполным больше двух месяцев; "
+                "это пробел в данных, а не задержка сбора. Заголовок держится на предыдущем полном месяце.",
+            ]
+        else:
+            lines += [
+                "",
+                f"{month} — предварительный месяц: источники отдали не весь период. "
+                "В заголовок он не входит, пока не догонят.",
+            ]
+
     if forecast.get("available"):
         band = forecast.get("points") or []
         bt = forecast.get("backtest") or {}

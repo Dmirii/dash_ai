@@ -149,6 +149,18 @@ const checks = [
   // every other signal: the payload is fresh and the number never moves. The
   // banner is what makes that silence loud, and it must not fire on a healthy
   // payload, so it is tied to the lag actually present in the data.
+  // A provisional month has a deadline. Without one, a month that never gets
+  // backfilled reads exactly like one that is still in transit, and the page
+  // keeps making a promise the data has already broken.
+  ["a provisional month past its deadline stops promising", (() => {
+    const index = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const overdue = index.summary?.provisional_overdue;
+    const promised = /Станет главным, когда догонят|takes over once they catch up|补齐后将成为主要数值/.test(text);
+    const expired = /не дозалился|never arrived|始终未能补齐/.test(text);
+    if (overdue === true) return expired && !promised;
+    if (overdue === false) return promised && !expired;
+    return !expired; // no provisional month at all
+  })()],
   ["a silent source is announced, a live one is not", (() => {
     const index = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     const lag = index.summary?.stalest_source?.lag_months ?? 0;

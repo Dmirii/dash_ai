@@ -239,3 +239,39 @@ def test_stalest_source_ignores_series_below_the_history_threshold():
     result = idx_module._stalest_source(metrics)
     assert result is not None
     assert result["metric"] == "attention.ai_news"
+
+
+# --- provisional deadline -------------------------------------------------
+
+
+def test_a_month_one_month_back_is_not_overdue():
+    """November on 10 December is late, not broken: sources are still catching up."""
+    from aidx import index as idx_module
+
+    assert idx_module._months_between("2026-11-01", "2026-12-01") == 1
+    assert idx_module._months_between("2026-12-01", "2026-12-01") == 0
+
+
+def test_two_months_of_silence_counts_as_overdue():
+    """The invariant behind `provisional_overdue >= 2`.
+
+    A month that ended two whole months ago has had its chance: if it is still
+    provisional, the sources are not catching up and the page must say so rather
+    than repeating "it takes over once they catch up" forever.
+    """
+    from aidx import index as idx_module
+
+    assert idx_module._months_between("2026-10-01", "2026-12-01") == 2
+    assert idx_module._months_between("2026-09-01", "2026-12-01") >= 2
+
+
+def test_overdue_is_none_when_there_is_no_provisional_month():
+    """Nothing provisional means nothing to warn about."""
+    from aidx import index as idx_module
+
+    payload = idx_module.build(None)
+    summary = payload["summary"]
+    if summary.get("provisional") is None:
+        assert summary.get("provisional_overdue") is None
+    else:
+        assert isinstance(summary.get("provisional_overdue"), bool)

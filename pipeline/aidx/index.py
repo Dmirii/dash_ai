@@ -370,6 +370,15 @@ def build(variant_id: str | None = None) -> dict:
             # not move. This is the age of the stalest source that is actually
             # in the index, so that silence is measurable rather than inferred.
             "stalest_source": _stalest_source(metrics),
+            # A provisional month with no deadline is indistinguishable from one
+            # that is stuck. Say when it is reasonable to expect the sources to
+            # have caught up: today's month is still assembling, so a month that
+            # ended two whole months ago has had its chance.
+            "provisional_overdue": (
+                _months_between(provisional["date"], _today_month()) >= 2
+                if provisional
+                else None
+            ),
         }
 
     return {

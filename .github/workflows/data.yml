@@ -18,6 +18,9 @@ permissions:
   # starting deploy.yml needs Actions write: a push made with GITHUB_TOKEN does
   # not trigger another workflow on its own
   actions: write
+  # opening the "data is silent" issue needs this; without it the step falls
+  # back to a plain ::warning:: annotation, which is worse but not fatal
+  issues: write
 
 concurrency:
   group: data
@@ -126,6 +129,31 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run deploy.yml --ref main
+
+      # Scheduled workflows are disabled by GitHub after 60 days without
+      # repository activity, and the failure mode is silence: the number simply
+      # stops moving. Notify once when the data has not refreshed for a week,
+      # so a dead schedule is a message rather than an archaeology project.
+      - name: Warn when the refresh has been silent
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          days=$(python - <<'PY'
+          import datetime as dt, json, pathlib
+          meta = json.loads(pathlib.Path("site/public/data/meta.json").read_text())
+          stamp = dt.datetime.fromisoformat(meta["generated_at"]).date()
+          print((dt.date.today() - stamp).days)
+          PY
+          )
+          echo "data age: $days day(s)"
+          if [ "$days" -lt 7 ]; then
+            echo "fresh enough, nothing to report"
+            exit 0
+          fi
+          gh api "repos/${{ github.repository }}/issues" -X POST \
+            -f title="::warning::данные не обновлялись $days дн." \
+            -f body="Последний сбор: $days дней назад. Проверьте, не отключено ли расписание (GitHub отключает scheduled-воркфлоу после 60 дней без активности). См. docs/OPERATIONS.md." \
+            >/dev/null || echo "::warning::could not open an issue, data is $days days old"
 
       - name: Summary
         run: |
