@@ -152,7 +152,9 @@ const checks = [
   ["each language route has its own head", (() => {
     const dist = join(root, "dist");
     if (!existsSync(join(dist, "index.html"))) return true; // nothing built yet
-    const want = { ru: "индекс развития", en: "AI development", zh: "人工智能发展" };
+    // The headline changed when the usage layer was renamed: the title must follow
+    // the index's own name, not the name it had two releases ago.
+    const want = { ru: "индекс внимания", en: "attention and usage", zh: "关注度与使用度" };
     return Object.entries(want).every(([code, needle]) => {
       const html = readFileSync(join(dist, code, "index.html"), "utf8");
       const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
