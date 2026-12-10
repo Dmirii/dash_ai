@@ -32,18 +32,18 @@ const PAGES: Page[] = [
   {
     code: "ru",
     htmlLang: "ru",
-    title: "AIDX — индекс развития и внедрения ИИ",
+    title: "AIDX — индекс внимания и применения ИИ",
     description:
-      "Открытый месячный индекс того, насколько ИИ вошёл в жизнь: внимание, внедрение, инновации. Считается из открытых источников, данные — CC BY 4.0.",
-    ogTitle: "AIDX — индекс развития и внедрения ИИ",
+      "Открытый месячный индекс того, насколько ИИ вошёл в жизнь: внимание и применение. Считается из открытых источников, данные — CC BY 4.0.",
+    ogTitle: "AIDX — индекс внимания и применения ИИ",
     ogDescription:
-      "Открытый индекс ИИ из открытых источников: внимание, внедрение, корреляции с рынком, таймлайн событий.",
-    ogAlt: "AIDX — открытый индекс внедрения ИИ",
+      "Открытый индекс ИИ из открытых источников: внимание и применение, корреляции с рынком, таймлайн событий.",
+    ogAlt: "AIDX — открытый индекс внимания и применения ИИ",
     locale: "ru_RU",
-    noscript: `<h1 style="color: #e7edf5">AIDX — открытый индекс развития и внедрения ИИ</h1>
+    noscript: `<h1 style="color: #e7edf5">AIDX — открытый индекс внимания и применения ИИ</h1>
         <p>
-          Месячный индекс из трёх слоёв: внимание (новости и просмотры статей об ИИ),
-          внедрение (скачивания ИИ-библиотек) и инновации. Считается из открытых
+          Месячный индекс из двух слоёв: внимание (новости и просмотры статей об ИИ)
+          и применение (скачивания ИИ-библиотек). Считается из открытых
           источников, код и данные — в репозитории, число можно пересчитать.
         </p>
         <p>
@@ -62,18 +62,18 @@ const PAGES: Page[] = [
   {
     code: "en",
     htmlLang: "en",
-    title: "AIDX — AI development & adoption index",
+    title: "AIDX — index of AI attention and usage",
     description:
-      "An open monthly index of how deeply AI has entered real life: attention, adoption, innovation. Computed from open sources, data under CC BY 4.0.",
-    ogTitle: "AIDX — AI development & adoption index",
+      "An open monthly index of how deeply AI has entered real life: attention and usage. Computed from open sources, data under CC BY 4.0.",
+    ogTitle: "AIDX — index of AI attention and usage",
     ogDescription:
-      "An open AI index from open sources: attention, adoption, correlation with markets, an event timeline.",
-    ogAlt: "AIDX — an open AI adoption index",
+      "An open AI index from open sources: attention and usage, correlation with markets, an event timeline.",
+    ogAlt: "AIDX — an open index of AI attention and usage",
     locale: "en_US",
-    noscript: `<h1 style="color: #e7edf5">AIDX — an open index of AI development and adoption</h1>
+    noscript: `<h1 style="color: #e7edf5">AIDX — an open index of AI attention and usage</h1>
         <p>
-          A monthly index from three layers: attention (news mentions and views of AI
-          articles), adoption (downloads of AI libraries) and innovation. Computed from
+          A monthly index from two layers: attention (news mentions and views of AI
+          articles) and usage (downloads of AI libraries). Computed from
           open sources; the code and the data are in the repository, and anyone can
           recompute the number.
         </p>
@@ -93,17 +93,17 @@ const PAGES: Page[] = [
   {
     code: "zh",
     htmlLang: "zh-Hans",
-    title: "AIDX — 人工智能发展与普及指数",
+    title: "AIDX — 人工智能关注度与使用度指数",
     description:
-      "衡量人工智能融入生活程度的开放月度指数：关注度、普及度、创新。由公开数据源计算，数据采用 CC BY 4.0 许可。",
-    ogTitle: "AIDX — 人工智能发展与普及指数",
-    ogDescription: "来自公开数据源的开放人工智能指数：关注度、普及度、与市场的相关性、事件时间线。",
+      "衡量人工智能融入生活程度的开放月度指数：关注度与使用度。由公开数据源计算，数据采用 CC BY 4.0 许可。",
+    ogTitle: "AIDX — 人工智能关注度与使用度指数",
+    ogDescription: "来自公开数据源的开放人工智能指数：关注度与使用度、与市场的相关性、事件时间线。",
     ogAlt: "AIDX — 开放式人工智能普及指数",
     locale: "zh_CN",
-    noscript: `<h1 style="color: #e7edf5">AIDX — 人工智能发展与普及开放指数</h1>
+    noscript: `<h1 style="color: #e7edf5">AIDX — 人工智能关注度与使用度开放指数</h1>
         <p>
-          由三层构成的月度指数：关注度（新闻提及与相关条目浏览量）、普及度（人工智能库的下载量）
-          与创新。全部由公开数据源计算，代码与数据在仓库中，任何人都可以自行重算。
+          由两层构成的月度指数：关注度（新闻提及与相关条目浏览量）与使用度（人工智能库的下载量）。
+          全部由公开数据源计算，代码与数据在仓库中，任何人都可以自行重算。
         </p>
         <p>
           无 JavaScript 的文本版本：
