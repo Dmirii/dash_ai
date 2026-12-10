@@ -13,4 +13,5 @@
   Updated: 2026-12-10T07:43:05+00:00
 /* SOURCES */
   Wikimedia Pageviews API, GDELT 2.0 Doc API, npm registry, PyPI (pypistats),
-  Hugging Face Hub, OpenAlex, Binance, Bank of Russia, Yahoo Finance
+  Binance, Bank of Russia, Yahoo Finance
+  Registered but not in the index: Hugging Face Hub, OpenAlex

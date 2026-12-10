@@ -4,7 +4,7 @@
 
 ## What AIDX is
 
-An open monthly index of how deeply AI has entered real life. Computed from open sources (Wikimedia, GDELT, npm, PyPI, Hugging Face, OpenAlex); the code and data are in the repository and the number can be recomputed. Data licence CC BY 4.0.
+An open monthly index of how deeply AI has entered real life. Computed from open sources (Wikimedia, GDELT, npm, PyPI); the code and data are in the repository and the number can be recomputed. Hugging Face and OpenAlex stay in the source registry but are not in the number: they have no history of the required length. Data licence CC BY 4.0.
 
 ## How to read the number
 
