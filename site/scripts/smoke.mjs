@@ -145,6 +145,16 @@ const checks = [
     const day = new Date(`${meta.generated_at.slice(0, 10)}T00:00:00Z`).getUTCDate();
     return text.includes(month) && text.includes(`данные собраны`) && new RegExp(`\\b0?${day}\\b`).test(text);
   })()],
+  // A source that stops delivering while the job keeps running is invisible in
+  // every other signal: the payload is fresh and the number never moves. The
+  // banner is what makes that silence loud, and it must not fire on a healthy
+  // payload, so it is tied to the lag actually present in the data.
+  ["a silent source is announced, a live one is not", (() => {
+    const index = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const lag = index.summary?.stalest_source?.lag_months ?? 0;
+    const warned = /Источник замолчал|A source went silent|数据源已停止/.test(text);
+    return lag >= 3 ? warned : !warned;
+  })()],
   ["a stale payload says so, a fresh one stays quiet", (() => {
     const meta = JSON.parse(readFileSync(join(root, "public/data/meta.json"), "utf8"));
     const hours = (Date.now() - new Date(meta.generated_at).getTime()) / 3_600_000;

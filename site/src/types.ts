@@ -77,8 +77,21 @@ export interface ProvisionalMonth {
   suspicious_components: string[];
 }
 
+export interface StalestSource {
+  metric: string;
+  last: string;
+  /** Months between the source's newest month and the current month. */
+  lag_months: number;
+}
+
 export interface IndexSummary {
   partial: boolean;
+  /**
+   * The stalest source that is actually in the index, measured against today.
+   * When a collection job keeps running but a source has died, `generated_at`
+   * is fresh and the number never moves — this is the only visible evidence.
+   */
+  stalest_source?: StalestSource | null;
   /** The newest month, when it looked under-collected; the headline is the one before it. */
   provisional?: ProvisionalMonth | null;
   empty_pillars: string[];

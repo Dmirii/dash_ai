@@ -40,4 +40,4 @@ The interval is widened by the error the model made in the backtest. While the t
 - [https://aidx.space/data/index.json](https://aidx.space/data/index.json) — Current value
 - [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — machine-readable description
 
-Methodology 0.2.0, data CC BY 4.0, generated 2026-12-10T09:28:50+00:00.
+Methodology 0.2.0, data CC BY 4.0, generated 2026-12-10T09:55:34+00:00.

@@ -40,4 +40,4 @@
 - [https://aidx.space/data/index.json](https://aidx.space/data/index.json) — 当前数值
 - [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — 面向机器的说明
 
-方法版本 0.2.0, 数据 CC BY 4.0, 生成时间 2026-12-10T09:28:50+00:00.
+方法版本 0.2.0, 数据 CC BY 4.0, 生成时间 2026-12-10T09:55:34+00:00.

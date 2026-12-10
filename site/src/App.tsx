@@ -273,6 +273,12 @@ export default function App() {
   const generatedAt = data.meta.generated_at;
   const ageHours = hoursSince(generatedAt);
   const stale = ageHours !== null && ageHours >= 48;
+
+  // A job that keeps running while a source has died looks perfectly healthy:
+  // the payload is fresh, the number simply never moves. Three months of silence
+  // from a source that is in the index is past any normal publication lag.
+  const stalest = summary.stalest_source ?? null;
+  const silentSource = stalest && stalest.lag_months >= 3 ? stalest : null;
   const ageLabel =
     ageHours === null
       ? ""
@@ -302,6 +308,14 @@ export default function App() {
           <div className="mt-2 rounded-xl border border-risk/40 bg-risk/10 px-4 py-3 text-[12px] leading-relaxed text-risk">
             <strong className="font-medium">{t("fresh.title")}</strong>{" "}
             {t("fresh.body").replace("{age}", ageLabel)}
+          </div>
+        )}
+        {silentSource && (
+          <div className="mt-2 rounded-xl border border-risk/40 bg-risk/10 px-4 py-3 text-[12px] leading-relaxed text-risk">
+            <strong className="font-medium">{t("source.silent.title")}</strong>{" "}
+            {t("source.silent.body")
+              .replace("{metric}", data.meta.metrics[silentSource.metric]?.label[lang] ?? silentSource.metric)
+              .replace("{n}", String(silentSource.lag_months))}
           </div>
         )}
         {summary.provisional && (
@@ -773,7 +787,28 @@ export default function App() {
                         <span className="text-fg/90">{m.label[lang] ?? m.label.en ?? mid}</span>
                         {m.manual && <span className="ml-2 rounded bg-white/8 px-1.5 py-0.5 text-[9px] text-muted">{t("components.manual")}</span>}
                       </td>
-                      <td className="py-2 pr-3 numeric text-muted">{m.freshness.last ?? "—"}</td>
+                      <td className="py-2 pr-3 numeric text-muted">
+                        {m.freshness.last ?? "—"}
+                        {(() => {
+                          // Say how far behind the newest source is, instead of
+                          // leaving the reader to compare dates by eye.
+                          const newest = Object.values(data.meta.metrics)
+                            .map((x) => x.freshness.last)
+                            .filter((x): x is string => Boolean(x))
+                            .sort()
+                            .at(-1);
+                          if (!m.freshness.last || !newest) return null;
+                          const lag =
+                            (Number(newest.slice(0, 4)) * 12 + Number(newest.slice(5, 7))) -
+                            (Number(m.freshness.last.slice(0, 4)) * 12 + Number(m.freshness.last.slice(5, 7)));
+                          if (lag < 2) return null;
+                          return (
+                            <span className="ml-1.5 rounded bg-risk/12 px-1 py-0.5 text-[9px] text-risk/90">
+                              {t("source.lag").replace("{n}", String(lag))}
+                            </span>
+                          );
+                        })()}
+                      </td>
                       <td className="py-2 pr-3 numeric text-muted">{m.freshness.points}</td>
                       <td className="py-2 pr-3">
                         <a href={m.source_url} target="_blank" rel="noreferrer" className="text-muted underline decoration-line hover:text-fg">

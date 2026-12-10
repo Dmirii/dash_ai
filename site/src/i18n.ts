@@ -34,6 +34,10 @@ const ru: Dict = {
   "age.hours": "{n} ч",
   "age.days": "{n} дн.",
   "kpi.asof": "по данным на",
+  "source.lag": "−{n} мес.",
+  "source.silent.title": "Источник замолчал.",
+  "source.silent.body":
+    "Сбор идёт, но ряд «{metric}» не двигается {n} мес. Это не тихий месяц, а остановившийся источник: число в индексе держится на данных, которых больше нет.",
   "fresh.title": "Данные устарели.",
   "fresh.body":
     "Последний сбор был {age} назад. Число считается по завершённым месяцам, поэтому оно не меняется каждый день, но сбор должен идти ежесуточно: тишина здесь означает, что источник или задание сбора остановились.",
@@ -241,6 +245,10 @@ const en: Dict = {
   "age.hours": "{n} h",
   "age.days": "{n} d",
   "kpi.asof": "as of",
+  "source.lag": "−{n} mo",
+  "source.silent.title": "A source went silent.",
+  "source.silent.body":
+    "Collection is running, but the series “{metric}” has not moved for {n} months. That is not a quiet month, it is a stopped source: the number is resting on data that no longer arrives.",
   "fresh.title": "The data is stale.",
   "fresh.body":
     "The last collection ran {age} ago. The number is computed over completed months, so it does not move daily — but the collection is meant to run every day, and silence here means a source or the collection job stopped.",
@@ -448,6 +456,10 @@ const zh: Dict = {
   "age.hours": "{n} 小时",
   "age.days": "{n} 天",
   "kpi.asof": "截至",
+  "source.lag": "滞后 {n} 个月",
+  "source.silent.title": "数据源已停止。",
+  "source.silent.body":
+    "采集仍在运行，但「{metric}」已连续 {n} 个月没有更新。这不是平静的月份，而是数据源停摆：指数依赖的数据已经不再到来。",
   "fresh.title": "数据已过期。",
   "fresh.body":
     "最近一次采集在 {age}前。数值按完整月份计算，因此不会每天变化，但采集应每日运行；此处静默意味着数据源或采集任务已停止。",

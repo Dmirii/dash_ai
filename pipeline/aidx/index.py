@@ -137,6 +137,115 @@ def align(series: dict[str, float], months: list[str], max_gap: int = 1) -> dict
 # --------------------------------------------------------------------------
 # index
 # --------------------------------------------------------------------------
+def coverage(row: dict) -> int:
+    """How many components reported a value for this month."""
+    return sum(1 for value in row["components"].values() if isinstance(value, float))
+
+
+def suspicious(row: dict, series: list[dict]) -> list[str]:
+    """Components that look like an under-collected month, not a real fall.
+
+    A source that answers with a few days of the month produces a value far
+    below its own recent distribution (GDELT returned ~3x less for 2026-11).
+    Only *downward* outliers count: a growing adoption series sets a record
+    almost every month, and a record is never an artefact of under-collection.
+    The test is a 4-MAD rule over the trailing two years; a real drop still
+    passes into the headline once it repeats and joins that window.
+
+    `series` is the list of assembled rows, so this stays a pure function of
+    what is published rather than of module state.
+    """
+    flagged: list[str] = []
+    for mid, value in row["components"].items():
+        if value is None:
+            continue
+        history = [r["components"].get(mid) for r in series if r["date"] < row["date"]]
+        history = [v for v in history if isinstance(v, float)][-24:]
+        if len(history) < 12:
+            continue
+        median = quantile(history, 0.5)
+        mad = quantile([abs(v - median) for v in history], 0.5)
+        if mad > 0 and median - value > 4 * mad:
+            flagged.append(mid)
+    return flagged
+
+
+def _stalest_source(metrics: dict[str, dict]) -> dict | None:
+    """How far behind today the newest month of the stalest contributing source is.
+
+    Measured against the current month, not against the headline month: when a
+    source dies the headline eventually falls back to an older month, and any
+    comparison with the headline would then report zero lag precisely in the
+    case this exists to catch.
+
+    Only series that actually contribute are considered: a metric excluded by
+    the history threshold must not make the whole index look dead.
+    """
+    contributing = {mid for pillar in config.PILLARS.values() for mid in pillar["metrics"]}
+    today = _today_month()
+    best: dict | None = None
+    for mid in sorted(contributing):
+        points = metrics.get(mid) or {}
+        if len(points) < config.MIN_SERIES_POINTS or not points:
+            continue
+        last = max(points)
+        lag = _months_between(last, today)
+        if best is None or lag > best["lag_months"]:
+            best = {"metric": mid, "last": last, "lag_months": lag}
+    return best
+
+
+def _months_between(earlier: str, later: str) -> int:
+    def index(iso: str) -> int:
+        return int(iso[:4]) * 12 + int(iso[5:7])
+
+    return max(0, index(later) - index(earlier))
+
+
+def pick_headline(series: list[dict]) -> tuple[dict, dict | None]:
+    """Choose the month that carries the headline, and the one left provisional.
+
+    The headline must be a month where every contributing series reported. A
+    month that is still assembling (or came back thin) is published as
+    `provisional` instead of silently replacing the number.
+    """
+    if not series:
+        raise ValueError("no series to pick a headline from")
+    recent = series[-6:]
+    full_coverage = max(coverage(row) for row in recent)
+
+    def aborted(row: dict) -> bool:
+        """A single cliff, as opposed to a confirmed new level.
+
+        One month far below its own history is what a half-collected month looks
+        like. A level is different: a *third* low month in a row means the drop
+        has repeated since it appeared, and repeated months are data — waiting
+        longer would let a real fall hide behind the outlier rule.
+
+        The third, not the second, because the same downward rule fires n+1
+        times and +2, and a collection gap usually spans a month boundary; two
+        thin months must not become a headline. The trade-off: a real one-off
+        drop is delayed about three months, never deleted.
+        """
+        if not suspicious(row, series):
+            return False
+        index = series.index(row)
+        following = series[index + 1:index + 3]
+        confirmed = [r for r in following if suspicious(r, series)]
+        return len(confirmed) < 2
+
+    headline = series[-1]
+    for row in reversed(recent):
+        if coverage(row) < full_coverage:
+            continue
+        if aborted(row):
+            continue
+        headline = row
+        break
+    provisional = series[-1] if series[-1]["date"] > headline["date"] else None
+    return headline, provisional
+
+
 def build(variant_id: str | None = None) -> dict:
     """Return the computed payload for one methodology variant (default: balanced)."""
     metrics = {mid: store.load(mid) for mid in config.METRICS}
@@ -204,44 +313,7 @@ def build(variant_id: str | None = None) -> dict:
     # runs daily and the newest month is often still assembling: the headline
     # stays on the last month with the full set, and the newer point is published
     # as `provisional` instead of silently replacing it.
-    def coverage(row: dict) -> int:
-        return sum(1 for value in row["components"].values() if isinstance(value, float))
-
-    def suspicious(row: dict) -> list[str]:
-        """Components that look like an under-collected month, not a real fall.
-
-        A source that answers with a few days of the month produces a value far
-        below its own recent distribution (GDELT returned ~3x less for 2026-11).
-        Only *downward* outliers count: a growing adoption series sets a record
-        almost every month, and a record is never an artefact of under-collection.
-        The test is a 4-MAD rule over the trailing two years; a real drop still
-        passes into the headline once it repeats and joins that window.
-        """
-        flagged: list[str] = []
-        for mid, value in row["components"].items():
-            if value is None:
-                continue
-            history = [r["components"].get(mid) for r in series if r["date"] < row["date"]]
-            history = [v for v in history if isinstance(v, float)][-24:]
-            if len(history) < 12:
-                continue
-            median = quantile(history, 0.5)
-            mad = quantile([abs(v - median) for v in history], 0.5)
-            if mad > 0 and median - value > 4 * mad:
-                flagged.append(mid)
-        return flagged
-
-    recent = series[-6:]
-    full_coverage = max(coverage(row) for row in recent) if recent else 0
-    headline = series[-1]
-    for row in reversed(recent):
-        if coverage(row) < full_coverage:
-            continue
-        if row is series[-1] and suspicious(row):
-            continue
-        headline = row
-        break
-    provisional = series[-1] if series[-1]["date"] > headline["date"] else None
+    headline, provisional = pick_headline(series)
     series = [row for row in series if row["date"] <= headline["date"]]
     latest = series[-1] if series else None
 
@@ -277,7 +349,7 @@ def build(variant_id: str | None = None) -> dict:
                     "date": provisional["date"],
                     "value": provisional["value"],
                     "missing_components": [mid for mid, v in provisional["components"].items() if v is None],
-                    "suspicious_components": suspicious(provisional),
+                    "suspicious_components": suspicious(provisional, series),
                 }
                 if provisional
                 else None
@@ -293,6 +365,11 @@ def build(variant_id: str | None = None) -> dict:
             "all_time_high_date": series[values.index(max(values))]["date"],
             "pillars": latest["pillars"],
             "components": latest["components"],
+            # A collection job that still runs while a source has quietly died
+            # looks completely healthy: `generated_at` is today, the number does
+            # not move. This is the age of the stalest source that is actually
+            # in the index, so that silence is measurable rather than inferred.
+            "stalest_source": _stalest_source(metrics),
         }
 
     return {
