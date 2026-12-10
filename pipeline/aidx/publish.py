@@ -113,12 +113,11 @@ def _adoption_line(sphere: dict) -> str:
     last = sphere["last_observed"]
     e = sphere.get("everywhere") or {}
     if not e.get("year"):
-        why = {
-            "definition changed between years; shown for contrast only":
-                "определение менялось между годами, ряд не годится для прогноза",
-            "needs 3 points to fit, has 2": "слишком мало точек для прогноза",
-            "no measurable upward trend in the anchors": "в реперных точках нет роста",
-        }.get(sphere.get("reason", ""), sphere.get("reason", ""))
+        # The model now hands back the reason in three languages; take the one
+        # the crawler mirror is written in instead of keeping a second copy of
+        # the same translation here, where it drifts.
+        reason = sphere.get("reason")
+        why = reason.get("ru", "") if isinstance(reason, dict) else (reason or "")
         return f"{last['share']:.0f}% ({last['year']}); прогноз не строится — {why}"
     ci = e.get("ci90") or []
     ci_text = f", 90% интервал {ci[0]:.0f}–{ci[1]:.0f}" if len(ci) == 2 and ci[0] else ""
@@ -156,7 +155,10 @@ def build() -> list[pathlib.Path]:
     from . import adoption_model
 
     adoption = adoption_model.build(as_of_year=dt.date.today().year)
-    write("data/adoption.json", json.dumps(adoption, ensure_ascii=False, indent=2) + "\n")
+    # Compact rather than indented: the payload is read by the page and by
+    # crawlers, and pretty-printing one record per line made the adoption data
+    # the largest file on a data endpoint where nobody reads the raw bytes.
+    write("data/adoption.json", json.dumps(adoption, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
     # ---------------------------------------------------------------- llms.txt

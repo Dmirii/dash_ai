@@ -98,6 +98,89 @@ SPHERE_LABELS = {
     "health": {"ru": "Медицина", "en": "Healthcare", "zh": "医疗"},
 }
 
+# The figures travel with the page into three languages. Population and question
+# are the two fields that make a number quotable, so they are translated where
+# the anchor is defined rather than left to the renderer: a Russian page that
+# prints "EU enterprises, 10+ employees" reads as a half-translated page, and
+# the reader cannot tell whether the number or the label is the borrowed part.
+# English stays the source text and is the fallback.
+SPHERE_TEXT = {
+    "business": {
+        "population": {"en": "EU enterprises, 10+ employees",
+                       "ru": "предприятия ЕС, 10 и более работников",
+                       "zh": "欧盟企业，10人及以上"},
+        "question": {"en": "used at least one AI technology in the reference year",
+                     "ru": "использовали хотя бы одну технологию ИИ за отчётный год",
+                     "zh": "在统计年度至少使用过一项人工智能技术"},
+    },
+    "business_large": {
+        "population": {"en": "large organisations, self-selected survey",
+                       "ru": "крупные организации, самовыбранная выборка",
+                       "zh": "大型组织，自愿参与调查"},
+        "question": {"en": "regularly uses AI in at least one business function",
+                     "ru": "регулярно применяют ИИ хотя бы в одной функции бизнеса",
+                     "zh": "在至少一项业务职能中定期使用人工智能"},
+    },
+    "education": {
+        "population": {"en": "UK full-time undergraduates",
+                       "ru": "студенты-очники вузов Великобритании",
+                       "zh": "英国全日制本科生"},
+        "question": {"en": "used AI in at least one way this academic year",
+                     "ru": "использовали ИИ хотя бы одним способом в этом учебном году",
+                     "zh": "本学年至少以一种方式使用过人工智能"},
+    },
+    "software": {
+        "population": {"en": "professional developers, Stack Overflow respondents",
+                       "ru": "профессиональные разработчики, респонденты Stack Overflow",
+                       "zh": "专业开发者，Stack Overflow 受访者"},
+        "question": {"en": "currently use AI tools in their development process",
+                     "ru": "используют ИИ-инструменты в процессе разработки сейчас",
+                     "zh": "目前在其开发流程中使用人工智能工具"},
+    },
+    "health": {
+        "population": {"en": "US physicians, AMA survey",
+                       "ru": "врачи США, опрос AMA",
+                       "zh": "美国医生，AMA 调查"},
+        "question": {"en": "currently use AI in their practice",
+                     "ru": "используют ИИ в своей практике сейчас",
+                     "zh": "目前在其诊疗实践中使用人工智能"},
+    },
+}
+
+# Why a sphere has no date. The reason is shown where a date would be, so it has
+# to be readable in the reader's language, not in the language of the model.
+REASONS = {
+    "definition_changed": {
+        "en": "definition changed between years; shown for contrast only",
+        "ru": "определение менялось между годами; показано только для сравнения",
+        "zh": "各年定义不同；仅用于对照"},
+    "too_few_points": {
+        "en": "needs {n} points to fit, has {k}",
+        "ru": "для прогноза нужно {n} точки, есть {k}",
+        "zh": "拟合需要 {n} 个点，现有 {k} 个"},
+    "no_trend": {
+        "en": "no measurable upward trend in the anchors",
+        "ru": "в реперных точках нет измеримого роста",
+        "zh": "基准点中没有可测量的上升趋势"},
+}
+
+# What the section does not claim. Same rule as the reasons: these sentences sit
+# next to the figures, so they travel with the page.
+NOT_CLAIMED = {
+    "surveyed_not_activity": {
+        "en": "that 90% of a surveyed population means 90% of human activity",
+        "ru": "что 90% опрошенного населения означает 90% человеческой деятельности",
+        "zh": "被调查人群的 90% 等同于人类活动的 90%"},
+    "structural_non_users": {
+        "en": "that the last few per cent ever arrive: every series has structural non-users",
+        "ru": "что последние проценты когда-нибудь придут: у каждой серии есть структурные не-пользователи",
+        "zh": "最后几个百分点终将到来：每条序列都有结构性非使用者"},
+    "no_pooling": {
+        "en": "that different populations can be averaged into one number about the world",
+        "ru": "что разные популяции можно усреднить в одно число о мире",
+        "zh": "不同人群可以平均成关于世界的一个数字"},
+}
+
 # Below this many points a logistic fit is a drawing, not a model.
 MIN_POINTS_TO_FIT = 3
 # The horizon past which we do not answer: extrapolating 20 years from four
@@ -202,8 +285,14 @@ def fit_sphere(entry: dict, as_of_year: int) -> dict:
     out = {
         "sphere": entry["sphere"],
         "label": SPHERE_LABELS.get(entry["sphere"], {}),
+        # A plain string stays for anything that reads the payload without a
+        # language; the dictionary is what the page prints.
         "population": entry["population"],
         "question": entry["question"],
+        "text": SPHERE_TEXT.get(entry["sphere"], {
+            "population": {"en": entry["population"]},
+            "question": {"en": entry["question"]},
+        }),
         "source": entry["source"],
         "url": entry["url"],
         "note": entry.get("note"),
@@ -213,15 +302,18 @@ def fit_sphere(entry: dict, as_of_year: int) -> dict:
         "forecast": entry["forecast"],
     }
     if not entry["forecast"]:
-        out["reason"] = "definition changed between years; shown for contrast only"
+        out["reason"] = REASONS["definition_changed"]
         return out
     if len(points) < MIN_POINTS_TO_FIT:
-        out["reason"] = f"needs {MIN_POINTS_TO_FIT} points to fit, has {len(points)}"
+        out["reason"] = {
+            lang: text.format(n=MIN_POINTS_TO_FIT, k=len(points))
+            for lang, text in REASONS["too_few_points"].items()
+        }
         return out
 
     intercept, slope = _fit_line(points)
     if slope <= 1e-9:
-        out["reason"] = "no measurable upward trend in the anchors"
+        out["reason"] = REASONS["no_trend"]
         return out
 
     # How well the line describes the points it was fitted to.
@@ -314,11 +406,10 @@ def build(as_of_year: int = 2026) -> dict:
             "model": "logistic in log-odds; ceiling fixed at 100%; bootstrap interval on residual resampling",
             "everywhere_threshold": EVERYWHERE_THRESHOLD,
             "horizon_years": HORIZON_YEARS,
-            "not_claimed": [
-                "that 90% of a surveyed population means 90% of human activity",
-                "that the last few per cent ever arrive: every series has structural non-users",
-                "that different populations can be averaged into one number about the world",
-            ],
+            # Keyed, so a test can name the claim it is checking instead of
+            # matching a substring of prose that may be reworded.
+            "not_claimed": NOT_CLAIMED,
+            "not_claimed_order": ["surveyed_not_activity", "structural_non_users", "no_pooling"],
         },
         "spheres": spheres,
         "pooled": pooled,

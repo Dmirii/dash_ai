@@ -83,12 +83,12 @@ if (process.env.SMOKE_DEBUG) {
   const m = text.match(/Σ [\d.]+ ≠ [\d.]+/);
   console.log("debug Σ:", m ? m[0] : "not found");
 }
-// The harness renders whatever jsdom's navigator reports, which is en-US. Four
-// checks below used to hard-code Russian needles and therefore passed while
-// asserting nothing: /Применение/ never matched because "Usage" was on screen.
-// A language-agnostic helper is the fix, and the guard inside it refuses to
-// pass when a needle is absent from *all* dictionaries — a typo must not read
-// as "absent from the page".
+// Language-tolerant needles. The harness mounts at /dash_ai/ru/, so the page it
+// renders is Russian — an earlier note here claimed it rendered English and that
+// four checks were therefore asserting nothing, and that note was wrong: those
+// checks did match, on labels that come from the data rather than from i18n.
+// The lesson stands anyway: a check is only worth having if breaking the thing
+// it guards turns it red, so every check below is mutation-tested.
 const anyOf = (...needles) => needles.some((n) => text.includes(n));
 const neverAll = (...needles) => needles.every((n) => !text.includes(n));
 
@@ -204,6 +204,39 @@ const checks = [
         && text.includes(`${s.last_observed.share.toFixed(0)}%`);
       return external && backed;
     });
+  })()],
+  // The page is mounted in Russian, so a caption that exists only in English is
+  // a half-translated page: the reader cannot tell whether the number or the
+  // label is the borrowed part. Proper nouns (source names) are exempt by
+  // construction — the check only looks at fields that have a Russian version.
+  ["the russian page prints no english-only captions", (() => {
+    const ad = JSON.parse(readFileSync(join(root, "public/data/adoption.json"), "utf8"));
+    const leaked = [];
+    const missing = [];
+    for (const sphere of ad.spheres ?? []) {
+      for (const field of ["population", "question"]) {
+        const en = sphere.text?.[field]?.en;
+        const ru = sphere.text?.[field]?.ru;
+        if (!ru) { missing.push(`${sphere.sphere}.${field}`); continue; }
+        if (en && en !== ru && text.includes(en)) leaked.push(en);
+      }
+      const r = sphere.reason;
+      if (r && typeof r === "object") {
+        if (!r.ru) missing.push(`${sphere.sphere}.reason`);
+        if (r.en && r.en !== r.ru && text.includes(r.en)) leaked.push(r.en);
+      } else if (typeof r === "string") {
+        missing.push(`${sphere.sphere}.reason`);
+      }
+    }
+    const claims = ad.methodology?.not_claimed ?? {};
+    if (!Array.isArray(claims)) {
+      for (const [key, value] of Object.entries(claims)) {
+        if (!value?.ru) missing.push(`claim.${key}`);
+        if (value?.en && value.en !== value.ru && text.includes(value.en)) leaked.push(value.en);
+      }
+    }
+    if (process.env.SMOKE_DEBUG) console.log("i18n debug:", { leaked, missing });
+    return leaked.length === 0 && missing.length === 0;
   })()],
   ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
   // Every entrance must land on something. An anchor without a target is a
