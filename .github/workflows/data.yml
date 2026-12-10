@@ -74,6 +74,12 @@ jobs:
           sys.exit(1 if problems else 0)
           PY
 
+      - name: Test the headline rules
+        working-directory: pipeline
+        run: |
+          pip install --quiet pytest
+          python -m pytest tests/ -q
+
       - name: Build dashboard payload
         working-directory: pipeline
         run: python -m aidx.site

@@ -30,6 +30,18 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
 
+      # The rules that decide the headline month can make the published number
+      # wrong while every job stays green, so they are tested on every deploy.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test the headline rules
+        working-directory: pipeline
+        run: |
+          pip install --quiet pytest
+          python -m pytest tests/ -q
+
       - name: Install
         working-directory: site
         run: npm ci --no-audit --no-fund
