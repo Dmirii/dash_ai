@@ -108,6 +108,31 @@ def _position_sentence(summary: dict, lang: str) -> str:
     }[lang]
 
 
+def _adoption_line(sphere: dict) -> str:
+    """One line per sphere for the crawler mirror: measured, then modelled."""
+    last = sphere["last_observed"]
+    e = sphere.get("everywhere") or {}
+    if not e.get("year"):
+        why = {
+            "definition changed between years; shown for contrast only":
+                "определение менялось между годами, ряд не годится для прогноза",
+            "needs 3 points to fit, has 2": "слишком мало точек для прогноза",
+            "no measurable upward trend in the anchors": "в реперных точках нет роста",
+        }.get(sphere.get("reason", ""), sphere.get("reason", ""))
+        return f"{last['share']:.0f}% ({last['year']}); прогноз не строится — {why}"
+    ci = e.get("ci90") or []
+    ci_text = f", 90% интервал {ci[0]:.0f}–{ci[1]:.0f}" if len(ci) == 2 and ci[0] else ""
+    if e.get("already"):
+        return f"{last['share']:.0f}% ({last['year']}) — порог {e['threshold']:.0f}% уже пройден"
+    if e.get("beyond_horizon"):
+        return f"{last['share']:.0f}% ({last['year']}); {e['threshold']:.0f}% — за пределами горизонта {ci_text}"
+    # 2026.4 rounds to 2026 and reads as "already reached". If the crossing is
+    # within a year of the last measurement, say so in words instead of digits.
+    if e["year"] - last["year"] < 0.5:
+        return f"{last['share']:.0f}% ({last['year']}) — порог {e['threshold']:.0f}% в пределах года{ci_text}"
+    return f"{last['share']:.0f}% ({last['year']}) → {e['threshold']:.0f}% около {e['year']:.0f}{ci_text}"
+
+
 def build() -> list[pathlib.Path]:
     index = _load("index.json")
     meta = _load("meta.json")
@@ -123,6 +148,17 @@ def build() -> list[pathlib.Path]:
         path.write_text(text, encoding="utf-8")
         written.append(path)
 
+    # ------------------------------------------------- data/adoption.json
+    # The question the index exists for — when does AI reach everywhere — needs
+    # its own file, because it is not derived from the monthly series: it is
+    # built from external surveys with their own populations and questions.
+    # Written first so every mirror below can quote the same numbers.
+    from . import adoption_model
+
+    adoption = adoption_model.build(as_of_year=dt.date.today().year)
+    write("data/adoption.json", json.dumps(adoption, ensure_ascii=False, indent=2) + "\n")
+
+
     # ---------------------------------------------------------------- llms.txt
     lines = [
         "# AIDX — индекс внимания и применения ИИ",
@@ -133,6 +169,20 @@ def build() -> list[pathlib.Path]:
         "> источников и пересчитываются ежедневно в GitHub Actions.",
         "",
         f"Текущее значение: AIDX = {_fmt(summary.get('value'))} / 100 на {summary.get('date', '—')}.",
+        "",
+        "## Когда ИИ будет везде",
+        "",
+        *[
+            f"- {adoption['spheres'][i]['label']['ru']}: "
+            f"{_adoption_line(adoption['spheres'][i])}"
+            for i in range(len(adoption["spheres"]))
+        ],
+        "",
+        f"- «Везде» здесь = {adoption['methodology']['everywhere_threshold']:.0f}% населения сферы, "
+        "а не 100% человеческой деятельности.",
+        "- единой даты нет: сферы отстают друг от друга больше чем на десять лет.",
+        f"- данные: [{SITE}/data/adoption.json]({SITE}/data/adoption.json)",
+        "",
         f"Методика: версия {config.METHODOLOGY_VERSION}. Лицензия данных: CC BY 4.0.",
         "",
         "## Языки",
@@ -157,6 +207,7 @@ def build() -> list[pathlib.Path]:
         ("events.json", "события с датами, категориями, z-оценкой и ссылками"),
         ("aidx.csv", "тот же ряд месячными строками: date, aidx, слои и метрики"),
         ("cite.json", "готовая цитата на трёх языках + версия методики и лицензия"),
+        ("adoption.json", "проникновение ИИ по сферам: реперные точки, источники и дата, когда порог 90% достигается"),
     ]:
         lines.append(f"- [{name}]({SITE}/data/{name}) — {desc}")
     lines += [

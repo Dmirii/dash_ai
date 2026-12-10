@@ -1,4 +1,4 @@
-import type { CitationPayload, Dataset, Point, SeriesBlock } from "./types";
+import type { AdoptionPayload, CitationPayload, Dataset, Point, SeriesBlock } from "./types";
 
 const CACHE_KEY = "aidx.dataset.v1";
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -187,3 +187,20 @@ export const CATEGORY_COLORS: Record<string, string> = {
   corporate: "#c084fc",
   war: "#ff5d6c",
 };
+
+/**
+ * The adoption forecast is a separate payload on purpose: it is built from
+ * external surveys with their own populations, not from our monthly series, and
+ * a reader must not mistake one for the other. A missing file costs one
+ * section, not the dashboard.
+ */
+export async function loadAdoption(): Promise<AdoptionPayload | null> {
+  try {
+    const url = `${import.meta.env.BASE_URL}data/adoption.json`;
+    const res = await fetch(url, { cache: "no-cache" });
+    if (!res.ok) return null;
+    return (await res.json()) as AdoptionPayload;
+  } catch {
+    return null;
+  }
+}
