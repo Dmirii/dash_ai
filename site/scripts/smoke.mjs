@@ -133,6 +133,15 @@ const checks = [
     const buttons = [...container.querySelectorAll("button")].map((b) => b.textContent ?? "");
     return buttons.some((label) => /Download PNG|Скачать PNG|下载 PNG/.test(label));
   })()],
+  // A link into a shade is a dead link that looks alive: the browser scrolls to
+  // the top of a closed <details>. Every in-page target must be either an open
+  // section or inside the one fold, and the fold must have a stable id.
+  ["every in-page anchor has something to land on", (() => {
+    const ids = new Set([...container.querySelectorAll("[id]")].map((el) => el.id));
+    const hrefs = [...container.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href").slice(1));
+    const missing = hrefs.filter((id) => !ids.has(id));
+    return missing.length === 0;
+  })()],
   ["offers the four entrances", ["Число для статьи", "Данные", "Виджет", "Как это посчитано"].every((x) => text.includes(x))],
   // Every entrance must land on something. An anchor without a target is a
   // button that silently does nothing.

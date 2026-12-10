@@ -174,7 +174,7 @@ def write_readme(index: dict, meta: dict) -> pathlib.Path:
     the file, which is a machine-first audience.
     """
     summary = index.get("summary") or {}
-    date = _ru_month(summary.get("date") or "")
+    date = (summary.get("date") or "")[:7]
     value = _one_decimal(summary.get("value"))
     method = config.METHODOLOGY_VERSION
     collected = meta.get("generated_at") or "—"
