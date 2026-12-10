@@ -164,6 +164,20 @@ REASONS = {
         "zh": "基准点中没有可测量的上升趋势"},
 }
 
+# The method line, in the reader's language. It is prose, not a formula: "logistic
+# in log-odds" is jargon even in English, so each language says the same thing in
+# its own words rather than transliterating the jargon.
+METHOD_TEXT = {
+    "question": {
+        "en": "share of a population that uses AI for that population's real work",
+        "ru": "какая доля людей в этой сфере использует ИИ для настоящей работы в ней",
+        "zh": "该人群中将人工智能用于其真实工作的比例"},
+    "model": {
+        "en": "logistic in log-odds; ceiling fixed at 100%; bootstrap interval on residual resampling",
+        "ru": "логистика в лог-шансах; потолок зафиксирован на 100%; бутстрэп-интервал по остаткам",
+        "zh": "在对数几率上做逻辑拟合；上限固定为 100%；按残差重采样取自助区间"},
+}
+
 # What the section does not claim. Same rule as the reasons: these sentences sit
 # next to the figures, so they travel with the page.
 NOT_CLAIMED = {
@@ -402,8 +416,9 @@ def build(as_of_year: int = 2026) -> dict:
     return {
         "methodology": {
             "version": "0.1.0",
-            "question": "share of a population that uses AI for that population's real work",
-            "model": "logistic in log-odds; ceiling fixed at 100%; bootstrap interval on residual resampling",
+            "question": METHOD_TEXT["question"]["en"],
+            "model": METHOD_TEXT["model"]["en"],
+            "text": METHOD_TEXT,
             "everywhere_threshold": EVERYWHERE_THRESHOLD,
             "horizon_years": HORIZON_YEARS,
             # Keyed, so a test can name the claim it is checking instead of
