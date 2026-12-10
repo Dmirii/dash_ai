@@ -33,6 +33,20 @@ export default function App() {
   const [data, setData] = useState<Dataset | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showContrib, setShowContrib] = useState(true);
+  // An anchor that lands inside a collapsed fold is a dead link that looks
+  // alive: the browser scrolls to the top of <details>, which is shut. So the
+  // fold opens itself when the URL points into it.
+  const [researchOpen, setResearchOpen] = useState(
+    () => typeof window !== "undefined" && ["#matrix", "#regions", "#research"].includes(window.location.hash),
+  );
+  useEffect(() => {
+    const open = () => {
+      if (["#matrix", "#regions", "#research"].includes(window.location.hash)) setResearchOpen(true);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   const [eventFilter, setEventFilter] = useState<string>("all");
   const [variantId, setVariantId] = useState<string>("balanced");
   // Loaded separately: a missing citation costs one button, not the dashboard.
@@ -598,7 +612,12 @@ export default function App() {
           everything else stays open. GOV.UK: a fold is right when some readers
           need the content and others do not, which is exactly the case for a
           correlation matrix on a page that also answers "what is the number". */}
-      <details id="research" className="group mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <details
+        id="research"
+        open={researchOpen}
+        onToggle={(event) => setResearchOpen((event.currentTarget as HTMLDetailsElement).open)}
+        className="group mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
         <summary className="card cursor-pointer list-none p-5 transition-colors hover:border-fg/25">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-medium text-fg">{t("fold.research")}</h2>
@@ -610,7 +629,7 @@ export default function App() {
         <div className="mt-4">
 
       {/* --------------------------------------------------------------- matrix */}
-      <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="matrix" className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card p-5">
           <h2 className="text-lg font-medium text-fg">{t("matrix.title")}</h2>
           <p className="mt-1 max-w-3xl text-xs text-muted">{t("matrix.sub")}</p>
@@ -658,7 +677,7 @@ export default function App() {
       </section>
 
       {/* -------------------------------------------------------------- regions */}
-      <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="regions" className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card p-5">
           <Figure t={t} n={4} id="regions" title={t("reg.title")} subtitle={t("reg.sub")} sources={t("fig.src.regions")} note={t("reg.note")}>
             <LineChart

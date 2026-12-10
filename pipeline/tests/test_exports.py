@@ -7,6 +7,7 @@ import csv
 import io
 import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -97,8 +98,9 @@ def test_readme_matches_the_csv_and_the_published_number():
     # Same number as the page and the citation.
     assert f"{cite['value']:.1f}" in readme
     assert f"methodology version **{cite['methodology_version']}**" in readme
-    # Same month, in prose, and never as an ISO date in the opening sentence.
-    assert exports._ru_month(cite["date"]) in readme
+    # Same month as the citation. The README is English, so ISO — a Russian
+    # month name in an English document reads like a translation slip.
+    assert cite["date"][:7] in readme
     # Columns documented must be the columns shipped.
     header = (PUBLIC / "aidx.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
     for column in ("date", "aidx"):
@@ -132,3 +134,29 @@ def test_readme_lists_only_sources_that_returned_data():
         assert name in readme, name
     for name in silent:
         assert name not in readme, f"{name} has no data but is credited"
+
+
+def test_credits_name_sources_that_actually_feed_the_index():
+    """A credit line may only list sources present in meta.json.
+
+    Written after the first draft of Fig. 1 credited "Google Trends" and
+    "arXiv" — neither has ever been an input to this index. The number in the
+    sentence was computed, so it looked verified; the list beside it was
+    invented. This test pins the list to the registry.
+    """
+    _, meta = payloads()
+    i18n = pathlib.Path(__file__).resolve().parents[2] / "site" / "src" / "i18n.ts"
+    text = i18n.read_text(encoding="utf-8")
+    known = " ".join(
+        f"{m.get('source','')} {m.get('source_url','')}" for m in meta["metrics"].values()
+    ).lower()
+    # Sources that were plausible enough to be invented once.
+    for invented in ("google trends", "arxiv", "linkedin", "github"):
+        assert invented not in known, f"{invented} unexpectedly became a real source; update the test"
+        assert not re.search(
+            rf'fig\.src[^"]*"\s*:\s*"[^"]*{invented}', text, re.IGNORECASE
+        ), f"credit line still mentions {invented}"
+    # And the sources it does name must exist above.
+    for source in ("GDELT", "Wikimedia", "npm", "PyPI", "OpenAlex", "Binance"):
+        assert source.lower() in known, source
+        assert source in text, source

@@ -1,6 +1,6 @@
 # AIDX — what is in this folder
 
-Published index for **октябрь 2026**: **89.0 / 100**, methodology version **0.2.0**, data collected on **2026-12-10**. Live page: https://aidx.space
+Published index for **2026-10**: **89.0 / 100**, methodology version **0.2.0**, data collected on **2026-12-10**. Live page: https://aidx.space
 
 ## Files
 
@@ -26,7 +26,7 @@ series itself. It does not say what share of companies adopted AI.
 
 ## Licence and attribution
 
-Data: CC BY 4.0. Attribute as: “AIDX — AI development and adoption index, октябрь 2026, method 0.2.0, https://aidx.space”. A citation is also in `cite.json`.
+Data: CC BY 4.0. Attribute as: “AIDX — AI development and adoption index, 2026-10, method 0.2.0, https://aidx.space”. A citation is also in `cite.json`.
 
 ## Sources
 
