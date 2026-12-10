@@ -317,7 +317,7 @@ export default function App() {
 
       {/* ----------------------------------------------------------------- kpis */}
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-4 md:grid-cols-[1.25fr_repeat(3,1fr)]">
+        <div className="grid gap-4 md:grid-cols-[1.25fr_repeat(2,1fr)]">
           <div className="card tile relative overflow-hidden p-5">
             <div className="flex items-start justify-between">
               <div>

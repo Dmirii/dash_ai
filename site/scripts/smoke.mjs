@@ -85,7 +85,9 @@ if (process.env.SMOKE_DEBUG) {
 }
 const checks = [
   ["renders the index title", /Сводный индекс|Composite index|综合指数/.test(text)],
-  ["renders all three pillars", /Внимание/.test(text) && /Внедрение/.test(text) && /Инновации/.test(text)],
+  // Two pillars since methodology 0.2: `innovation` had zero points and its
+  // weight was renormalised away on every row. The check follows the method.
+  ["renders both pillars and no empty one", /Внимание/.test(text) && /Внедрение/.test(text) && !/Инновации/.test(text)],
   ["renders the event timeline", /ChatGPT/.test(text) && /DeepSeek/.test(text)],
   ["renders market context", /Биткойн/.test(text)],
   ["renders the method section", /Как это считается/.test(text)],

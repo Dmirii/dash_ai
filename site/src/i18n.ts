@@ -17,7 +17,7 @@ const ru: Dict = {
   "hero.kicker": "Открытый индекс · обновляется из открытых источников",
   "hero.title": "Насколько ИИ уже вошёл в жизнь",
   "hero.subtitle":
-    "Один сводный показатель из трёх слоёв — внимания, внедрения и инноваций — плюс рыночный контекст и таймлайн событий. Всё считается из открытых данных, веса видны, методика проверяема.",
+    "Один сводный показатель из двух слоёв — внимания и внедрения — плюс рыночный контекст и таймлайн событий. Третий слой, инновации, убран: у него никогда не было истории. Всё считается из открытых данных, веса видны, методика проверяема.",
   "hero.cta.explore": "Смотреть динамику",
   "hero.cta.method": "Как считается",
 
@@ -43,7 +43,7 @@ const ru: Dict = {
   "ens.method": "Ансамбль",
   "ens.weights_short": "веса",
   "ens.ensemble_title": "Ансамбль методик",
-  "ens.ensemble_sub": "одни и те же данные при пяти защитимых взвешиваниях. Значение, которое держится только при одном наборе весов, — не вывод.",
+  "ens.ensemble_sub": "одни и те же данные при четырёх защитимых взвешиваниях. Значение, которое держится только при одном наборе весов, — не вывод.",
   "ens.spread": "разброс между методиками",
   "ens.median": "медиана",
   "ens.range": "диапазон",
@@ -167,7 +167,7 @@ const ru: Dict = {
     "Каждая метрика переводится в 0–100 по 5-му и 95-му процентилю своей истории. 100 значит «на историческом максимуме», а не «идеально».",
   "method.step3.title": "3. Взвешивание",
   "method.step3.body":
-    "Внутри слоя метрики взвешиваются (например, npm openai 0.4, langchain 0.3, PyPI transformers 0.3), слои — между собой. Итог аддитивен: сумма вкладов равна значению индекса.",
+    "Внутри слоя метрики весят поровну: ничто в данных не говорит, что один пакет важнее другого. Слои взвешиваются между собой (внимание 0.4, внедрение 0.6). Итог аддитивен: сумма вкладов равна значению индекса.",
   "method.step4.title": "4. Проверка",
   "method.step4.body":
     "Корреляции считаются по приростам с лагами, прогноз сравнивается с random walk. Если модель не лучше случайного блуждания — интерфейс говорит об этом прямо.",
@@ -224,7 +224,7 @@ const en: Dict = {
   "hero.kicker": "Open index · refreshed from open sources",
   "hero.title": "How deeply has AI entered real life",
   "hero.subtitle":
-    "One composite number built from three layers — attention, adoption and innovation — plus market context and an event timeline. Everything is computed from open data: weights are visible, the method is auditable.",
+    "One composite number built from two layers — attention and adoption — plus market context and an event timeline. A third layer, innovation, is gone: it never had any history. Everything is computed from open data: weights are visible, the method is auditable.",
   "hero.cta.explore": "Explore the trend",
   "hero.cta.method": "How it is built",
 
@@ -250,7 +250,7 @@ const en: Dict = {
   "ens.method": "Ensemble",
   "ens.weights_short": "weights",
   "ens.ensemble_title": "Ensemble of methods",
-  "ens.ensemble_sub": "the same data under five defensible weightings. A value that survives only one weight set is not a finding.",
+  "ens.ensemble_sub": "the same data under four defensible weightings. A value that survives only one weight set is not a finding.",
   "ens.spread": "spread across methods",
   "ens.median": "median",
   "ens.range": "range",
@@ -431,7 +431,7 @@ const zh: Dict = {
   "hero.kicker": "开放指数 · 数据来自公开来源，自动更新",
   "hero.title": "人工智能究竟多深地进入了现实",
   "hero.subtitle":
-    "一个综合指标，由三层构成——关注度、普及度、创新力——外加市场背景与事件时间线。全部来自公开数据：权重可见，方法可复核。",
+    "一个综合指标，由两层构成——关注度与应用普及——外加市场背景与事件时间线。第三层「创新」已移除：它从未有过历史。全部来自公开数据：权重可见，方法可复核。",
   "hero.cta.explore": "查看趋势",
   "hero.cta.method": "计算方法",
 
@@ -457,7 +457,7 @@ const zh: Dict = {
   "ens.method": "方法集成",
   "ens.weights_short": "权重",
   "ens.ensemble_title": "方法集成",
-  "ens.ensemble_sub": "同一组数据在五种可辩护的权重下的结果。只在某一组权重下成立的数值，不算结论。",
+  "ens.ensemble_sub": "同一组数据在四种可辩护的权重下的结果。只在某一组权重下成立的数值，不算结论。",
   "ens.spread": "各方法之间的差距",
   "ens.median": "中位数",
   "ens.range": "区间",

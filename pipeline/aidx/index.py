@@ -81,11 +81,22 @@ def pearson(xs: list[float], ys: list[float]) -> float | None:
 
 
 def normalized(values: dict[str, float], low_p: float, high_p: float) -> dict[str, float]:
-    """Robust min-max to 0..100 using percentiles of the series itself."""
+    """Robust min-max to 0..100 using percentiles of the series itself.
+
+    With `ZERO_MEANS_ABSENT`, percentile anchors are taken from the series' first
+    non-zero month: a package that did not exist yet scored 0 downloads, and
+    counting those months as the bottom of its history made every later month
+    look like a record.
+    """
     if not values:
         return {}
-    lo = quantile(list(values.values()), low_p)
-    hi = quantile(list(values.values()), high_p)
+    usable = values
+    if config.ZERO_MEANS_ABSENT:
+        first = next((k for k in sorted(values) if values[k] > 0), None)
+        if first is not None:
+            usable = {k: v for k, v in values.items() if k >= first}
+    lo = quantile(list(usable.values()), low_p)
+    hi = quantile(list(usable.values()), high_p)
     if hi <= lo:
         return {k: 50.0 for k in values}
     return {k: max(0.0, min(100.0, 100.0 * (v - lo) / (hi - lo))) for k, v in values.items()}
@@ -134,6 +145,11 @@ def build(variant_id: str | None = None) -> dict:
     scores: dict[str, dict[str, float]] = {}
     for mid in config.METRICS:
         if config.METRICS[mid]["pillar"] == "market":
+            continue
+        # Too little history is not a weak measurement, it is no measurement:
+        # percentiles over a handful of months are noise wearing a 0–100 label.
+        if len(metrics[mid]) < config.MIN_SERIES_POINTS:
+            scores[mid] = {}
             continue
         series = align(metrics[mid], months)
         scores[mid] = normalized(
@@ -238,11 +254,24 @@ def build(variant_id: str | None = None) -> dict:
             None,
         )
         empty_pillars = [pid for pid, value in latest["pillars"].items() if value is None]
-        # Components missing from the headline month are why it is not the newest
-        # month: say so, rather than letting the reader guess.
-        missing_components = [mid for mid, value in latest["components"].items() if value is None]
+        # A component missing because its series is too short is not a hole in
+        # the month: it was never part of the index. Only a component that has
+        # history but no value for this month makes the month partial.
+        missing_components = [
+            mid
+            for mid, value in latest["components"].items()
+            if value is None and len(metrics.get(mid, {})) >= config.MIN_SERIES_POINTS
+        ]
+        # ...and say separately which series are excluded, so a reader can see
+        # what is not in the number without reading the code.
+        excluded_components = [
+            mid
+            for mid, value in latest["components"].items()
+            if value is None and len(metrics.get(mid, {})) < config.MIN_SERIES_POINTS
+        ]
         summary = {
             "partial": bool(empty_pillars) or bool(missing_components),
+            "excluded_components": excluded_components,
             "provisional": (
                 {
                     "date": provisional["date"],

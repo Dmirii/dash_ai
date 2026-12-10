@@ -91,7 +91,7 @@ def build(generated_at: dt.datetime | None = None) -> dict[str, pathlib.Path]:
         ],
         "ensemble": ensemble,
         "note": (
-            "The same data under five defensible weightings. A conclusion that only "
+            "The same data under four defensible weightings. A conclusion that only "
             "holds for one variant is not a conclusion."
         ),
     }

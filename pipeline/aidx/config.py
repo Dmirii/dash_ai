@@ -6,12 +6,24 @@ it is made of and a reviewer can diff one file to see a methodology change.
 """
 from __future__ import annotations
 
-METHODOLOGY_VERSION = "0.1.0"
+METHODOLOGY_VERSION = "0.2.0"
 
 # Full history start for attention-like sources.
 HISTORY_START = "2015-01-01"
 # The composite index needs every pillar, and adoption data starts here.
 COMPOSITE_START = "2020-01-01"
+
+# A series cannot describe its own history from six points. Percentiles taken
+# over a few months turn that series into a 0–100 spread of noise, and it then
+# moves the index as if it were as well-measured as one with ten years behind it.
+# `pypi_transformers` had 6 points and shifted October 2026 by 14 index points.
+MIN_SERIES_POINTS = 24
+
+# Count percentile anchors from a series' first non-zero month. Before a package
+# exists its downloads are 0, so 2019 is not a low point of npm openai — it is a
+# period in which npm openai did not exist. Including those months pulled the
+# 5th-percentile anchor to zero and made every later month look like a record.
+ZERO_MEANS_ABSENT = True
 
 # `attention.wikipedia_ai` is a *derived* series: the sum of these three. Keeping
 # it derived means it can never drift from its parts again — a failed project used
@@ -224,25 +236,33 @@ METRICS: dict[str, dict] = {
 
 # --- pillars -------------------------------------------------------------
 # Pillars of the composite index, with the metrics inside them and their weights.
+# Two pillars, and the weights follow from the data rather than from taste.
+#
+# `innovation` is not here. Its only metric, `innovation.hf_models_cum`, has zero
+# points and will have zero points for years: the collector stores a single
+# running-month value, and `collect.run` drops the running month as partial. A
+# 0.30 weight on an always-empty layer is not a small inaccuracy — it was
+# silently renormalised away on every row, so the published weights never matched
+# the arithmetic. The metric stays in METRICS so the source can be rebuilt; the
+# layer returns when it has MIN_SERIES_POINTS of real history.
+#
+# Inside a pillar the metrics are weighted equally: nothing in the data says one
+# npm package matters more than another, and the old 0.4/0.3/0.3 split was a
+# preference dressed as a measurement.
 PILLARS: dict[str, dict] = {
     "attention": {
         "label": {"ru": "Внимание", "en": "Attention", "zh": "关注度"},
-        "weight": 0.30,
-        "metrics": {"attention.ai_news": 0.6, "attention.wikipedia_ai": 0.4},
+        "weight": 0.4,
+        "metrics": {"attention.ai_news": 0.5, "attention.wikipedia_ai": 0.5},
     },
     "adoption": {
         "label": {"ru": "Внедрение", "en": "Adoption", "zh": "应用普及"},
-        "weight": 0.40,
+        "weight": 0.6,
         "metrics": {
-            "adoption.npm_openai": 0.4,
-            "adoption.npm_langchain": 0.3,
-            "adoption.pypi_transformers": 0.3,
+            "adoption.npm_openai": 0.5,
+            "adoption.npm_langchain": 0.5,
+            "adoption.pypi_transformers": 0.5,
         },
-    },
-    "innovation": {
-        "label": {"ru": "Инновации", "en": "Innovation", "zh": "创新"},
-        "weight": 0.30,
-        "metrics": {"innovation.hf_models_cum": 1.0},
     },
 }
 
