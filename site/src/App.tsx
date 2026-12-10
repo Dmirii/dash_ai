@@ -107,6 +107,19 @@ export default function App() {
 
   const summary = indexPayload?.summary;
 
+  // The index renormalises the weights onto the pillars that have data, so the
+  // number on a card (`×0.30`) is not the weight the value actually carried
+  // (`0.43`). Both are shown: the nominal weight is the method, the effective one
+  // is what the arithmetic did.
+  const effectiveWeights = useMemo(() => {
+    if (!summary) return {} as Record<string, number>;
+    const nominal = Object.entries(indexPayload?.pillars ?? {});
+    const live = nominal.filter(([pid]) => typeof summary.pillars[pid] === "number");
+    const total = live.reduce((acc, [, pillar]) => acc + pillar.weight, 0) || 1;
+    return Object.fromEntries(live.map(([pid, pillar]) => [pid, pillar.weight / total]));
+  }, [indexPayload, summary]);
+
+
   const waterfallItems = useMemo(() => {
     if (!indexPayload || !summary) return [];
     const entries = Object.entries(indexPayload.pillars).filter(
@@ -355,7 +368,19 @@ export default function App() {
                   <span className="text-xs uppercase tracking-wider" style={{ color: PILLAR_COLORS[pid] }}>
                     {pillar.label[lang] ?? pid}
                   </span>
-                  <span className="numeric text-[11px] text-muted">×{pillar.weight.toFixed(2)}</span>
+                  <span
+                    className="numeric text-[11px] text-muted"
+                    title={
+                      effectiveWeights[pid] !== undefined
+                        ? t("kpi.weight.effective").replace("{effective}", effectiveWeights[pid].toFixed(2))
+                        : undefined
+                    }
+                  >
+                    ×{pillar.weight.toFixed(2)}
+                    {effectiveWeights[pid] !== undefined && (
+                      <span className="text-muted/60"> → {effectiveWeights[pid].toFixed(2)}</span>
+                    )}
+                  </span>
                 </div>
                 <div className="mt-2 kpi text-3xl font-semibold text-fg">{hasValue ? value.toFixed(0) : "—"}</div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/6">
