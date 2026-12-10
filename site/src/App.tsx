@@ -7,6 +7,7 @@ import { LineChart, Sparkline } from "./components/LineChart";
 import { BarList, HeatStrip, Waterfall } from "./components/Charts";
 import { ForecastSummary } from "./components/ForecastSummary";
 import { Entrances } from "./components/Entrances";
+import { Figure } from "./components/Figure";
 
 // The app is served from a base path (/dash_ai/ on Pages), so the language is
 // the last meaningful segment, not the first character of the path.
@@ -266,6 +267,17 @@ export default function App() {
     );
   }
 
+  // The verdict before the reasoning: a reader should get one sentence out of
+  // this page even if they read nothing else. It is derived from the percentile
+  // and says nothing the number does not already support.
+  const verdictKey =
+    summary.percentile >= 90
+      ? "verdict.template"
+      : summary.percentile >= 50
+        ? "verdict.template_down"
+        : "verdict.template_low";
+  const verdict = t(verdictKey).replace("{p}", String(Math.round(summary.percentile)));
+
   const momPositive = (summary.mom_change ?? 0) >= 0;
   const yoyPositive = (summary.yoy_change ?? 0) >= 0;
 
@@ -275,6 +287,14 @@ export default function App() {
   // now shown, and a collection that stopped is said out loud instead of
   // looking like a quiet month.
   const generatedAt = data.meta.generated_at;
+  // "12 sources" was a guess in the first draft of the credit line. Count the
+  // ones that actually returned points, so the footnote cannot overstate the
+  // input the way an unverified constant would.
+  const liveSources = new Set(
+    Object.values(data.meta.metrics)
+      .filter((m) => (m.freshness?.points ?? 0) > 0)
+      .map((m) => m.source),
+  ).size;
   const ageHours = hoursSince(generatedAt);
   const stale = ageHours !== null && ageHours >= 48;
 
@@ -299,6 +319,12 @@ export default function App() {
         <p className="mb-3 text-xs uppercase tracking-[0.18em] text-muted">{t("hero.kicker")}</p>
         <h1 className="max-w-3xl text-3xl font-semibold leading-tight text-fg sm:text-4xl">{t("hero.title")}</h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{t("hero.subtitle")}</p>
+        {/* Verdict first, caveat second. Hiding the caveat would be dishonest;
+            leading with it would bury the answer under methodology. */}
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-fg/90">
+          {verdict}{" "}
+          <span className="text-muted/80">{t("verdict.caveat")}</span>
+        </p>
         {summary.partial && (
           <div className="mt-5 rounded-xl border border-attention/30 bg-attention/8 px-4 py-3 text-[12px] leading-relaxed text-attention/90">
             <strong className="font-medium">{t("state.partial.title")}</strong>{" "}
@@ -336,8 +362,6 @@ export default function App() {
           </div>
         )}
       </section>
-
-      <Entrances t={t} lang={lang} base={base} citation={citation} />
 
       {/* ----------------------------------------------------------------- kpis */}
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -429,6 +453,8 @@ export default function App() {
         </div>
       </section>
 
+      <Entrances t={t} lang={lang} base={base} citation={citation} />
+
       {/* ------------------------------------------------------------- methods */}
       <section id="methods" className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card p-5">
@@ -494,78 +520,94 @@ export default function App() {
       {/* ---------------------------------------------------------------- index */}
       <section id="index" className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-medium text-fg">{t("chart.index.title")}</h2>
-              <p className="mt-1 text-xs text-muted">{t("chart.index.subtitle")}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowContrib((v) => !v)}
-              className="rounded-full border border-line px-3 py-1 text-[11px] text-muted transition-colors hover:border-fg/40 hover:text-fg"
+          <Figure
+            t={t}
+            n={1}
+            id="index"
+            title={t("chart.index.title")}
+            subtitle={t("chart.index.subtitle")}
+            sources={t("fig.src.index").replace("{n}", String(liveSources))}
+            note={`${t("chart.index.note")}${summary.partial ? ` ${t("chart.index.note_partial")}` : ""}`}
             >
-              {showContrib ? t("chart.index.toggle.level") : t("chart.index.toggle.contrib")}
+            <div className="mb-3 flex flex-wrap items-start justify-end gap-3">
+            <button
+            type="button"
+            onClick={() => setShowContrib((v) => !v)}
+            className="rounded-full border border-line px-3 py-1 text-[11px] text-muted transition-colors hover:border-fg/40 hover:text-fg"
+            >
+            {showContrib ? t("chart.index.toggle.level") : t("chart.index.toggle.contrib")}
             </button>
-          </div>
-          <div className="mt-4">
+            </div>
+            <div className="mt-4">
             <LineChart
-              lang={lang}
-              height={320}
-              min={0}
-              max={100}
-              window={60}
-              markers={markers}
-              series={[
-                { key: "aidx", label: "AIDX", color: "#e7edf6", points: indexLine, area: true, width: 2.4 },
-                ...(showContrib ? pillarLines : []),
-              ]}
+            lang={lang}
+            height={320}
+            min={0}
+            max={100}
+            window={60}
+            markers={markers}
+            series={[
+            { key: "aidx", label: "AIDX", color: "#e7edf6", points: indexLine, area: true, width: 2.4 },
+            ...(showContrib ? pillarLines : []),
+            ]}
             />
-          </div>
-          <p className="mt-2 text-[11px] text-muted">
-            {t("chart.index.note")}
-            {summary.partial ? ` ${t("chart.index.note_partial")}` : ""}
-          </p>
+            </div>
+          </Figure>
         </div>
       </section>
 
       {/* ------------------------------------------------------------ waterfall */}
       <section className="mx-auto mt-4 grid max-w-7xl gap-4 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:px-8">
         <div className="card p-5">
-          <h2 className="text-lg font-medium text-fg">{t("chart.waterfall.title")}</h2>
-          <p className="mt-1 text-xs text-muted">{t("chart.waterfall.subtitle")}</p>
-          <div className="mt-4">
+          <Figure t={t} n={2} id="waterfall" title={t("chart.waterfall.title")} subtitle={t("chart.waterfall.subtitle")} sources={t("fig.src.waterfall")} download={false}>
             <Waterfall
-              items={waterfallItems}
-              total={summary.value}
-              totalLabel={`AIDX · ${formatMonth(summary.date, lang)}`}
-              roundingNote={t("chart.waterfall.rounding")}
+            items={waterfallItems}
+            total={summary.value}
+            totalLabel={`AIDX · ${formatMonth(summary.date, lang)}`}
+            roundingNote={t("chart.waterfall.rounding")}
             />
-          </div>
+          </Figure>
         </div>
 
         <div className="card p-5">
-          <h2 className="text-lg font-medium text-fg">{t("chart.corr.title")}</h2>
-          <p className="mt-1 text-xs text-muted">{t("chart.corr.subtitle")}</p>
-          <div className="mt-4 flex flex-col gap-4">
+          <Figure t={t} n={3} id="corr" title={t("chart.corr.title")} subtitle={t("chart.corr.subtitle")} sources={t("fig.src.corr")} download={false}>
+            <div className="flex flex-col gap-4">
             {Object.entries(data.correlations.market).map(([mid, entry]) => {
-              const lags = Object.entries(entry.lags).map(([lag, value]) => ({ label: lag, value }));
-              return (
-                <div key={mid}>
-                  <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
-                    <span className="text-fg/90">{entry.label[lang] ?? mid}</span>
-                    <span className="numeric text-muted">
-                      r = {entry.growth.pearson === null ? "—" : entry.growth.pearson.toFixed(2)}
-                      <span className="ml-1 text-[10px] opacity-60">(n={entry.growth.n})</span>
-                      {entry.best_lag && <span className="ml-2 text-fg/70">{t("chart.corr.best")} {entry.best_lag}</span>}
-                    </span>
-                  </div>
-                  <HeatStrip cells={lags} maxLag={data.correlations.max_lag_months} />
-                </div>
-              );
+            const lags = Object.entries(entry.lags).map(([lag, value]) => ({ label: lag, value }));
+            return (
+            <div key={mid}>
+            <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
+            <span className="text-fg/90">{entry.label[lang] ?? mid}</span>
+            <span className="numeric text-muted">
+            r = {entry.growth.pearson === null ? "—" : entry.growth.pearson.toFixed(2)}
+            <span className="ml-1 text-[10px] opacity-60">(n={entry.growth.n})</span>
+            {entry.best_lag && <span className="ml-2 text-fg/70">{t("chart.corr.best")} {entry.best_lag}</span>}
+            </span>
+            </div>
+            <HeatStrip cells={lags} maxLag={data.correlations.max_lag_months} />
+            </div>
+            );
             })}
-          </div>
+            </div>
+          </Figure>
         </div>
       </section>
+
+      {/* Research sections sit one level down. NN/G: two disclosure levels are
+          usable, three lose people — so this is the only fold on the page, and
+          everything else stays open. GOV.UK: a fold is right when some readers
+          need the content and others do not, which is exactly the case for a
+          correlation matrix on a page that also answers "what is the number". */}
+      <details id="research" className="group mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <summary className="card cursor-pointer list-none p-5 transition-colors hover:border-fg/25">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-medium text-fg">{t("fold.research")}</h2>
+            <span className="text-[11px] text-muted group-open:hidden">{t("fold.more")} ↓</span>
+            <span className="hidden text-[11px] text-muted group-open:inline">{t("fold.less")} ↑</span>
+          </div>
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted">{t("fold.research.hint")}</p>
+        </summary>
+        <div className="mt-4">
 
       {/* --------------------------------------------------------------- matrix */}
       <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -618,94 +660,89 @@ export default function App() {
       {/* -------------------------------------------------------------- regions */}
       <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card p-5">
-          <h2 className="text-lg font-medium text-fg">{t("reg.title")}</h2>
-          <p className="mt-1 max-w-3xl text-xs text-muted">{t("reg.sub")}</p>
-          <div className="mt-4">
+          <Figure t={t} n={4} id="regions" title={t("reg.title")} subtitle={t("reg.sub")} sources={t("fig.src.regions")} note={t("reg.note")}>
             <LineChart
-              lang={lang}
-              height={300}
-              min={0}
-              max={100}
-              window={60}
-              series={Object.entries(data.regional.regions)
-                .filter(([, region]) => region.points.length > 6)
-                .map(([id, region], index) => ({
-                  key: id,
-                  label: region.label[lang] ?? id,
-                  color: ["#e7edf6", "#6aa9ff", "#ff8a3d", "#3ddc97", "#c084fc"][index % 5],
-                  points: region.points,
-                  width: id === "global" ? 2.4 : 1.5,
-                  dashed: id === "crypto",
-                }))}
+            lang={lang}
+            height={300}
+            min={0}
+            max={100}
+            window={60}
+            series={Object.entries(data.regional.regions)
+            .filter(([, region]) => region.points.length > 6)
+            .map(([id, region], index) => ({
+            key: id,
+            label: region.label[lang] ?? id,
+            color: ["#e7edf6", "#6aa9ff", "#ff8a3d", "#3ddc97", "#c084fc"][index % 5],
+            points: region.points,
+            width: id === "global" ? 2.4 : 1.5,
+            dashed: id === "crypto",
+            }))}
             />
-          </div>
-          <p className="mt-2 text-[11px] text-muted">{t("reg.note")}</p>
+          </Figure>
         </div>
       </section>
+
+        </div>
+      </details>
 
       {/* ------------------------------------------------------------- attention */}
       <section className="mx-auto mt-4 grid max-w-7xl gap-4 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div className="card p-5">
-          <h2 className="text-lg font-medium text-fg">{t("chart.attention.title")}</h2>
-          <p className="mt-1 text-xs text-muted">{t("chart.attention.subtitle")}</p>
-          <div className="mt-4">
+          <Figure t={t} n={5} id="attention" title={t("chart.attention.title")} subtitle={t("chart.attention.subtitle")} sources={t("fig.src.attention")}>
             <LineChart lang={lang} height={280} min={0} max={100} window={60} series={attentionSeries} />
-          </div>
+          </Figure>
         </div>
         <div className="card p-5">
-          <h2 className="text-lg font-medium text-fg">{t("chart.forecast.title")}</h2>
-          <p className="mt-1 text-xs text-muted">{t("chart.forecast.subtitle")}</p>
-          {data.forecast.available ? (
+          <Figure t={t} n={6} id="forecast" title={t("chart.forecast.title")} subtitle={t("chart.forecast.subtitle")} sources={t("fig.src.forecast")} download={data.forecast.available} note={t("chart.forecast.caveat")}>
+            {data.forecast.available ? (
             <>
-              <div className="mt-4">
-                <LineChart lang={lang} height={210} min={0} max={100} series={forecastSeries} />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px]">
-                {data.forecast.backtest && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 ${
-                      data.forecast.backtest.beats_random_walk ? "bg-adoption/15 text-adoption" : "bg-risk/15 text-risk"
-                    }`}
-                  >
-                    {data.forecast.backtest.beats_random_walk ? t("chart.forecast.beats") : t("chart.forecast.loses")}
-                  </span>
-                )}
-                {data.forecast.backtest && (
-                  <span className="numeric text-muted">
-                    {t("chart.forecast.mae")}: {data.forecast.backtest.mae_trend} / {data.forecast.backtest.mae_random_walk}
-                  </span>
-                )}
-              </div>
-              <ForecastSummary
-                forecast={data.forecast}
-                summary={summary}
-                lang={lang}
-                labels={{
-                  title: t("chart.forecast.table"),
-                  month: t("chart.forecast.month"),
-                  value: t("chart.forecast.value"),
-                  range: t("chart.forecast.range"),
-                  honesty: t("chart.forecast.honesty"),
-                  beats: t("chart.forecast.beats"),
-                  loses: t("chart.forecast.loses"),
-                }}
-              />
-              <p className="mt-2 text-[10px] leading-relaxed text-muted/80">{t("chart.forecast.caveat")}</p>
+            <div className="mt-4">
+            <LineChart lang={lang} height={210} min={0} max={100} series={forecastSeries} />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px]">
+            {data.forecast.backtest && (
+            <span
+            className={`rounded-full px-2 py-0.5 ${
+            data.forecast.backtest.beats_random_walk ? "bg-adoption/15 text-adoption" : "bg-risk/15 text-risk"
+            }`}
+            >
+            {data.forecast.backtest.beats_random_walk ? t("chart.forecast.beats") : t("chart.forecast.loses")}
+            </span>
+            )}
+            {data.forecast.backtest && (
+            <span className="numeric text-muted">
+            {t("chart.forecast.mae")}: {data.forecast.backtest.mae_trend} / {data.forecast.backtest.mae_random_walk}
+            </span>
+            )}
+            </div>
+            <ForecastSummary
+            forecast={data.forecast}
+            summary={summary}
+            lang={lang}
+            labels={{
+            title: t("chart.forecast.table"),
+            month: t("chart.forecast.month"),
+            value: t("chart.forecast.value"),
+            range: t("chart.forecast.range"),
+            honesty: t("chart.forecast.honesty"),
+            beats: t("chart.forecast.beats"),
+            loses: t("chart.forecast.loses"),
+            }}
+            />
             </>
-          ) : (
+            ) : (
             <p className="mt-6 text-sm text-muted">{data.forecast.reason}</p>
-          )}
+            )}
+          </Figure>
         </div>
       </section>
 
       {/* ---------------------------------------------------------------- market */}
       <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card p-5">
-          <h2 className="text-lg font-medium text-fg">{t("chart.market.title")}</h2>
-          <p className="mt-1 text-xs text-muted">{t("chart.market.subtitle")}</p>
-          <div className="mt-4">
+          <Figure t={t} n={7} id="market" title={t("chart.market.title")} subtitle={t("chart.market.subtitle")} sources={t("fig.src.market")}>
             <LineChart lang={lang} height={280} window={48} series={marketSeries} />
-          </div>
+          </Figure>
         </div>
       </section>
 

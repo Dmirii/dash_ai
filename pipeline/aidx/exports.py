@@ -6,7 +6,14 @@ Two outputs, both plain files in `site/public`:
 - `data/aidx.csv` — the published monthly series as CSV, so a chart can be built
   without writing a parser for our JSON;
 - `cite.json` (per language) — a ready-to-paste citation with the number, the
-  month, the method version and the date it was collected.
+  month, the method version and the date it was collected;
+- `data/README.md` — the human half of the download.
+
+The third file is not decoration. Our World in Data ships a human-readable
+README beside the machine files because a download with no explanation of its
+units, licence and collection date is data with no owner. A reader who opens
+the CSV in Excel gets a header row full of ids and no idea whether 89 means
+"good" or "how many articles were written".
 
 Both are derived from the same payload the site renders, so they cannot drift
 away from the page: if the number moves, the citation moves with it.
@@ -158,10 +165,84 @@ def write_cite(index: dict, meta: dict) -> pathlib.Path:
     return path
 
 
+def write_readme(index: dict, meta: dict) -> pathlib.Path:
+    """A one-page README next to the CSV, in the language of the data.
+
+    Written in English on purpose: the CSV headers are English ids, so the
+    document that explains them should match. The Russian and Chinese readers
+    get their prose on the page; this file exists for the person who downloaded
+    the file, which is a machine-first audience.
+    """
+    summary = index.get("summary") or {}
+    date = _ru_month(summary.get("date") or "")
+    value = _one_decimal(summary.get("value"))
+    method = config.METHODOLOGY_VERSION
+    collected = meta.get("generated_at") or "—"
+    # Only sources that returned points. A file that lists a source with no data
+    # inside claims an input it did not have — the same defect the page's
+    # silence alarm exists to catch.
+    source_rows = meta.get("metrics") or {}
+    sources = sorted(
+        {
+            m.get("source")
+            for m in source_rows.values()
+            if m.get("source") and (m.get("freshness") or {}).get("points", 0) > 0
+        }
+    )
+
+    lines = [
+        "# AIDX — what is in this folder",
+        "",
+        f"Published index for **{date}**: **{value} / 100**, methodology version **{method}**, "
+        f"data collected on **{collected[:10]}**. Live page: {SITE}",
+        "",
+        "## Files",
+        "",
+        "| file | what it is |",
+        "| --- | --- |",
+        "| `aidx.csv` | Monthly series, one row per month, one column per layer and metric. |",
+        "| `cite.json` | Ready-to-paste citation in ru/en/zh plus the numbers a chart needs labelled. |",
+        "| `index.json`, `components.json`, … | The same payloads the page renders, unconverted. |",
+        "",
+        "## Columns in `aidx.csv`",
+        "",
+        "- `date` — first day of the month; the index is monthly.",
+        "- `aidx` — the published composite, 0–100, 100 = historical high.",
+        "- `layer.*` — the two layers the composite is built from. "
+        "The published value is `0.4 * attention + 0.6 * adoption`, rounded to two decimals.",
+        "- `metric.*` — the individual series, already normalised to 0–100 where the source is a share.",
+        "An empty cell means the metric did not exist that month, which is not the same as zero.",
+        "",
+        "## How to read the number",
+        "",
+        "AIDX is an *index*, not a percentage of anything. 89 means the phenomenon is at 89 out of",
+        "its own historical maximum; the page's percentile line says how unusual that is for the",
+        "series itself. It does not say what share of companies adopted AI.",
+        "",
+        "## Licence and attribution",
+        "",
+        f"Data: CC BY 4.0. Attribute as: “AIDX — AI development and adoption index, {date}, "
+        f"method {method}, {SITE}”. A citation is also in `cite.json`.",
+        "",
+        "## Sources",
+        "",
+    ]
+    lines += [f"- {name}" for name in sources] or ["- see `meta.json`"]
+    lines += [
+        "",
+        "Each source keeps its own licence and terms; AIDX redistributes derived monthly values,",
+        "not the raw upstream tables.",
+        "",
+    ]
+    path = DATA / "README.md"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
 def build() -> list[pathlib.Path]:
     index = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
     meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
-    return [write_csv(index), write_cite(index, meta)]
+    return [write_csv(index), write_cite(index, meta), write_readme(index, meta)]
 
 
 if __name__ == "__main__":
