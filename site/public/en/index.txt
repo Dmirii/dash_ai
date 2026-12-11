@@ -1,6 +1,6 @@
 # AIDX — open AI attention and usage index
 
-**Now: 89.0 / 100 for 2026-10.** Data collected 2026-12-10.
+**Now: 89.0 / 100 for 2026-10.** Data collected 2026-12-11.
 
 ## What AIDX is
 
