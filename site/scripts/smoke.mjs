@@ -166,18 +166,14 @@ const checks = [
     const json = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
     return text.includes(`of ${json.summary.months_total} months`) || text.includes(`из ${json.summary.months_total}`);
   })()],
-  // The adoption section answers the question the index exists for. Two checks:
-  // it is on the page above the fold of the number, and it does not invent a
-  // single date for spheres that are a decade apart.
-  // Order is a DOM question, not a text question: "Composite index" also appears
-  // in the navigation, which sorts before everything.
-  ["answers how much of life AI has entered, before the index", (() => {
+  // The independent survey panel measures different populations with different
+  // questions, so it follows the composite instead of framing that score as population use.
+  // Order is a DOM question: the navigation also contains links to both sections.
+  ["keeps the independent survey panel after the composite", (() => {
     const ad = container.querySelector("#adoption");
     const idx = container.querySelector("#index");
     if (!ad || !idx) return false;
-    // BITMAP_PRECEDING is 2 and PRECEDING is 4; either means `ad` comes first.
-    return (ad.compareDocumentPosition(idx) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_PRECEDING)) !== 0
-      && Boolean(ad.compareDocumentPosition(idx) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return Boolean(idx.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING);
   })()],
   ["the adoption section refuses a single date and states the threshold", (() => {
     const hasSpread = /spheres run from|сферы разошлись/.test(text);
@@ -265,6 +261,22 @@ const checks = [
   ["renders the event timeline", text.includes("ChatGPT") && text.includes("DeepSeek")],
   ["renders market context", anyOf("Биткойн", "Bitcoin", "比特币")],
   ["renders the method section", anyOf("Как это считается", "How it is computed", "如何计算")],
+  ["renders the calculation trace with inputs and exclusion reasons", (() => {
+    const payload = JSON.parse(readFileSync(join(root, "public/data/index.json"), "utf8"));
+    const trace = payload.calculation;
+    const pypi = trace?.excluded_metrics?.find((metric) => metric.id === "adoption.pypi_transformers");
+    const locale = "ru-RU";
+    const unrounded = new Intl.NumberFormat(locale, { maximumFractionDigits: 8 }).format(trace?.unrounded_value);
+    const rounded = new Intl.NumberFormat(locale, { maximumFractionDigits: trace?.rounding_digits ?? 2 }).format(trace?.value);
+    return Boolean(trace)
+      && text.includes(`${unrounded} → ${rounded} / 100`)
+      && text.includes("Трассировка опубликованного расчёта")
+      && text.includes("attention.ai_news")
+      && text.includes("adoption.pypi_transformers")
+      && Boolean(pypi?.reason?.ru && text.includes(pypi.reason.ru))
+      && text.includes("p05–p95")
+      && text.includes("Вклад в AIDX");
+  })()],
   ["draws svg charts", container.querySelectorAll("svg path").length > 5],
   ["no loading spinner left", !/Загружаем данные/.test(text)],
   ["renders the methodology ensemble", /Ансамбль методик/.test(text) && /Базовая/.test(text)],

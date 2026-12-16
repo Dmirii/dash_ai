@@ -109,31 +109,32 @@ def test_readme_matches_the_csv_and_the_published_number():
     # And the licence a reader needs in order to reuse it at all.
     assert "CC BY 4.0" in readme
 
+    # The downloaded README must carry the same current arithmetic as index.json.
+    trace = index["calculation"]
+    assert f"{trace['value']:.2f}" in readme
+    assert f"{trace['unrounded_value']:.8f}" in readme
+    for metric in trace["included_metrics"] + trace["excluded_metrics"]:
+        assert metric["id"] in readme
+    for metric in trace["excluded_metrics"]:
+        assert metric["reason"]["en"] in readme
 
-def test_readme_lists_only_sources_that_returned_data():
-    """A source with zero points is a claim, not an input.
 
-    Hugging Face is the live case: its metric is in meta.json with
-    `points: 0`, because the collector was removed. Listing it in the credits
-    would say the index is built from a source it no longer reads.
-    """
-    index, meta = payloads()
-    exports.write_readme(index, meta)
+def test_readme_credits_only_sources_in_the_current_composite():
+    """The CSV README credits its inputs, not every contextual series nearby."""
+    index, _ = payloads()
+    exports.write_readme(index, {})
     readme = (PUBLIC / "README.md").read_text(encoding="utf-8")
-    silent = {
-        m.get("source")
-        for m in meta["metrics"].values()
-        if m.get("source") and (m.get("freshness") or {}).get("points", 0) == 0
+    included_sources = {
+        metric["source"]
+        for metric in index["calculation"]["included_metrics"]
+        if metric.get("source")
     }
-    living = {
-        m.get("source")
-        for m in meta["metrics"].values()
-        if m.get("source") and (m.get("freshness") or {}).get("points", 0) > 0
-    }
-    for name in living:
+    for name in included_sources:
         assert name in readme, name
-    for name in silent:
-        assert name not in readme, f"{name} has no data but is credited"
+    for metric in index["calculation"]["excluded_metrics"]:
+        source = metric.get("source")
+        if source and source not in included_sources:
+            assert f"- {source}" not in readme, f"{source} does not contribute to the published CSV"
 
 
 def test_credits_name_sources_that_actually_feed_the_index():
@@ -220,7 +221,9 @@ def test_usage_layer_is_not_presented_as_a_share_of_adoption():
         assert phrase not in text, f"the layer is still called adoption: {phrase}"
     # And the scale note exists in every language.
     assert text.count('"kpi.pillar.scale"') == 3
-    assert "исторический максимум слоя" in text
+    assert "верхний p95-якорь" in text
+    assert "upper p95 normalisation anchor" in text
+    assert "p95 归一化上界" in text
 
 
 def test_published_concentration_of_the_index_is_measured_not_asserted():

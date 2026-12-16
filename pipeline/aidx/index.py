@@ -118,6 +118,27 @@ def concentration(pillars: dict[str, float | None], weights: dict[str, float]) -
         "over_limit": share > config.MAX_SINGLE_ECOSYSTEM_SHARE,
     }
 
+def _normalization_sample(values: dict[str, float]) -> dict[str, float]:
+    """Return the exact sample used for percentile anchors."""
+    if not values:
+        return {}
+    if config.ZERO_MEANS_ABSENT:
+        first = next((k for k in sorted(values) if values[k] > 0), None)
+        if first is not None:
+            return {k: v for k, v in values.items() if k >= first}
+    return values
+
+
+def _normalization_anchors(
+    values: dict[str, float], low_p: float, high_p: float
+) -> tuple[dict[str, float], float | None, float | None]:
+    """Return the reference sample and its two percentile bounds."""
+    sample = _normalization_sample(values)
+    if not sample:
+        return sample, None, None
+    return sample, quantile(list(sample.values()), low_p), quantile(list(sample.values()), high_p)
+
+
 def normalized(values: dict[str, float], low_p: float, high_p: float) -> dict[str, float]:
     """Robust min-max to 0..100 using percentiles of the series itself.
 
@@ -128,13 +149,8 @@ def normalized(values: dict[str, float], low_p: float, high_p: float) -> dict[st
     """
     if not values:
         return {}
-    usable = values
-    if config.ZERO_MEANS_ABSENT:
-        first = next((k for k in sorted(values) if values[k] > 0), None)
-        if first is not None:
-            usable = {k: v for k, v in values.items() if k >= first}
-    lo = quantile(list(usable.values()), low_p)
-    hi = quantile(list(usable.values()), high_p)
+    _, lo, hi = _normalization_anchors(values, low_p, high_p)
+    assert lo is not None and hi is not None
     if hi <= lo:
         return {k: 50.0 for k in values}
     return {k: max(0.0, min(100.0, 100.0 * (v - lo) / (hi - lo))) for k, v in values.items()}
@@ -284,12 +300,202 @@ def pick_headline(series: list[dict]) -> tuple[dict, dict | None]:
     return headline, provisional
 
 
+def _calculation_trace(
+    metrics: dict[str, dict[str, float]],
+    aligned: dict[str, dict[str, float]],
+    scores: dict[str, dict[str, float]],
+    months: list[str],
+    summary: dict,
+    variant: dict,
+    weights: dict[str, float],
+) -> dict:
+    """Explain the published number without changing how it is calculated.
+
+    The trace repeats the existing weighted averages at the headline month and
+    publishes their inputs, percentile anchors and omissions. It is deliberately
+    derived from the same aligned series and normalised scores used by `build`.
+    """
+    date = summary.get("date")
+    low_p = config.NORMALIZATION["low_percentile"] / 100
+    high_p = config.NORMALIZATION["high_percentile"] / 100
+    metric_pillar: dict[str, tuple[str, float]] = {
+        mid: (pillar_id, float(metric_weight))
+        for pillar_id, pillar in config.PILLARS.items()
+        for mid, metric_weight in pillar["metrics"].items()
+    }
+
+    active_by_pillar: dict[str, list[tuple[str, float, float]]] = {}
+    for pillar_id, pillar in config.PILLARS.items():
+        active = []
+        for mid, configured_weight in pillar["metrics"].items():
+            score = scores.get(mid, {}).get(date) if date else None
+            if score is not None and len(metrics.get(mid, {})) >= config.MIN_SERIES_POINTS:
+                active.append((mid, float(configured_weight), score))
+        active_by_pillar[pillar_id] = active
+
+    active_pillars = [pid for pid, active in active_by_pillar.items() if active]
+    total_layer_weight = sum(weights.get(pid, 0.0) for pid in active_pillars)
+    period_end = months[-1] if months else None
+
+    def base_metric(mid: str, meta: dict) -> dict:
+        observations = metrics.get(mid) or {}
+        return {
+            "id": mid,
+            "pillar": meta.get("pillar"),
+            "label": meta.get("label", {}),
+            "source": meta.get("source", ""),
+            "source_url": meta.get("source_url", ""),
+            "history_points": len(observations),
+            "points_in_normalization_window": sum(
+                config.COMPOSITE_START <= month <= period_end
+                for month in observations
+            ) if period_end else 0,
+            "first_observed": min(observations) if observations else None,
+            "last_observed": max(observations) if observations else None,
+        }
+
+    included: list[dict] = []
+    excluded: list[dict] = []
+    for mid, meta in config.METRICS.items():
+        record = base_metric(mid, meta)
+        candidate = metric_pillar.get(mid)
+        if candidate is not None:
+            pillar_id, configured_metric_weight = candidate
+            history_points = record["history_points"]
+            score = scores.get(mid, {}).get(date) if date else None
+            if history_points < config.MIN_SERIES_POINTS:
+                count = history_points
+                minimum = config.MIN_SERIES_POINTS
+                record.update({
+                    "reason_code": "insufficient_history",
+                    "required_points": minimum,
+                    "reason": {
+                        "ru": f"Только {count} месячных точек; для включения нужно не меньше {minimum}.",
+                        "en": f"Only {count} monthly points; at least {minimum} are required for inclusion.",
+                        "zh": f"仅有 {count} 个月度数据点；至少需要 {minimum} 个才能纳入。",
+                    },
+                })
+                excluded.append(record)
+                continue
+            if score is None:
+                record.update({
+                    "reason_code": "missing_current_value",
+                    "reason": {
+                        "ru": "Нет нормированного значения за опубликованный месяц; эта метрика не вошла в его расчёт.",
+                        "en": "No normalised value for the published month; this metric did not enter that month's calculation.",
+                        "zh": "发布月份没有归一化数值；此指标未参与该月计算。",
+                    },
+                })
+                excluded.append(record)
+                continue
+
+            active = active_by_pillar[pillar_id]
+            within_layer_total = sum(metric_weight for _, metric_weight, _ in active)
+            effective_metric_weight = configured_metric_weight / within_layer_total
+            effective_layer_weight = weights[pillar_id] / total_layer_weight if total_layer_weight else 0.0
+            raw_value = aligned.get(mid, {}).get(date)
+            source_value = metrics.get(mid, {}).get(date)
+            sample, anchor_low, anchor_high = _normalization_anchors(
+                aligned.get(mid, {}), low_p, high_p
+            )
+            record.update({
+                "current_raw_value": raw_value,
+                "current_source_value": source_value,
+                "carried_forward": raw_value is not None and source_value is None,
+                "normalized_value": score,
+                "configured_weight_in_layer": configured_metric_weight,
+                "effective_weight_in_layer": effective_metric_weight,
+                "contribution": score * effective_metric_weight * effective_layer_weight,
+                "normalization_bounds": {
+                    "low_percentile": config.NORMALIZATION["low_percentile"],
+                    "high_percentile": config.NORMALIZATION["high_percentile"],
+                    "low_value": anchor_low,
+                    "high_value": anchor_high,
+                    "sample_points": len(sample),
+                    "sample_from": min(sample) if sample else None,
+                    "sample_to": max(sample) if sample else None,
+                },
+            })
+            included.append(record)
+            continue
+
+        reason_spec = config.EXCLUSION_REASONS.get(mid)
+        if reason_spec:
+            record.update({
+                "reason_code": reason_spec["code"],
+                "related_metric": reason_spec.get("related_metric"),
+                "reason": reason_spec["reason"],
+            })
+        elif meta.get("pillar") == "market":
+            record.update({
+                "reason_code": "market_context",
+                "reason": {
+                    "ru": "Рыночный контекст для графиков и корреляций; цены намеренно не входят в AIDX.",
+                    "en": "Market context for charts and correlations; prices are deliberately outside AIDX.",
+                    "zh": "用于图表和相关性分析的市场背景数据；价格不会纳入 AIDX。",
+                },
+            })
+        else:
+            record.update({
+                "reason_code": "outside_current_composite",
+                "reason": {
+                    "ru": "Не входит в два слоя текущего композита и не имеет веса в AIDX.",
+                    "en": "Outside the current composite's two layers and assigned no AIDX weight.",
+                    "zh": "不属于当前综合指数的两层，也未分配 AIDX 权重。",
+                },
+            })
+        excluded.append(record)
+
+    layers: dict[str, dict] = {}
+    for pillar_id, pillar in config.PILLARS.items():
+        active = active_by_pillar[pillar_id]
+        if active:
+            within_layer_total = sum(metric_weight for _, metric_weight, _ in active)
+            layer_score = sum(score * metric_weight for _, metric_weight, score in active) / within_layer_total
+            effective_layer_weight = weights[pillar_id] / total_layer_weight if total_layer_weight else 0.0
+            layer_contribution = layer_score * effective_layer_weight
+        else:
+            layer_score = None
+            effective_layer_weight = 0.0
+            layer_contribution = 0.0
+        layers[pillar_id] = {
+            "label": pillar["label"],
+            "configured_weight": weights[pillar_id],
+            "effective_weight": effective_layer_weight,
+            "score": layer_score,
+            "published_score": summary.get("pillars", {}).get(pillar_id),
+            "contribution": layer_contribution,
+        }
+
+    unrounded_value = sum(layer["contribution"] for layer in layers.values())
+    return {
+        "variant_id": variant["id"],
+        "date": date,
+        "value": summary.get("value"),
+        "unrounded_value": unrounded_value,
+        "rounding_digits": 2,
+        "normalization": {
+            "method": config.NORMALIZATION["method"],
+            "low_percentile": config.NORMALIZATION["low_percentile"],
+            "high_percentile": config.NORMALIZATION["high_percentile"],
+            "period_start": config.COMPOSITE_START,
+            "period_end": period_end,
+            "minimum_history_points": config.MIN_SERIES_POINTS,
+            "zero_before_first_nonzero_omitted": config.ZERO_MEANS_ABSENT,
+        },
+        "layers": layers,
+        "included_metrics": included,
+        "excluded_metrics": excluded,
+    }
+
+
 def build(variant_id: str | None = None) -> dict:
     """Return the computed payload for one methodology variant (default: balanced)."""
     metrics = {mid: store.load(mid) for mid in config.METRICS}
     months = store.month_keys(config.COMPOSITE_START, _latest_month(metrics))
 
     scores: dict[str, dict[str, float]] = {}
+    aligned_series: dict[str, dict[str, float]] = {}
     for mid in config.METRICS:
         if config.METRICS[mid]["pillar"] == "market":
             continue
@@ -297,8 +503,10 @@ def build(variant_id: str | None = None) -> dict:
         # percentiles over a handful of months are noise wearing a 0–100 label.
         if len(metrics[mid]) < config.MIN_SERIES_POINTS:
             scores[mid] = {}
+            aligned_series[mid] = {}
             continue
         series = align(metrics[mid], months)
+        aligned_series[mid] = series
         scores[mid] = normalized(
             series,
             config.NORMALIZATION["low_percentile"] / 100,
@@ -429,6 +637,16 @@ def build(variant_id: str | None = None) -> dict:
             ),
         }
 
+    calculation = _calculation_trace(
+        metrics,
+        aligned_series,
+        scores,
+        months,
+        summary,
+        variant,
+        weights,
+    )
+
     return {
         "methodology_version": config.METHODOLOGY_VERSION,
         "variant": {
@@ -448,6 +666,7 @@ def build(variant_id: str | None = None) -> dict:
             for pid, p in config.PILLARS.items()
         },
         "normalization": config.NORMALIZATION,
+        "calculation": calculation,
     }
 
 

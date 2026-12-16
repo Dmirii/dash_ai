@@ -1,9 +1,9 @@
 {
-  "name": "AIDX — open AI attention and usage index",
+  "name": "AIDX — AI attention and developer-activity proxy composite",
   "description": {
-    "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание и внедрение. Считается из открытых источников, обновляется ежедневно.",
-    "en": "An open index of how far AI has entered daily life: attention and adoption. Computed from open sources, updated daily.",
-    "zh": "衡量人工智能融入生活程度的开放指数：关注度与普及度。由公开数据源计算，每日更新。"
+    "ru": "Открытый месячный композит внимания к ИИ и прокси активности разработчиков по npm-скачиваниям. Внешние опросы публикуются отдельно и не входят в AIDX.",
+    "en": "An open monthly composite of AI attention and a developer-activity proxy from npm downloads. External surveys are published separately and are not inputs to AIDX.",
+    "zh": "开放的月度综合指数，由人工智能关注度和基于 npm 下载量的开发者活动代理指标构成。外部调查另行发布，不纳入 AIDX。"
   },
   "homepage": "https://aidx.space/",
   "languages": [
@@ -26,9 +26,9 @@
       "url": "https://aidx.space/data/index.json",
       "id": "index",
       "description": {
-        "ru": "Сводный индекс, ряд по месяцам и последнее значение",
-        "en": "Composite index, monthly series and the latest value",
-        "zh": "综合指数、月度序列与最新值"
+        "ru": "Месячный композит с трассировкой состава, исключений, нормализации, весов и вкладов",
+        "en": "Monthly composite with included inputs, exclusions, normalisation bounds, weights and contributions",
+        "zh": "月度综合指数，含纳入项、排除项、归一化边界、权重和贡献的追踪数据"
       }
     },
     {

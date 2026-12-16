@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Ensemble of methodologies.
+"""Sensitivity variants for the composite's layer weights.
 
-One weighting scheme is a claim, not a fact. Instead of hiding that, the index
-is published as a family of defensible variants plus the spread between them:
-if the story survives every reasonable weighting, the story is real; if it only
-works at one specific weight, the dashboard says so.
+One weighting scheme is a choice, not a fact. The index is published with a
+family of alternative weightings and the spread between them. These are
+sensitivity checks for the composite; they are not the separate time-series
+forecast.
 
 Adding a variant must never change the default: `balanced` stays the headline
 number, everything else is a sensitivity check.
@@ -21,19 +21,19 @@ VARIANTS: list[dict] = [
         "label": {"ru": "Базовая", "en": "Balanced", "zh": "均衡"},
         "weights": {"attention": 0.4, "adoption": 0.6},
         "rationale": {
-            "ru": "Применение весит больше внимания: скачивания SDK ближе к реальному использованию, чем новостной шум.",
-            "en": "Usage outweighs attention: SDK downloads are closer to real use than news volume.",
-            "zh": "使用度高于关注度：SDK 下载比新闻热度更接近真实使用。",
+            "ru": "Базовая комбинация: 0.4 внимание и 0.6 прокси активности разработчиков по скачиваниям пакетов; это выбор методики, а не доля пользователей ИИ.",
+            "en": "Default weighting: 0.4 attention and 0.6 developer-activity proxy from package downloads; this is a methodological choice, not a population-use share.",
+            "zh": "默认权重：关注度 0.4，软件包下载所代理的开发者活动 0.6；这是方法选择，不是人群使用比例。",
         },
     },
     {
         "id": "adoption_led",
-        "label": {"ru": "Применение в приоритете", "en": "Usage-led", "zh": "使用主导"},
+        "label": {"ru": "Прокси активности разработчиков в приоритете", "en": "Developer-proxy-led", "zh": "开发者活动代理指标主导"},
         "weights": {"attention": 0.2, "adoption": 0.8},
         "rationale": {
-            "ru": "Радикально: индекс меряет только то, чем люди реально пользуются, внимание почти отброшено.",
-            "en": "Radical: the index measures what people actually use; attention is nearly discarded.",
-            "zh": "激进版：只衡量真实使用，几乎忽略关注度。",
+            "ru": "Проверка чувствительности: вес прокси скачиваний 0.8, внимания 0.2; это не доля людей или организаций, применяющих ИИ.",
+            "en": "Sensitivity check: 0.8 weight on the download proxy and 0.2 on attention; this is not a share of people or organisations using AI.",
+            "zh": "敏感性检验：下载代理指标权重 0.8，关注度 0.2；这不是使用 AI 的个人或组织比例。",
         },
     },
     {
@@ -41,9 +41,9 @@ VARIANTS: list[dict] = [
         "label": {"ru": "Вниманием", "en": "Attention-led", "zh": "关注主导"},
         "weights": {"attention": 0.8, "adoption": 0.2},
         "rationale": {
-            "ru": "Хайп-версия: показывает, насколько быстро растёт общественный интерес, даже если продукт отстаёт.",
-            "en": "Hype version: how fast public interest grows even when the product lags.",
-            "zh": "热度版：公众兴趣的增长速度，即便产品滞后。",
+            "ru": "Версия с акцентом на внимание: показывает динамику общественного интереса при меньшем весе прокси активности разработчиков.",
+            "en": "Attention-led sensitivity check: it gives public interest more weight and the developer-activity proxy less.",
+            "zh": "关注度主导的敏感性检验：提高公众关注度权重，降低开发者活动代理指标权重。",
         },
     },
     {

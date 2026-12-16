@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIDX — 衡量人工智能融入生活程度的开放指数</title>
-<meta name="description" content="AIDX 是一个月度指标，由两层构成：关注度（新闻提及与相关条目浏览量）与普及度（人工智能库的下载量）。第三层「创新」曾列入方法，却从未真正工作：数据源没有积累历史，0.30 的权重被静默重新归一化。现已从指数中移除，而不是留一个空格。全部由公开数据源计算，代码与数据在仓库中，任何人都可以自行重算。">
+<title>AIDX — 人工智能关注度与开发者活动代理综合指数</title>
+<meta name="description" content="AIDX 是月度综合指数，由两层组成：关注度（GDELT 新闻中的 AI 报道与 Wikimedia 页面浏览量）和开发者活动代理指标（openai 与 langchain 的 npm 下载量）。下载量可能包含 CI、镜像和自动化任务；它不是使用 AI 的个人或组织数量或比例。公开数据和代码可供复算。">
 <link rel="canonical" href="https://aidx.space/zh/about.html">
 <link rel="alternate" hreflang="ru" href="https://aidx.space/ru/about.html">
 <link rel="alternate" hreflang="en" href="https://aidx.space/en/about.html">
 <link rel="alternate" hreflang="zh" href="https://aidx.space/zh/about.html">
 <link rel="author" href="https://dimaa.ru/contact.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="AIDX — 衡量人工智能融入生活程度的开放指数">
+<meta property="og:title" content="AIDX — 人工智能关注度与开发者活动代理综合指数">
 <meta property="og:url" content="https://aidx.space/zh/about.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"AIDX — 衡量人工智能融入生活程度的开放指数","url":"https://aidx.space/zh/about.html","author":{"@type":"Person","name":"Дмитрий Антонов","url":"https://dimaa.ru/contact.html","sameAs":["https://t.me/Dimaa_ru","https://github.com/Dmirii","https://www.linkedin.com/in/dimaa-ru/"]},"isPartOf":{"@type":"WebSite","name":"AIDX","url":"https://aidx.space/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"AIDX — 人工智能关注度与开发者活动代理综合指数","url":"https://aidx.space/zh/about.html","author":{"@type":"Person","name":"Дмитрий Антонов","url":"https://dimaa.ru/contact.html","sameAs":["https://t.me/Dimaa_ru","https://github.com/Dmirii","https://www.linkedin.com/in/dimaa-ru/"]},"isPartOf":{"@type":"WebSite","name":"AIDX","url":"https://aidx.space/"}}</script>
 <style>body{margin:0;background:#05080d;color:#e7edf5;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem 5rem}h1{font-size:1.9rem;line-height:1.25;margin:0 0 1.5rem}h2{font-size:1.05rem;margin:2rem 0 .5rem;color:#9fb0c6}p,li{color:#c3cfdd}a{color:#6aa9ff}code{background:#0a0f17;padding:.1em .35em;border-radius:4px}footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid #1a2432;font-size:.86rem;color:#7f8ea3}</style>
 </head>
 <body><main>
-<h1>AIDX — 衡量人工智能融入生活程度的开放指数</h1>
-<h2>这是什么</h2><p>AIDX 是一个月度指标，由两层构成：关注度（新闻提及与相关条目浏览量）与普及度（人工智能库的下载量）。第三层「创新」曾列入方法，却从未真正工作：数据源没有积累历史，0.30 的权重被静默重新归一化。现已从指数中移除，而不是留一个空格。全部由公开数据源计算，代码与数据在仓库中，任何人都可以自行重算。</p>
-<h2>为什么</h2><p>为「人工智能是在增长，还是只是讨论？」提供一个可复现的答案。多数同类指数依赖封闭数据，无法重算；这个可以。</p>
-<h2>这里没有什么</h2><p>没有国家排名，没有「人工智能占生活多少」的绝对百分比，也不承诺未来。预测单独发布，并如实说明它在何时并不优于随机漫步。</p>
+<h1>AIDX — 人工智能关注度与开发者活动代理综合指数</h1>
+<h2>这是什么</h2><p>AIDX 是月度综合指数，由两层组成：关注度（GDELT 新闻中的 AI 报道与 Wikimedia 页面浏览量）和开发者活动代理指标（openai 与 langchain 的 npm 下载量）。下载量可能包含 CI、镜像和自动化任务；它不是使用 AI 的个人或组织数量或比例。公开数据和代码可供复算。</p>
+<h2>为什么</h2><p>用于追踪可复现的公众关注度与开发者活动变化，不将其误称为全体人口的 AI 采用率。</p>
+<h2>这里没有什么</h2><p>没有使用 AI 的个人或公司比例、国家排名或未来承诺。特定群体的调查估计另行发布；AIDX 预测使用单一稳健趋势，并与随机游走基准进行比较。</p>
 <h2>如何验证</h2>
 <ul>
 <li><a href="https://aidx.space/zh/">仪表盘</a> · <a href="https://aidx.space/zh/forecast.md">文本版预测</a> · <a href="https://aidx.space/methodology.md">方法论</a></li>

@@ -29,6 +29,16 @@ function detectLang(): Lang {
   return nav === "en" || nav === "zh" ? (nav as Lang) : "ru";
 }
 
+function formatTraceNumber(
+  value: number | null | undefined,
+  lang: Lang,
+  maximumFractionDigits = 2,
+): string {
+  if (typeof value !== "number") return "—";
+  const locale = lang === "zh" ? "zh-CN" : lang === "en" ? "en-US" : "ru-RU";
+  return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(detectLang);
   const [data, setData] = useState<Dataset | null>(null);
@@ -52,8 +62,8 @@ export default function App() {
   const [variantId, setVariantId] = useState<string>("balanced");
   // Loaded separately: a missing citation costs one button, not the dashboard.
   const [citation, setCitation] = useState<CitationPayload | null>(null);
-  // The adoption forecast answers a different question and is fetched
-  // separately: if the file is missing, one section is missing, not the page.
+  // Survey-based estimates are independent of the AIDX composite and are
+  // fetched separately: if that payload is missing, only the survey panel is.
   const [adoption, setAdoption] = useState<AdoptionPayload | null>(null);
 
   useEffect(() => {
@@ -319,14 +329,6 @@ export default function App() {
   // now shown, and a collection that stopped is said out loud instead of
   // looking like a quiet month.
   const generatedAt = data.meta.generated_at;
-  // "12 sources" was a guess in the first draft of the credit line. Count the
-  // ones that actually returned points, so the footnote cannot overstate the
-  // input the way an unverified constant would.
-  const liveSources = new Set(
-    Object.values(data.meta.metrics)
-      .filter((m) => (m.freshness?.points ?? 0) > 0)
-      .map((m) => m.source),
-  ).size;
   const ageHours = hoursSince(generatedAt);
   const stale = ageHours !== null && ageHours >= 48;
 
@@ -394,11 +396,6 @@ export default function App() {
           </div>
         )}
       </section>
-
-      {/* The question the index exists for, answered before the index itself.
-          It is not derived from the monthly number and does not pretend to be:
-          each sphere carries its own measured point and its own source. */}
-      <Adoption t={t} lang={lang} data={adoption} />
 
       {/* ----------------------------------------------------------------- kpis */}
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -567,7 +564,7 @@ export default function App() {
             id="index"
             title={t("chart.index.title")}
             subtitle={t("chart.index.subtitle")}
-            sources={t("fig.src.index").replace("{n}", String(liveSources))}
+            sources={t("fig.src.index")}
             note={`${t("chart.index.note")}${summary.partial ? ` ${t("chart.index.note_partial")}` : ""}`}
             >
             <div className="mb-3 flex flex-wrap items-start justify-end gap-3">
@@ -633,6 +630,10 @@ export default function App() {
           </Figure>
         </div>
       </section>
+
+      {/* Independent survey evidence: each estimate carries its own population,
+          question and source, and none of these percentages enters the AIDX. */}
+      <Adoption t={t} lang={lang} data={adoption} />
 
       {/* Research sections sit one level down. NN/G: two disclosure levels are
           usable, three lose people — so this is the only fold on the page, and
@@ -1005,6 +1006,129 @@ export default function App() {
                     {label} ↗
                   </a>
                 ))}
+              </div>
+            </div>
+          </div>
+
+          {/* The calculation is served in index.json as well as rendered here:
+              readers can check every metric, exclusion, anchor and contribution. */}
+          <div className="mt-5 rounded-xl border border-line/70 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-medium text-fg">
+                  {t("calc.title")}{data.index.calculation.date ? ` · ${formatMonth(data.index.calculation.date, lang)}` : ""}
+                </h3>
+                <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-muted">{t("calc.subtitle")}</p>
+              </div>
+              <a href={`${base}data/index.json`} className="text-[10px] text-muted underline decoration-line hover:text-fg">index.json ↗</a>
+            </div>
+
+            <p className="mt-3 text-[10px] leading-relaxed text-muted/80">
+              {t("calc.normalization")
+                .replace("{start}", data.index.calculation.normalization.period_start.slice(0, 7))
+                .replace("{end}", data.index.calculation.normalization.period_end?.slice(0, 7) ?? "—")
+                .replace("{low}", String(data.index.calculation.normalization.low_percentile))
+                .replace("{high}", String(data.index.calculation.normalization.high_percentile))
+                .replace("{minimum}", String(data.index.calculation.normalization.minimum_history_points))}
+            </p>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {Object.entries(data.index.calculation.layers).map(([pid, layer]) => (
+                <div key={pid} className="rounded-lg border border-line/60 bg-white/2 p-3">
+                  <div className="text-[10px] uppercase tracking-wider" style={{ color: PILLAR_COLORS[pid] ?? "#94a3b8" }}>
+                    {layer.label[lang] ?? layer.label.en ?? pid}
+                  </div>
+                  <div className="numeric mt-1 text-sm text-fg">
+                    {formatTraceNumber(layer.score, lang, 4)} × {formatTraceNumber(layer.effective_weight, lang)} = {formatTraceNumber(layer.contribution, lang, 4)}
+                  </div>
+                  <div className="mt-1 text-[10px] text-muted">
+                    {t("calc.layer.weight")}: {formatTraceNumber(layer.configured_weight, lang)}
+                  </div>
+                </div>
+              ))}
+              <div className="rounded-lg border border-fg/20 bg-white/4 p-3">
+                <div className="text-[10px] uppercase tracking-wider text-muted">{t("calc.final")}</div>
+                <div className="numeric mt-1 text-sm font-medium text-fg">
+                  {formatTraceNumber(data.index.calculation.unrounded_value, lang, 8)} → {formatTraceNumber(data.index.calculation.value, lang, data.index.calculation.rounding_digits)} / 100
+                </div>
+                <div className="mt-1 text-[10px] text-muted">{t("calc.final_note").replace("{digits}", String(data.index.calculation.rounding_digits))}</div>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <h4 className="text-xs font-medium text-fg">{t("calc.included")}</h4>
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full min-w-[850px] text-left text-[10px]">
+                  <thead className="text-[9px] uppercase tracking-wider text-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-2 pr-3 font-medium">{t("calc.metric")}</th>
+                      <th className="py-2 pr-3 font-medium">{t("calc.points")}</th>
+                      <th className="py-2 pr-3 font-medium">{t("calc.bounds")}</th>
+                      <th className="py-2 pr-3 font-medium">{t("calc.raw_score")}</th>
+                      <th className="py-2 pr-3 text-right font-medium">{t("calc.metric_weight")}</th>
+                      <th className="py-2 text-right font-medium">{t("calc.metric_contribution")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.index.calculation.included_metrics.map((metric) => {
+                      const bounds = metric.normalization_bounds;
+                      return (
+                        <tr key={metric.id} className="border-b border-line/50 last:border-0">
+                          <td className="py-2 pr-3">
+                            <a href={metric.source_url} target="_blank" rel="noreferrer" className="text-fg/90 underline decoration-line hover:text-fg">
+                              {metric.label[lang] ?? metric.label.en ?? metric.id}
+                            </a>
+                            <span className="mt-0.5 block text-[9px] text-muted/70">{metric.id} · {metric.source}</span>
+                          </td>
+                          <td className="py-2 pr-3 numeric text-muted">
+                            {metric.history_points} / {metric.points_in_normalization_window} / {bounds.sample_points}
+                            <span className="mt-0.5 block text-[9px]">{bounds.sample_from?.slice(0, 7)}–{bounds.sample_to?.slice(0, 7)}</span>
+                          </td>
+                          <td className="py-2 pr-3 numeric text-muted">
+                            {formatTraceNumber(bounds.low_value, lang)}–{formatTraceNumber(bounds.high_value, lang)}
+                            <span className="mt-0.5 block text-[9px]">p{bounds.low_percentile}–p{bounds.high_percentile}</span>
+                          </td>
+                          <td className="py-2 pr-3 numeric text-muted">
+                            {formatTraceNumber(metric.current_raw_value, lang)} → {formatTraceNumber(metric.normalized_value, lang, 4)}
+                          </td>
+                          <td className="py-2 pr-3 text-right numeric text-muted">
+                            {(metric.configured_weight_in_layer * 100).toFixed(0)}% / {(metric.effective_weight_in_layer * 100).toFixed(0)}%
+                          </td>
+                          <td className="py-2 text-right numeric text-fg">{formatTraceNumber(metric.contribution, lang, 4)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <h4 className="text-xs font-medium text-fg">{t("calc.excluded")}</h4>
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full min-w-[600px] text-left text-[10px]">
+                  <thead className="text-[9px] uppercase tracking-wider text-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-2 pr-3 font-medium">{t("calc.metric")}</th>
+                      <th className="py-2 pr-3 font-medium">{t("calc.points_short")}</th>
+                      <th className="py-2 font-medium">{t("calc.reason")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.index.calculation.excluded_metrics.map((metric) => (
+                      <tr key={metric.id} className="border-b border-line/50 last:border-0">
+                        <td className="py-2 pr-3">
+                          <a href={metric.source_url} target="_blank" rel="noreferrer" className="text-fg/90 underline decoration-line hover:text-fg">
+                            {metric.label[lang] ?? metric.label.en ?? metric.id}
+                          </a>
+                          <span className="mt-0.5 block text-[9px] text-muted/70">{metric.id} · {metric.source}</span>
+                        </td>
+                        <td className="py-2 pr-3 numeric text-muted">{metric.history_points}</td>
+                        <td className="py-2 leading-relaxed text-muted">{metric.reason[lang] ?? metric.reason.en ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>

@@ -118,6 +118,79 @@ export interface IndexSummary {
   components: Record<string, number | null>;
 }
 
+export interface CalculationMetric {
+  id: string;
+  pillar: string;
+  label: Labels;
+  source: string;
+  source_url: string;
+  history_points: number;
+  points_in_normalization_window: number;
+  first_observed: string | null;
+  last_observed: string | null;
+  current_raw_value: number;
+  current_source_value: number | null;
+  carried_forward: boolean;
+  normalized_value: number;
+  configured_weight_in_layer: number;
+  effective_weight_in_layer: number;
+  contribution: number;
+  normalization_bounds: {
+    low_percentile: number;
+    high_percentile: number;
+    low_value: number;
+    high_value: number;
+    sample_points: number;
+    sample_from: string | null;
+    sample_to: string | null;
+  };
+}
+
+export interface ExcludedCalculationMetric {
+  id: string;
+  pillar: string | null;
+  label: Labels;
+  source: string;
+  source_url: string;
+  history_points: number;
+  points_in_normalization_window: number;
+  first_observed: string | null;
+  last_observed: string | null;
+  reason_code: string;
+  reason: Labels;
+  related_metric?: string | null;
+  required_points?: number;
+}
+
+export interface CalculationLayer {
+  label: Labels;
+  configured_weight: number;
+  effective_weight: number;
+  score: number | null;
+  published_score: number | null;
+  contribution: number;
+}
+
+export interface CalculationTrace {
+  variant_id: string;
+  date: string | null;
+  value: number | null;
+  unrounded_value: number;
+  rounding_digits: number;
+  normalization: {
+    method: string;
+    low_percentile: number;
+    high_percentile: number;
+    period_start: string;
+    period_end: string | null;
+    minimum_history_points: number;
+    zero_before_first_nonzero_omitted: boolean;
+  };
+  layers: Record<string, CalculationLayer>;
+  included_metrics: CalculationMetric[];
+  excluded_metrics: ExcludedCalculationMetric[];
+}
+
 export interface IndexPayload {
   methodology_version: string;
   variant: Variant;
@@ -125,6 +198,7 @@ export interface IndexPayload {
   summary: IndexSummary;
   pillars: Record<string, { label: Labels; weight: number; metrics: Record<string, number> }>;
   normalization: Meta["normalization"];
+  calculation: CalculationTrace;
 }
 
 export interface SeriesBlock {
@@ -224,12 +298,10 @@ export interface CitationPayload {
 }
 
 /**
- * The answer to the question the index exists for: how much of each sphere of
- * life AI has actually entered, and when it reaches "everywhere" there.
- *
- * Built from external surveys, not from our own series, so it lives in its own
- * payload. A sphere without `everywhere` is not a failure: the model refuses to
- * date a series whose definition changed or which has too few points.
+ * Independent, survey-based estimates for named populations and questions.
+ * They are published separately and are not inputs to the monthly AIDX
+ * composite. A sphere without `everywhere` is not a failure: the model refuses
+ * to date a series whose definition changed or which has too few points.
  */
 export interface AdoptionPoint {
   year: number;

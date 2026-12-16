@@ -96,8 +96,11 @@ const checks = [
     const ruWords = /[а-яА-Я]/;
     const zhWords = /[\u4e00-\u9fff]/;
     const ru = read("ru/index.txt");
-    // A proper name stays in Cyrillic in every language; only prose must switch.
-    const prose = (text) => text.split("\n").filter((line) => !line.includes("Дмитрий Антонов")).join("\n");
+    // Proper names stay in their source script: exclude the author's Cyrillic
+    // name and the Chinese Wikipedia article title from the prose-language check.
+    const prose = (text) => text.split("\n").filter((line) =>
+      !line.includes("Дмитрий Антонов") && !line.includes("attention.wikipedia_zh"),
+    ).join("\n");
     const en = prose(read("en/index.txt"));
     const zh = prose(read("zh/index.txt"));
     return (

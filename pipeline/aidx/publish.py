@@ -69,6 +69,31 @@ def _fmt(value: float | None, digits: int = 1) -> str:
     return "—" if value is None else f"{value:.{digits}f}"
 
 
+def _normalization_formula(lang: str) -> str:
+    """Localised formula note for the human-readable methodology mirrors."""
+    low = config.NORMALIZATION["low_percentile"]
+    high = config.NORMALIZATION["high_percentile"]
+    return {
+        "ru": (
+            f"При p{high} > p{low} балл = 100 × (x − p{low}) / (p{high} − p{low}), "
+            "ограниченный диапазоном 0–100; при совпадающих якорях балл равен 50. "
+            "Якоря рассчитываются по выровненной месячной истории метрики; нули скачиваний "
+            "до первого ненулевого месяца исключаются из выборки."
+        ),
+        "en": (
+            f"When p{high} > p{low}, score = 100 × (x − p{low}) / (p{high} − p{low}), "
+            "clipped to 0–100; if the anchors coincide, the score is 50. Anchors use the "
+            "aligned monthly metric history; download zeros before the first non-zero month "
+            "are omitted from the sample."
+        ),
+        "zh": (
+            f"当 p{high} > p{low} 时，得分 = 100 × (x − p{low}) / (p{high} − p{low})，"
+            "并限制在 0–100；若两个锚点相同，则得分为 50。锚点使用对齐后的月度指标历史；"
+            "下载序列在首次非零月份之前的零值不纳入样本。"
+        ),
+    }[lang]
+
+
 def _position_sentence(summary: dict, lang: str) -> str:
     """Say what the number's position actually is, instead of a bare percentile.
 
@@ -132,6 +157,113 @@ def _adoption_line(sphere: dict) -> str:
     return f"{last['share']:.0f}% ({last['year']}) → {e['threshold']:.0f}% около {e['year']:.0f}{ci_text}"
 
 
+def _calculation_lines(index: dict, lang: str) -> list[str]:
+    """Localized, data-derived calculation summary for static text mirrors."""
+    trace = index.get("calculation") or {}
+    if not trace:
+        return []
+    copy = {
+        "ru": {
+            "title": "Опубликованный расчёт",
+            "layers": "слой | оценка 0–100 | заданный / фактический вес | вклад",
+            "metrics": "метрика и источник | история / окно / выборка якорей | p05–p95 (единицы источника) | значение → балл | заданный / фактический вес в слое | вклад",
+            "excluded": "Метрика | точек | причина исключения",
+            "published": "Опубликованный итог",
+            "unrounded": "до округления",
+            "normalize": "Нормировка",
+            "normalization": "p{low}–p{high} рассчитаны по выровненному месячному окну {start}–{end}; минимум {minimum} точек. Нули скачиваний до первого ненулевого наблюдения не входят в нормировочную выборку.",
+            "intro": "Показаны опубликованный месяц и веса из index.json; значения округлены для чтения. Шкала объединяет метрики, нормированные по p05–p95; 100 не обязательно исторический максимум композита. Скачивания npm — прокси активности разработчиков, не доля использования ИИ; опросы публикуются отдельно.",
+            "not_included": "Не входят в текущий расчёт",
+            "trace_link": "Полная машиночитаемая трассировка",
+        },
+        "en": {
+            "title": "Published calculation",
+            "layers": "layer | score 0–100 | configured / effective weight | contribution",
+            "metrics": "metric and source | history / window / anchor sample | p05–p95 (source units) | value → score | configured / effective layer weight | contribution",
+            "excluded": "metric | points | reason for exclusion",
+            "published": "Published total",
+            "unrounded": "unrounded",
+            "normalize": "Normalisation",
+            "normalization": "p{low}–p{high} anchors use the aligned monthly window {start}–{end}; at least {minimum} points are required. Download zeros before the first non-zero observation are omitted from the anchor sample.",
+            "intro": "This shows the published month and weights from index.json; display values are rounded for readability. The scale combines p05–p95-normalised metrics; 100 is not necessarily the composite's historical high. npm downloads proxy developer activity, not AI-use shares; surveys are separate.",
+            "not_included": "Not in this calculation",
+            "trace_link": "Full machine-readable trace",
+        },
+        "zh": {
+            "title": "已发布的计算过程",
+            "layers": "层 | 0–100 得分 | 设定 / 实际权重 | 贡献",
+            "metrics": "指标与来源 | 历史点数 / 窗口 / 锚点样本 | p05–p95（来源单位） | 数值 → 得分 | 层内设定 / 实际权重 | 贡献",
+            "excluded": "指标 | 点数 | 排除原因",
+            "published": "发布总值",
+            "unrounded": "未舍入",
+            "normalize": "归一化",
+            "normalization": "p{low}–p{high} 锚点使用 {start}–{end} 的对齐月度窗口；至少需要 {minimum} 个数据点。首次非零观测之前的下载零值不纳入锚点样本。",
+            "intro": "这里列出 index.json 中当前发布月份和权重；显示值为便于阅读而舍入。综合尺度由按 p05–p95 归一化的指标加权组成；100 不一定是综合指数的历史最高值。npm 下载量代理开发者活动，不代表 AI 使用比例；调查另行发布。",
+            "not_included": "未纳入本次计算",
+            "trace_link": "完整的机器可读追踪数据",
+        },
+    }[lang]
+    normalization = trace.get("normalization") or {}
+    lines = [
+        "",
+        f"## {copy['title']}",
+        "",
+        copy["intro"],
+        "",
+        f"- {copy['published']} ({trace.get('date', '—')}): **AIDX {_fmt(trace.get('value'), 2)} / 100**; "
+        f"{copy['unrounded']} {_fmt(trace.get('unrounded_value'), 8)}.",
+        "",
+        f"| {copy['layers']} |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for layer_id, layer in (trace.get("layers") or {}).items():
+        label = (layer.get("label") or {}).get(lang) or layer_id
+        lines.append(
+            f"| {label} | {_fmt(layer.get('published_score'), 2)} | "
+            f"{_fmt(layer.get('configured_weight'), 2)} / {_fmt(layer.get('effective_weight'), 2)} | "
+            f"{_fmt(layer.get('contribution'), 4)} |"
+        )
+    lines += ["", f"| {copy['metrics']} |", "| --- | --- | ---: | --- | ---: | ---: |"]
+    pillars = index.get("pillars") or {}
+    for metric in trace.get("included_metrics") or []:
+        bounds = metric.get("normalization_bounds") or {}
+        pillar_label = (
+            (pillars.get(metric.get("pillar"), {}).get("label") or {}).get(lang)
+            or metric.get("pillar", "")
+        )
+        label = (metric.get("label") or {}).get(lang) or metric.get("id", "")
+        source = metric.get("source", "")
+        lines.append(
+            f"| `{metric.get('id')}` ({pillar_label}) — {label} ({source}) | "
+            f"{metric.get('history_points')} / {metric.get('points_in_normalization_window')} / "
+            f"{bounds.get('sample_points')} | "
+            f"{_fmt(bounds.get('low_value'), 2)}–{_fmt(bounds.get('high_value'), 2)} "
+            f"(p{bounds.get('low_percentile')}–p{bounds.get('high_percentile')}) | "
+            f"{_fmt(metric.get('current_raw_value'), 2)} → {_fmt(metric.get('normalized_value'), 2)} | "
+            f"{_fmt(metric.get('configured_weight_in_layer'), 2)} / "
+            f"{_fmt(metric.get('effective_weight_in_layer'), 2)} | "
+            f"{_fmt(metric.get('contribution'), 4)} |"
+        )
+    excluded = trace.get("excluded_metrics") or []
+    lines += ["", f"### {copy['not_included']}", "", f"| {copy['excluded']} |", "| --- | ---: | --- |"]
+    for metric in excluded:
+        label = (metric.get("label") or {}).get(lang) or metric.get("id", "")
+        reason = (metric.get("reason") or {}).get(lang) or ""
+        lines.append(f"| `{metric.get('id')}` — {label} | {metric.get('history_points')} | {reason} |")
+    lines += [
+        "",
+        f"{copy['normalize']}: " + copy["normalization"].format(
+            low=normalization.get("low_percentile", "—"),
+            high=normalization.get("high_percentile", "—"),
+            start=normalization.get("period_start", "—"),
+            end=normalization.get("period_end", "—"),
+            minimum=normalization.get("minimum_history_points", "—"),
+        ),
+        f"- {copy['trace_link']}: [{SITE}/data/index.json]({SITE}/data/index.json).",
+    ]
+    return lines
+
+
 def build() -> list[pathlib.Path]:
     index = _load("index.json")
     meta = _load("meta.json")
@@ -163,16 +295,16 @@ def build() -> list[pathlib.Path]:
 
     # ---------------------------------------------------------------- llms.txt
     lines = [
-        "# AIDX — индекс внимания и применения ИИ",
+        "# AIDX — композит внимания к ИИ и прокси активности разработчиков",
         "",
-        "> Открытый месячный индекс того, насколько искусственный интеллект вошёл в жизнь:",
-        "> два слоя (внимание, применение), рыночный контекст (биткойн,",
-        "> доллар/рубль, чипы, память) и таймлайн событий. Данные собираются из открытых",
-        "> источников и пересчитываются ежедневно в GitHub Actions.",
+        "> Открытый месячный композит 0–100: внимание (GDELT, Wikimedia) и прокси активности",
+        "> разработчиков (скачивания npm openai и langchain). Скачивания могут включать",
+        "> CI, зеркала и автоматизацию; это не число и не доля людей или организаций, использующих ИИ.",
+        "> Рыночный контекст показывается отдельно и в композит не входит.",
         "",
         f"Текущее значение: AIDX = {_fmt(summary.get('value'))} / 100 на {summary.get('date', '—')}.",
         "",
-        "## Когда ИИ будет везде",
+        "## Отдельная панель внешних опросов (не входит в AIDX)",
         "",
         *[
             f"- {adoption['spheres'][i]['label']['ru']}: "
@@ -197,7 +329,7 @@ def build() -> list[pathlib.Path]:
         "",
     ]
     for name, desc in [
-        ("index.json", "сводный индекс, вклады слоёв и компонентов по месяцам"),
+        ("index.json", "композит по месяцам и полная трассировка текущего расчёта"),
         ("meta.json", "реестр метрик, источники, свежесть, параметры нормализации"),
         ("components.json", "сырые месячные ряды компонентов индекса"),
         ("market.json", "рыночный контекст: BTC, USD/RUB, чипы, память"),
@@ -209,7 +341,7 @@ def build() -> list[pathlib.Path]:
         ("events.json", "события с датами, категориями, z-оценкой и ссылками"),
         ("aidx.csv", "тот же ряд месячными строками: date, aidx, слои и метрики"),
         ("cite.json", "готовая цитата на трёх языках + версия методики и лицензия"),
-        ("adoption.json", "проникновение ИИ по сферам: реперные точки, источники и дата, когда порог 90% достигается"),
+        ("adoption.json", "отдельные результаты опросов по указанным группам, вопросы, источники и расчёты порога 90%"),
     ]:
         lines.append(f"- [{name}]({SITE}/data/{name}) — {desc}")
     lines += [
@@ -267,22 +399,20 @@ def build() -> list[pathlib.Path]:
 
     lines += [
         "",
-        "## Что изменилось в 0.2",
+        "## Принципы расчёта",
         "",
-        "- ряд короче 24 месяцев не участвует: PyPI `transformers` (6 точек) исключён;",
-        "- процентили считаются с первого ненулевого месяца, а не с первого месяца файла;",
-        "- слоёв два: внимание 0.4 и применение 0.6; внутри слоя метрики весят поровну;",
-        f"- ряд 0.1.0 сохранён: [{SITE}/data/archive/index-0.1.0.json]({SITE}/data/archive/index-0.1.0.json)",
-        "",
-        "## Как считать",
-        "",
-        config.NORMALIZATION["note"],
+        "Композит состоит из внимания (0.4) и прокси активности разработчиков по npm-скачиваниям (0.6); "
+        "`adoption` — сохранённый идентификатор слоя в JSON/CSV, а не утверждение о внедрении ИИ. "
+        "Доступные метрики внутри слоя имеют равный относительный вес; фактические баллы, веса, вклады "
+        "и причины исключений опубликованы в `index.json.calculation` и в методике.",
+        _normalization_formula("ru"),
         "",
         "## Ограничения",
         "",
         "Корреляция не равна причинности; ряды нестационарны; месячное разрешение",
-        "скрывает внутримесячные шоки; GDELT отдаёт выборочные (не ежедневные) оценки объёма;",
-        "цены не входят в индекс намеренно. Подробнее: [методика](" + SITE + "/methodology.md).",
+        "скрывает внутримесячные шоки; GDELT отдаёт выборочные оценки объёма; скачивания могут включать "
+        "CI, зеркала и автоматизацию. Рыночные цены и внешние опросы не входят в индекс. "
+        "Подробнее: [методика](" + SITE + "/methodology.md).",
         "",
         "## Optional",
         "",
@@ -325,7 +455,8 @@ def build() -> list[pathlib.Path]:
             detail.append(f"- {label} — вес {weight:.2f}, источник: {source}")
         detail.append("")
 
-    detail += ["## Ряд индекса (последние 24 месяца)", "", "месяц, значение"]
+    detail += _calculation_lines(index, "ru")
+    detail += ["", "## Ряд индекса (последние 24 месяца)", "", "месяц, значение"]
     for row in index.get("series", [])[-24:]:
         detail.append(f"- {row['date'][:7]}, {_fmt(row.get('value'), 2)}")
 
@@ -369,7 +500,7 @@ def build() -> list[pathlib.Path]:
     # A crawler that finds one file should not have to guess the rest. This is the
     # entry point llms.txt points at: what exists, what it means, when it changed.
     datasets = [
-        ("index.json", "index", "Сводный индекс, ряд по месяцам и последнее значение", "Composite index, monthly series and the latest value", "综合指数、月度序列与最新值"),
+        ("index.json", "index", "Месячный композит с трассировкой состава, исключений, нормализации, весов и вкладов", "Monthly composite with included inputs, exclusions, normalisation bounds, weights and contributions", "月度综合指数，含纳入项、排除项、归一化边界、权重和贡献的追踪数据"),
         ("forecast.json", "forecast", "Прогноз на три месяца с интервалами и бэктестом", "Three-month forecast with intervals and backtest", "三个月预测、区间与回测"),
         ("components.json", "components", "Сырые ряды по каждой метрике", "Raw series for every metric", "各项指标的原始序列"),
         ("market.json", "market", "Рыночный контекст: биткойн, курс, акции", "Market context: bitcoin, FX, equities", "市场背景：比特币、汇率、股票"),
@@ -377,11 +508,11 @@ def build() -> list[pathlib.Path]:
         ("meta.json", "meta", "Источники, веса и описание методики", "Sources, weights and methodology", "来源、权重与方法说明"),
     ]
     manifest = {
-        "name": "AIDX — open AI attention and usage index",
+        "name": "AIDX — AI attention and developer-activity proxy composite",
         "description": {
-            "ru": "Открытый индекс того, насколько ИИ вошёл в жизнь: внимание и внедрение. Считается из открытых источников, обновляется ежедневно.",
-            "en": "An open index of how far AI has entered daily life: attention and adoption. Computed from open sources, updated daily.",
-            "zh": "衡量人工智能融入生活程度的开放指数：关注度与普及度。由公开数据源计算，每日更新。",
+            "ru": "Открытый месячный композит внимания к ИИ и прокси активности разработчиков по npm-скачиваниям. Внешние опросы публикуются отдельно и не входят в AIDX.",
+            "en": "An open monthly composite of AI attention and a developer-activity proxy from npm downloads. External surveys are published separately and are not inputs to AIDX.",
+            "zh": "开放的月度综合指数，由人工智能关注度和基于 npm 下载量的开发者活动代理指标构成。外部调查另行发布，不纳入 AIDX。",
         },
         "homepage": f"{SITE}/",
         "languages": list(LANGS),
@@ -469,63 +600,104 @@ def build() -> list[pathlib.Path]:
     # ---------------------------------------------------------- methodology.md
     # A single page that explains the number, so that "verified" means something
     # to a reader who never opens the repository.
-    pillar_rows = []
-    for pid, pillar in pillars.items():
-        for mid, weight in pillar.get("metrics", {}).items():
-            info = meta.get("metrics", {}).get(mid, {})
-            label = (info.get("label") or {}).get("ru", mid)
-            source = info.get("source") or "—"
-            pillar_rows.append(
-                f"| {pillar.get('label', {}).get('ru', pid)} | {label} | {weight:.2f} "
-                f"| {pillar.get('weight', 0):.2f} | {source} |"
-            )
-    note = (index.get("normalization") or {}).get("note", "")
+    calculation = index.get("calculation") or {}
+    layer_rows = []
+    for pid, layer in (calculation.get("layers") or {}).items():
+        label = (layer.get("label") or {}).get("ru", pid)
+        layer_rows.append(
+            f"| {label} | {_fmt(layer.get('published_score'), 2)} | "
+            f"{layer.get('configured_weight', 0):.2f} / {layer.get('effective_weight', 0):.2f} | "
+            f"{_fmt(layer.get('contribution'), 4)} |"
+        )
+
+    included_rows = []
+    for metric in calculation.get("included_metrics") or []:
+        bounds = metric.get("normalization_bounds") or {}
+        label = (metric.get("label") or {}).get("ru", metric.get("id", ""))
+        pillar_label = (pillars.get(metric.get("pillar"), {}).get("label") or {}).get("ru", metric.get("pillar", ""))
+        included_rows.append(
+            f"| {pillar_label} | `{metric.get('id')}` — {label} ({metric.get('source', '—')}) | {metric.get('history_points')} / "
+            f"{metric.get('points_in_normalization_window')} / {bounds.get('sample_points')} | "
+            f"{_fmt(bounds.get('low_value'), 2)}–{_fmt(bounds.get('high_value'), 2)} "
+            f"(p{bounds.get('low_percentile')}–p{bounds.get('high_percentile')}) | "
+            f"{_fmt(metric.get('current_raw_value'), 2)} → {_fmt(metric.get('normalized_value'), 2)} | "
+            f"{metric.get('configured_weight_in_layer', 0):.2f} / "
+            f"{metric.get('effective_weight_in_layer', 0):.2f} | {_fmt(metric.get('contribution'), 4)} |"
+        )
+
+    excluded_rows = []
+    for metric in calculation.get("excluded_metrics") or []:
+        label = (metric.get("label") or {}).get("ru", metric.get("id", ""))
+        reason = (metric.get("reason") or {}).get("ru", "Не входит в текущий композит.")
+        excluded_rows.append(
+            f"| `{metric.get('id')}` — {label} | {metric.get('history_points')} | {reason} |"
+        )
+
+    note = _normalization_formula("ru")
     method = [
         f"# Методика AIDX {config.METHODOLOGY_VERSION}",
         "",
-        "Индекс отвечает на один вопрос: насколько ИИ уже вошёл в жизнь, по сравнению "
-        "с собственной историей каждого источника. Он не измеряет пользу или вред ИИ "
-        "и не сравнивает страны.",
+        "AIDX — месячный композит внимания к ИИ и прокси активности разработчиков по скачиваниям "
+        "npm-пакетов. Это индекс в собственной исторической шкале, не доля людей или организаций, "
+        "применяющих ИИ. Панель внешних опросов опубликована отдельно и в расчёт AIDX не входит.",
         "",
-        "## Что складывается",
+        "## Опубликованный расчёт",
         "",
-        "| слой | метрика | вес метрики | вес слоя | источник |",
-        "| --- | --- | --- | --- | --- |",
-        *pillar_rows,
+        f"Для месяца {calculation.get('date', '—')} опубликовано **AIDX = "
+        f"{_fmt(calculation.get('value'), 2)} / 100**. Сумма до округления: "
+        f"{_fmt(calculation.get('unrounded_value'), 8)}; округление до "
+        f"{calculation.get('rounding_digits', 2)} знаков после запятой.",
         "",
-        "Вес метрики действует внутри слоя, вес слоя — между слоями: внимание 0.4, "
-        "применение 0.6. Внутри слоя метрики весят поровну. Слой «применение» — это "
-        "скачивания трёх библиотек, нормированные по их собственной истории: 100 здесь "
-        "означает исторический максимум слоя, а не долю внедрённого ИИ.",
+        "| слой | оценка 0–100 | заданный / фактический вес | вклад в AIDX |",
+        "| --- | ---: | ---: | ---: |",
+        *layer_rows,
+        "| **Итог** |  | 1.00 / 1.00 | **" + _fmt(calculation.get('value'), 2) + "** |",
         "",
-        "## Как считается",
+        "Веса базового варианта: внимание 0.4 и прокси активности разработчиков 0.6. Внутри каждого "
+        "слоя доступные метрики получают равный относительный вес; если ряд не проходит порог, "
+        "его доля перераспределяется между доступными метриками. Скачивания npm — сигнал активности "
+        "разработчиков, а не число и не доля людей или организаций, использующих ИИ; в них могут "
+        "попадать CI, зеркала и автоматизация.",
         "",
-        "1. Ряд короче 24 месяцев в расчёт не входит: процентили по шести точкам — "
-        "это шум с подписью 0–100. Поэтому PyPI transformers исключён, пока не "
-        "накопит историю.",
-        "2. Каждый оставшийся ряд приводится к 0–100 робастной min-max нормализацией по "
-        "5-му и 95-му процентилям его собственной истории: 100 означает «на историческом "
-        "максимуме», а не «лучше всех». Процентили считаются с первого ненулевого "
-        "месяца: до появления пакета его скачивания — нули, и это не «низкая точка "
-        "истории», а отсутствие истории.",
-        "3. Метрики складываются в слой поровну, слои — в итог по весам 0.4 и 0.6.",
-        "4. Итог — средневзвешенное значение, округлённое до 0.1.",
+        "## Метрики, вошедшие в расчёт",
         "",
-        f"Формула нормализации: {note}",
+        "В столбце «история / окно / выборка» указаны все сохранённые наблюдения, наблюдения в окне нормировки "
+        "и точки, вошедшие в расчёт границ p05–p95 (последнее число исключает нулевые месяцы до появления пакета).",
+        "",
+        "| слой | метрика и источник | история / окно / выборка | границы p05–p95 (единицы источника) | значение месяца → балл | заданный / фактический вес в слое | вклад |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        *included_rows,
+        "",
+        "## Метрики, исключённые из текущего расчёта",
+        "",
+        "| метрика | точек | причина |",
+        "| --- | ---: | --- |",
+        *excluded_rows,
+        "",
+        "## Нормализация и временное окно",
+        "",
+        f"Метод: {note}",
+        f"Окно выровненных месячных рядов: {calculation.get('normalization', {}).get('period_start', '—')} — "
+        f"{calculation.get('normalization', {}).get('period_end', '—')}. Для рядов скачиваний нулевые месяцы "
+        "до первой ненулевой точки не участвуют в границах; ряд короче "
+        f"{calculation.get('normalization', {}).get('minimum_history_points', config.MIN_SERIES_POINTS)} "
+        "точек не нормализуется. Одномесячный пропуск может быть заполнен предыдущим наблюдением; "
+        "более длинный пропуск остаётся пустым.",
         "",
         "## Что индекс не делает",
         "",
+        "- не измеряет долю населения или компаний, применяющих ИИ;",
         "- не ранжирует страны и компании;",
-        "- не предсказывает будущее: прогноз публикуется отдельно и честно "
-        "сообщает, что не лучше случайного блуждания, пока это так;",
-        "- не скрывает пробелы: месяц, где не все источники отдали данные, "
-        "помечается как предварительный, а не становится главным значением;",
-        "- не сглаживает: ряд месячный, вклад каждого слоя показан в разбивке.",
+        "- не включает рыночные цены или внешние опросы;",
+        "- не смешивает метрики, не прошедшие порог истории, с нулевыми значениями;",
+        "- не предсказывает будущее: отдельный прогноз использует один робастный тренд, "
+        "сравниваемый с random walk.",
         "",
         "## Проверяемость",
         "",
         "- исходные ряды: [/data/components.json](/data/components.json);",
-        "- итог и последнее значение: [/data/index.json](/data/index.json);",
+        "- текущее значение и полная трассировка: [/data/index.json](/data/index.json);",
+        "- опросы — отдельно: [/data/adoption.json](/data/adoption.json);",
         "- прогноз, интервалы и бэктест: [/data/forecast.json](/data/forecast.json) "
         "и [/ru/forecast.md](/ru/forecast.md);",
         "- описание для машин: [/llms-full.txt](/llms-full.txt) и "
@@ -546,54 +718,48 @@ def build() -> list[pathlib.Path]:
     # not citable. These are plain HTML — no JavaScript, no React.
     about = {
         "ru": (
-            "AIDX — открытый индекс того, насколько ИИ вошёл в жизнь",
+            "AIDX — открытый композит внимания к ИИ и прокси активности разработчиков",
             "Что это",
-            "AIDX — один месячный показатель из двух слоёв: внимание (упоминания в "
-            "новостях и просмотры статей об ИИ) и применение (скачивания ИИ-библиотек). "
-            "100 в слое применения — исторический максимум самого слоя, а не доля "
-            "внедрённого ИИ. Всё считается из открытых источников, код и данные лежат в "
-            "репозитории, число можно пересчитать самому.",
+            "AIDX — месячный композит двух слоёв: внимание (упоминания ИИ в новостях GDELT и "
+            "просмотры статей Wikimedia) и прокси активности разработчиков (скачивания npm-пакетов "
+            "openai и langchain). Скачивания могут включать CI, зеркала и автоматизацию; это не число "
+            "и не доля людей или организаций, использующих ИИ. Код и открытые данные можно пересчитать.",
             "Зачем",
-            "Чтобы был воспроизводимый ответ на вопрос «ИИ растёт или это разговор?». "
-            "Большинство подобных индексов нельзя пересчитать: они построены на закрытых "
-            "данных. Этот — можно.",
+            "Чтобы отслеживать воспроизводимую динамику открытых сигналов внимания и активности "
+            "разработчиков — не выдавая её за оценку внедрения ИИ среди населения.",
             "Чего здесь нет",
-            "Рейтингов стран, абсолютного процента «ИИ в жизни» и обещаний будущего. "
-            "Прогноз публикуется отдельно и честно сообщает, когда он не лучше случайного блуждания.",
+            "Доли людей или компаний, использующих ИИ, рейтинга стран и обещаний будущего. "
+            "Опросные оценки по отдельным группам публикуются отдельно; прогноз AIDX использует "
+            "один робастный тренд, сравниваемый со случайным блужданием.",
             "Как проверить",
         ),
         "en": (
-            "AIDX — an open index of how deeply AI has entered real life",
+            "AIDX — an open composite of AI attention and a developer-activity proxy",
             "What it is",
-            "AIDX is one monthly number built from two layers: attention (news mentions and "
-            "views of AI articles) and adoption (downloads of AI libraries). A third layer, "
-            "innovation, was announced and never worked: the source accumulated no history "
-            "and its 0.30 weight was silently renormalised away. It is out of the index now, "
-            "rather than left as an empty cell. Everything is computed from open sources; the "
-            "code and the data are in the repository and anyone can recompute the number.",
+            "AIDX is a monthly composite of two layers: attention (AI coverage in GDELT news and "
+            "Wikimedia pageviews) and a developer-activity proxy (npm downloads of openai and "
+            "langchain). Downloads can include CI, mirrors and automation; they are not counts or "
+            "shares of people or organisations using AI. The open data and code are reproducible.",
             "Why",
-            "To give a reproducible answer to «is AI growing, or is it just talk?». Most "
-            "indexes like this cannot be recomputed because they rest on closed data. This "
-            "one can.",
+            "To track reproducible changes in public attention and developer activity without "
+            "presenting them as population-wide AI adoption.",
             "What is not here",
-            "Country rankings, an absolute percentage of «AI in life», and promises about "
-            "the future. The forecast is published separately and says plainly when it is "
-            "no better than a random walk.",
+            "A share of people or companies using AI, country rankings, or promises about the future. "
+            "Survey estimates for specific populations are published separately; the AIDX forecast "
+            "uses one robust trend benchmarked against a random walk.",
             "How to verify",
         ),
         "zh": (
-            "AIDX — 衡量人工智能融入生活程度的开放指数",
+            "AIDX — 人工智能关注度与开发者活动代理综合指数",
             "这是什么",
-            "AIDX 是一个月度指标，由两层构成：关注度（新闻提及与相关条目浏览量）与"
-            "普及度（人工智能库的下载量）。第三层「创新」曾列入方法，却从未真正工作："
-            "数据源没有积累历史，0.30 的权重被静默重新归一化。现已从指数中移除，"
-            "而不是留一个空格。全部由公开数据源计算，代码与数据在仓库中，任何人都可以自行重算。",
+            "AIDX 是月度综合指数，由两层组成：关注度（GDELT 新闻中的 AI 报道与 Wikimedia "
+            "页面浏览量）和开发者活动代理指标（openai 与 langchain 的 npm 下载量）。下载量可能"
+            "包含 CI、镜像和自动化任务；它不是使用 AI 的个人或组织数量或比例。公开数据和代码可供复算。",
             "为什么",
-            "为「人工智能是在增长，还是只是讨论？」提供一个可复现的答案。多数同类指数依赖"
-            "封闭数据，无法重算；这个可以。",
+            "用于追踪可复现的公众关注度与开发者活动变化，不将其误称为全体人口的 AI 采用率。",
             "这里没有什么",
-            "没有国家排名，没有「人工智能占生活多少」的绝对百分比，也不承诺未来。"
-            "预测单独发布，并如实说明它在何时并不优于随机漫步。",
+            "没有使用 AI 的个人或公司比例、国家排名或未来承诺。特定群体的调查估计另行发布；"
+            "AIDX 预测使用单一稳健趋势，并与随机游走基准进行比较。",
             "如何验证",
         ),
     }
@@ -663,7 +829,7 @@ def build() -> list[pathlib.Path]:
                 f"  Site:   {AUTHOR['site']}",
                 f"  GitHub: {AUTHOR['github']}",
                 "/* PROJECT */",
-                "  Name:   AIDX — open AI attention and usage index",
+                "  Name:   AIDX — open AI attention and developer-activity proxy composite",
                 f"  Site:   {SITE}/",
                 "  Code:   https://github.com/Dmirii/dash_ai",
                 f"  Method: {config.METHODOLOGY_VERSION}",
@@ -708,7 +874,7 @@ def build() -> list[pathlib.Path]:
             f"    <pubDate>{_rfc822(month)}</pubDate>\n"
             f"    <description>Индекс за {month}: {_fmt(import_row['value'], 1)} из 100 "
             f"(внимание {_fmt((import_row.get('pillars') or {{}}).get('attention'), 1)}, "
-            f"внедрение {_fmt((import_row.get('pillars') or {{}}).get('adoption'), 1)}).</description>\n"
+            f"прокси активности разработчиков {_fmt((import_row.get('pillars') or {{}}).get('adoption'), 1)}).</description>\n"
             "  </item>"
         )
     write(
@@ -749,48 +915,48 @@ def build() -> list[pathlib.Path]:
                    ("仪表盘", "关于项目与作者", "方法论", "数据", "面向机器的说明", "源代码")),
         }[lang]
         head = {
-            "ru": f"# AIDX — индекс внимания и применения ИИ\n\n"
+            "ru": f"# AIDX — композит внимания к ИИ и прокси активности разработчиков\n\n"
                   f"**Сейчас: {summary_line} / 100 за {str(summary.get('date', '—'))[:7]}.** "
                   f"{COLLECTED['ru']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
-                  "Открытый месячный индекс того, насколько ИИ вошёл в жизнь. Считается из открытых "
-                  "источников (Wikimedia, GDELT, npm, PyPI), код и данные — в репозитории, число можно "
-                  "пересчитать. Hugging Face и OpenAlex остаются в реестре источников, но в число не "
-                  "входят: у них нет истории нужной длины. Лицензия данных CC BY 4.0.\n\n"
+                  "Открытый месячный композит 0–100: внимание (упоминания ИИ в GDELT и просмотры статей Wikimedia) "
+                  "и прокси активности разработчиков (скачивания npm openai и langchain). Скачивания могут включать "
+                  "CI, зеркала и автоматизацию; это не число и не доля людей или организаций, использующих ИИ. "
+                  "Внешние опросы публикуются отдельно. Использованные источники и код доступны в репозитории; "
+                  "данные можно пересчитать. Лицензия CC BY 4.0.\n\n"
                   f"## {ns[1]}\n\n"
-                  "100 — исторический максимум метрики, 0 — её исторический минимум. Это позиция в "
-                  "собственной истории, а не доля жизни, занятая ИИ. "
+                  "Компоненты нормируются по p05–p95 собственных выровненных рядов; 100 — верхний якорь нормировки, "
+                  "а не обязательно исторический максимум композита. Это не доля использования ИИ. "
                   f"{_position_sentence(summary, 'ru')}\n\n"
-                  f"## {ns[2]}\n\n{pillars_line}\n\n"
-                  f"## {ns[3]}\n\n",
-            "en": f"# AIDX — open AI attention and usage index\n\n"
+                  f"## {ns[2]}\n\n{pillars_line}\n\n",
+            "en": f"# AIDX — AI attention and developer-activity proxy composite\n\n"
                   f"**Now: {summary_line} / 100 for {str(summary.get('date', '—'))[:7]}.** "
                   f"{COLLECTED['en']} {str(meta.get('generated_at', ''))[:10]}.\n\n"
                   f"## {ns[0]}\n\n"
-                  "An open monthly index of how deeply AI has entered real life. Computed from open "
-                  "sources (Wikimedia, GDELT, npm, PyPI); the code and data are in the repository and the "
-                  "number can be recomputed. Hugging Face and OpenAlex stay in the source registry but are "
-                  "not in the number: they have no history of the required length. Data licence CC BY 4.0.\n\n"
+                  "An open monthly 0–100 composite of AI attention (GDELT news mentions and Wikimedia article views) "
+                  "and a developer-activity proxy (npm downloads for openai and langchain). Downloads can include "
+                  "CI, mirrors and automation; they are not counts or shares of people or organisations using AI. "
+                  "External surveys are published separately. The current inputs and code are in the repository; "
+                  "the data can be recomputed. CC BY 4.0.\n\n"
                   f"## {ns[1]}\n\n"
-                  "100 is the metric's historical maximum, 0 its historical minimum. This is a position "
-                  "in its own history, not the share of life AI occupies. "
+                  "Components are normalised to their own aligned p05–p95 ranges; 100 is the upper anchor, not "
+                  "necessarily the composite's historical maximum. This is not a share of AI use. "
                   f"{_position_sentence(summary, 'en')}\n\n"
-                  f"## {ns[2]}\n\n{pillars_line}\n\n"
-                  f"## {ns[3]}\n\n",
-            "zh": f"# AIDX — 人工智能关注度与使用度开放指数\n\n"
+                  f"## {ns[2]}\n\n{pillars_line}\n\n",
+            "zh": f"# AIDX — 人工智能关注度与开发者活动代理综合指数\n\n"
                   f"**当前：{summary_line} / 100，对应 {str(summary.get('date', '—'))[:7]}。**"
                   f" {COLLECTED['zh']} {str(meta.get('generated_at', ''))[:10]}。\n\n"
                   f"## {ns[0]}\n\n"
-                  "衡量人工智能融入生活程度的开放月度指数。由公开数据源计算（Wikimedia、GDELT、"
-                  "npm、PyPI、Hugging Face、OpenAlex），代码与数据在仓库中，任何人可自行重算。"
-                  "数据许可 CC BY 4.0。\n\n"
+                  "开放的月度 0–100 综合指数：人工智能关注度（GDELT 新闻提及与 Wikimedia 条目浏览量）"
+                  "及开发者活动代理指标（npm openai、langchain 下载量）。下载量可能包含 CI、镜像和自动化；"
+                  "它不是使用 AI 的个人或组织数量或比例。外部调查另行发布。当前输入与代码位于仓库中，"
+                  "数据可复算，许可为 CC BY 4.0。\n\n"
                   f"## {ns[1]}\n\n"
-                  "100 表示该指标的历史最高值，0 表示历史最低值。这是在其自身历史中的位置，"
-                  f"而不是人工智能占生活的比例。{_position_sentence(summary, 'zh')}\n\n"
-                  f"## {ns[2]}\n\n{pillars_line}\n\n"
-                  f"## {ns[3]}\n\n",
+                  "各组成指标按自身对齐序列的 p05–p95 范围归一化；100 是归一化上界，不一定是综合指数的"
+                  f"历史最高值，也不是 AI 使用比例。{_position_sentence(summary, 'zh')}\n\n"
+                  f"## {ns[2]}\n\n{pillars_line}\n\n",
         }[lang]
-        body = [head.rstrip()]
+        body = [head.rstrip(), *_calculation_lines(index, lang), "", f"## {ns[3]}", ""]
         for point in forecast.get("points", []):
             body.append(
                 f"- {point['date'][:7]}: {point['value']} "
@@ -818,7 +984,7 @@ def build() -> list[pathlib.Path]:
         write(f"{lang}/index.txt", "\n".join(body))
 
     # ------------------------------------------------------------- sitemap.xml
-    today = dt.date.today().isoformat()
+    today = str(meta.get("generated_at") or dt.date.today().isoformat())[:10]
     urls = []
     for lang in ["", "ru", "en", "zh"]:
         loc = f"{SITE}/{lang + '/' if lang else ''}"
@@ -923,6 +1089,7 @@ def build() -> list[pathlib.Path]:
         for pid, pillar in pillars.items():
             name = (pillar.get("label") or {}).get(lang) or (pillar.get("label") or {}).get("en", pid)
             block.append(f"- {name}: {_fmt(summary.get('pillars', {}).get(pid))} ({label_weight} {pillar.get('weight', 0):.2f})")
+        block += _calculation_lines(index, lang)
         block += ["", f"{label_events}:", ""]
         for event in list(reversed(events))[:10]:
             name = (event.get("title") or {}).get(lang) or (event.get("title") or {}).get("en", "")

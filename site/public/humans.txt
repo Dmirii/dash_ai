@@ -5,7 +5,7 @@
   Site:   https://dimaa.ru/contact.html
   GitHub: https://github.com/Dmirii
 /* PROJECT */
-  Name:   AIDX — open AI attention and usage index
+  Name:   AIDX — open AI attention and developer-activity proxy composite
   Site:   https://aidx.space/
   Code:   https://github.com/Dmirii/dash_ai
   Method: 0.2.0

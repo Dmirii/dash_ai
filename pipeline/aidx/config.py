@@ -10,7 +10,8 @@ METHODOLOGY_VERSION = "0.2.0"
 
 # Full history start for attention-like sources.
 HISTORY_START = "2015-01-01"
-# The composite index needs every pillar, and adoption data starts here.
+# The composite's monthly reference window starts here; package-download data
+# begins in this period, while earlier attention history remains contextual.
 COMPOSITE_START = "2020-01-01"
 
 # A series cannot describe its own history from six points. Percentiles taken
@@ -256,21 +257,19 @@ PILLARS: dict[str, dict] = {
         "metrics": {"attention.ai_news": 0.5, "attention.wikipedia_ai": 0.5},
     },
     "adoption": {
-        # Named for what it measures, not for what a reader hopes it measures.
-        #
-        # It was "adoption" / "внедрение", and the page rendered a layer at 100.00,
-        # which reads as "AI is fully adopted" — the opposite of the project's
-        # point. What the layer actually holds is downloads of three packages,
-        # normalised against their own 5–95th percentiles: a package's download
-        # count also rises with CI, mirrors and bots, so it is a proxy for
-        # developer use, not a share of the economy.
-        "label": {"ru": "Применение", "en": "Usage", "zh": "使用度"},
-        # The unit the score is expressed in, shown on the card and in the chart
-        # legend so 100.00 is never read as a percentage of anything.
+        # The id stays stable for existing series/CSV consumers. The public label
+        # names what the current data actually measures: package downloads as a
+        # proxy for developer activity, not population or organisational use.
+        "label": {
+            "ru": "Прокси активности разработчиков",
+            "en": "Developer activity proxy",
+            "zh": "开发者活动代理指标",
+        },
+        # The score is a normalised signal, never a percentage of people or firms.
         "scale_note": {
-            "ru": "100 = исторический максимум слоя, а не доля внедрённого ИИ",
-            "en": "100 = the layer's historical maximum, not a share of AI adoption",
-            "zh": "100 = 该层的历史最高值，而不是人工智能的普及比例",
+            "ru": "100 = верхний p95-якорь нормированного ряда, не доля людей или организаций, использующих ИИ",
+            "en": "100 = the upper p95 normalisation anchor, not a share of people or organisations using AI",
+            "zh": "100 = 归一化序列的 p95 上界，不是使用 AI 的个人或组织比例",
         },
         "weight": 0.6,
         # `ecosystem` groups metrics that move together. Inside this layer the npm
@@ -289,14 +288,70 @@ PILLARS: dict[str, dict] = {
     },
 }
 
+# Metrics present in the source registry but not used as independent inputs to
+# the current composite. Keep the reason next to the method so the published
+# calculation trace can explain exclusions without inferring them from ids.
+EXCLUSION_REASONS: dict[str, dict] = {
+    "attention.wikipedia_en": {
+        "code": "aggregated_component",
+        "related_metric": "attention.wikipedia_ai",
+        "reason": {
+            "ru": "Уже включена в сводную метрику Wikimedia (en+ru+zh); отдельно не считается, чтобы не удваивать просмотры.",
+            "en": "Already included in the combined Wikimedia metric (en+ru+zh); not counted separately to avoid double-counting views.",
+            "zh": "已计入 Wikimedia 汇总指标（英、俄、中）；不再单独计入，以免重复计算浏览量。",
+        },
+    },
+    "attention.wikipedia_ru": {
+        "code": "aggregated_component",
+        "related_metric": "attention.wikipedia_ai",
+        "reason": {
+            "ru": "Уже включена в сводную метрику Wikimedia (en+ru+zh); отдельно не считается, чтобы не удваивать просмотры.",
+            "en": "Already included in the combined Wikimedia metric (en+ru+zh); not counted separately to avoid double-counting views.",
+            "zh": "已计入 Wikimedia 汇总指标（英、俄、中）；不再单独计入，以免重复计算浏览量。",
+        },
+    },
+    "attention.wikipedia_zh": {
+        "code": "aggregated_component",
+        "related_metric": "attention.wikipedia_ai",
+        "reason": {
+            "ru": "Уже включена в сводную метрику Wikimedia (en+ru+zh); отдельно не считается, чтобы не удваивать просмотры.",
+            "en": "Already included in the combined Wikimedia metric (en+ru+zh); not counted separately to avoid double-counting views.",
+            "zh": "已计入 Wikimedia 汇总指标（英、俄、中）；不再单独计入，以免重复计算浏览量。",
+        },
+    },
+    "attention.crypto_news": {
+        "code": "control_series",
+        "reason": {
+            "ru": "Контрольный ряд для сравнения с динамикой ИИ; в композит AIDX не входит.",
+            "en": "A control series for comparison with AI attention; not an input to the AIDX composite.",
+            "zh": "用于与 AI 关注度比较的对照序列，不属于 AIDX 综合指数。",
+        },
+    },
+    "innovation.hf_models_cum": {
+        "code": "outside_current_composite",
+        "reason": {
+            "ru": "В текущем двухслойном композите нет слоя для этой метрики; сейчас ряд также не содержит точек, вес не назначен.",
+            "en": "There is no layer for this metric in the current two-layer composite; its series also has no points, so no weight is allocated.",
+            "zh": "当前双层综合指数不包含此指标；其序列目前也没有数据点，因此未分配权重。",
+        },
+    },
+    "research.ai_articles_year": {
+        "code": "research_context",
+        "reason": {
+            "ru": "Отдельный исследовательский ряд для контекста; в двух слоях AIDX он не участвует.",
+            "en": "A separate research-context series; it is not part of either current AIDX layer.",
+            "zh": "独立的研究背景序列，不属于 AIDX 当前的任一层。",
+        },
+    },
+}
+
 # How much of the number may come from one ecosystem.
 #
-# "Usage" now means downloads of npm openai + npm langchain and PyPI
-# transformers. Two of those three are npm packages whose monthly growth moves
-# together (r = 0.63, n = 44), and because metrics inside a layer weigh equally,
-# those two hold 2/3 of a 0.6-weight layer — 40% of the published index from one
-# package registry. That is why a single news component moved the headline by
-# 7.5 points in October while "usage" sat at its ceiling.
+# The usage-layer registry contains two npm packages and PyPI transformers.
+# Downloads are a developer-activity proxy; the per-metric history threshold
+# determines which candidates actually contribute in a given publication.
+# Two npm packages' monthly growth moves together (r = 0.63, n = 44), and
+# because metrics inside a layer weigh equally, they can dominate that layer.
 #
 # The cap is applied at the layer level by counting effective contributors, not
 # metrics: correlated metrics in the same ecosystem count once. It is diagnostic
@@ -310,7 +365,9 @@ NORMALIZATION = {
     "high_percentile": 95,
     "note": (
         "score = 100 * (x - p05) / (p95 - p05), clipped to [0, 100]; "
-        "percentiles are taken over each metric's own full history, so a score "
-        "of 100 means 'at the historical top', not 'the best possible'."
+        "anchors are computed over each metric's aligned monthly history from "
+        "the composite start to the latest available month. For download series, "
+        "zero months before the first non-zero observation are omitted. A score "
+        "of 100 is the top of that reference sample, not a percentage or a goal."
     ),
 }

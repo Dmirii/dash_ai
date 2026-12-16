@@ -111,16 +111,16 @@ def _citation_text(lang: str, summary: dict, meta: dict) -> str:
     collected = str(meta.get("generated_at", ""))[:10]
     if lang == "ru":
         return (
-            f"AIDX — индекс внимания и применения ИИ. {month}: {value} из 100. "
-            f"Методика {version}, данные собраны {collected}. https://aidx.space"
+            f"AIDX — композит внимания к ИИ и прокси активности разработчиков. "
+            f"{month}: {value} из 100. Методика {version}, данные собраны {collected}. https://aidx.space"
         )
     if lang == "en":
         return (
-            f"AIDX, the AI attention and usage index. {month}: {value} out of 100. "
-            f"Method {version}, data collected {collected}. https://aidx.space"
+            f"AIDX, a composite of AI attention and a developer-activity proxy. "
+            f"{month}: {value} out of 100. Method {version}, data collected {collected}. https://aidx.space"
         )
     return (
-        f"AIDX 人工智能发展与应用指数。{month}：{value} / 100。"
+        f"AIDX 人工智能关注度与开发者活动代理综合指数。{month}：{value} / 100。"
         f"方法版本 {version}，数据采集于 {collected}。https://aidx.space"
     )
 
@@ -147,7 +147,7 @@ def write_cite(index: dict, meta: dict) -> pathlib.Path:
         "methodology_version": config.METHODOLOGY_VERSION,
         "date": summary.get("date"),
         "value": summary.get("value"),
-        "unit": "0-100, 100 = historical high for that metric",
+        "unit": "0-100 normalized composite scale; not a population share",
         "license": "CC BY 4.0",
         "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "source_url": f"{SITE}/data/index.json",
@@ -176,19 +176,15 @@ def write_readme(index: dict, meta: dict) -> pathlib.Path:
     summary = index.get("summary") or {}
     date = (summary.get("date") or "")[:7]
     value = _one_decimal(summary.get("value"))
+    calculation = index.get("calculation") or {}
+    exact_value = _fmt(summary.get("value"), 2)
     method = config.METHODOLOGY_VERSION
     collected = meta.get("generated_at") or "—"
-    # Only sources that returned points. A file that lists a source with no data
-    # inside claims an input it did not have — the same defect the page's
-    # silence alarm exists to catch.
-    source_rows = meta.get("metrics") or {}
-    sources = sorted(
-        {
-            m.get("source")
-            for m in source_rows.values()
-            if m.get("source") and (m.get("freshness") or {}).get("points", 0) > 0
-        }
-    )
+    # This README describes the index CSV, not every contextual series in the
+    # data folder. Credit only sources that actually contribute to the current
+    # published calculation.
+    included = calculation.get("included_metrics") or []
+    sources = sorted({m.get("source") for m in included if m.get("source")})
 
     lines = [
         "# AIDX — what is in this folder",
@@ -207,22 +203,73 @@ def write_readme(index: dict, meta: dict) -> pathlib.Path:
         "## Columns in `aidx.csv`",
         "",
         "- `date` — first day of the month; the index is monthly.",
-        "- `aidx` — the published composite, 0–100, 100 = historical high.",
-        "- `layer.*` — the two layers the composite is built from. "
-        "The published value is `0.4 * attention + 0.6 * adoption`, rounded to two decimals.",
-        "- `metric.*` — the individual series, already normalised to 0–100 where the source is a share.",
-        "An empty cell means the metric did not exist that month, which is not the same as zero.",
+        "- `aidx` — the published composite on a bounded 0–100 scale; 100 is not necessarily an observed historical maximum.",
+        "- `layer.*` — the attention layer and the developer-activity proxy layer. "
+        "The published value is `0.4 * attention + 0.6 * adoption` (the stable CSV id for the proxy), rounded to two decimals.",
+        "- `metric.*` — monthly component scores already normalised to 0–100, not raw download counts.",
+        "An empty cell means the metric did not contribute that month, which is not the same as zero.",
+        "",
+        "## Current calculation",
+        "",
+        f"The published value for {date} is {value} / 100 ({exact_value} to two decimals); the unrounded sum is {_fmt(calculation.get('unrounded_value'), 8)}.",
+        "The `adoption` layer uses npm package downloads as a proxy for developer activity; downloads can include CI, mirrors and automation and are not counts or shares of people or organisations using AI.",
+        "",
+        "| layer | score (0–100) | configured / effective weight | contribution |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for pillar_id, layer in (calculation.get("layers") or {}).items():
+        label = (layer.get("label") or {}).get("en") or pillar_id
+        lines.append(
+            f"| {label} | {_fmt(layer.get('published_score'), 2)} | "
+            f"{_fmt(layer.get('configured_weight'), 2)} / {_fmt(layer.get('effective_weight'), 2)} | "
+            f"{_fmt(layer.get('contribution'), 4)} |"
+        )
+    lines += [
+        "| **Total** |  | 1.00 / 1.00 | **" + _fmt(calculation.get("value"), 2) + "** |",
+        "",
+        "Included metrics and their normalisation bounds (source units):",
+        "",
+        "| layer | metric | history / window / anchor sample | p05–p95 | current value → score | configured / effective layer weight | composite contribution |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    pillars = index.get("pillars") or {}
+    for metric in included:
+        bounds = metric.get("normalization_bounds") or {}
+        label = (metric.get("label") or {}).get("en") or metric.get("id")
+        pillar_label = (pillars.get(metric.get("pillar"), {}).get("label") or {}).get("en", metric.get("pillar", ""))
+        lines.append(
+            f"| {pillar_label} | `{metric.get('id')}` — {label} ({metric.get('source', '—')}) | {metric.get('history_points')} / "
+            f"{metric.get('points_in_normalization_window')} / {bounds.get('sample_points')} | "
+            f"{_fmt(bounds.get('low_value'), 2)}–{_fmt(bounds.get('high_value'), 2)} "
+            f"(p{bounds.get('low_percentile')}–p{bounds.get('high_percentile')}) | "
+            f"{_fmt(metric.get('current_raw_value'), 2)} → {_fmt(metric.get('normalized_value'), 2)} | "
+            f"{_fmt(metric.get('configured_weight_in_layer'), 2)} / "
+            f"{_fmt(metric.get('effective_weight_in_layer'), 2)} | {_fmt(metric.get('contribution'), 4)} |"
+        )
+    excluded = calculation.get("excluded_metrics") or []
+    lines += ["", "Excluded series and reasons:", "", "| metric | points | reason |", "| --- | ---: | --- |"]
+    for metric in excluded:
+        label = (metric.get("label") or {}).get("en") or metric.get("id")
+        reason = (metric.get("reason") or {}).get("en", "not part of the current composite")
+        lines.append(f"| `{metric.get('id')}` — {label} | {metric.get('history_points')} | {reason} |")
+    norm = calculation.get("normalization") or {}
+    lines += [
+        "",
+        "Normalisation uses the aligned monthly reference window "
+        f"{norm.get('period_start', '—')}–{norm.get('period_end', '—')}, with p{norm.get('low_percentile', '—')}–p{norm.get('high_percentile', '—')} anchors and "
+        f"a minimum of {norm.get('minimum_history_points', '—')} history points. Zero download months before a series first becomes non-zero are excluded from its anchor sample.",
         "",
         "## How to read the number",
         "",
-        "AIDX is an *index*, not a percentage of anything. 89 means the phenomenon is at 89 out of",
-        "its own historical maximum; the page's percentile line says how unusual that is for the",
-        "series itself. It does not say what share of companies adopted AI.",
+        "AIDX is an *index*, not a percentage. Its 0–100 scale combines component scores normalised",
+        "to their own p05–p95 reference ranges; 100 is a clipped upper anchor, not necessarily the",
+        "composite's historical maximum. It does not report the share of people or organisations using AI.",
         "",
         "## Licence and attribution",
         "",
-        f"Data: CC BY 4.0. Attribute as: “AIDX — AI attention and usage index, {date}, "
+        f"Data: CC BY 4.0. Attribute as: “AIDX — AI attention and developer-activity proxy composite, {date}, "
         f"method {method}, {SITE}”. A citation is also in `cite.json`.",
+
         "",
         "## Sources",
         "",
