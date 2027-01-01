@@ -14,11 +14,11 @@
   "methodology_version": "0.2.0",
   "license": "CC BY 4.0",
   "attribution": "AIDX — aidx.space, CC BY 4.0",
-  "generated_at": "2026-12-31T12:36:01+00:00",
+  "generated_at": "2027-01-01T13:05:53+00:00",
   "headline": {
     "date": "2026-10-01",
-    "value": 89.04,
-    "provisional": 70.38
+    "value": 89.11,
+    "provisional": 70.91
   },
   "datasets": [
     {
@@ -194,72 +194,72 @@
     },
     {
       "id": "attention.wikipedia_ai",
-      "points": 137,
+      "points": 138,
       "from": "2015-07-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
       "sampled": false
     },
     {
       "id": "attention.wikipedia_en",
-      "points": 137,
+      "points": 138,
       "from": "2015-07-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
       "sampled": false
     },
     {
       "id": "attention.wikipedia_ru",
-      "points": 137,
+      "points": 138,
       "from": "2015-07-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
       "sampled": false
     },
     {
       "id": "attention.wikipedia_zh",
-      "points": 137,
+      "points": 138,
       "from": "2015-07-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "attention",
       "source": "Wikimedia Pageviews API",
       "sampled": false
     },
     {
       "id": "attention.crypto_news",
-      "points": 119,
+      "points": 120,
       "from": "2017-01-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "attention",
       "source": "GDELT 2.0 Doc API",
       "sampled": false
     },
     {
       "id": "adoption.npm_openai",
-      "points": 95,
+      "points": 96,
       "from": "2019-01-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "adoption",
       "source": "npm registry downloads API",
       "sampled": false
     },
     {
       "id": "adoption.npm_langchain",
-      "points": 95,
+      "points": 96,
       "from": "2019-01-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "adoption",
       "source": "npm registry downloads API",
       "sampled": false
     },
     {
       "id": "adoption.pypi_transformers",
-      "points": 6,
+      "points": 7,
       "from": "2026-06-01",
-      "to": "2026-11-01",
+      "to": "2026-12-01",
       "pillar": "adoption",
       "source": "pypistats.org API",
       "sampled": false

@@ -2,21 +2,21 @@
 
 Trend and interval computed from the same series as the index itself. Updated daily.
 
-- Current value: **89.0 / 100** (2026-10-01)
-- trend, points per month: 1.50
+- Current value: **89.1 / 100** (2026-10-01)
+- trend, points per month: 1.38
 
 ## Month by month
 
 | month | value | lower bound | upper bound |
 | --- | --- | --- | --- |
-| 2026-11 | 90.5 | 75.1 | 100.0 |
-| 2026-12 | 92.0 | 70.1 | 100.0 |
-| 2027-01 | 93.5 | 66.7 | 100.0 |
+| 2026-11 | 90.5 | 75.4 | 100.0 |
+| 2026-12 | 91.9 | 70.5 | 100.0 |
+| 2027-01 | 93.2 | 67.0 | 100.0 |
 
 ## Backtest
 
-- mean error of the trend: 4.6
-- mean error of a random walk: 4.9
+- mean error of the trend: 4.3
+- mean error of a random walk: 4.5
 - the trend beats a random walk (`yes`)
 
 ## How to read it
@@ -40,4 +40,4 @@ The interval is widened by the error the model made in the backtest. While the t
 - [https://aidx.space/data/index.json](https://aidx.space/data/index.json) — Current value
 - [https://aidx.space/llms.txt](https://aidx.space/llms.txt) — machine-readable description
 
-Methodology 0.2.0, data CC BY 4.0, generated 2026-12-31T12:36:01+00:00.
+Methodology 0.2.0, data CC BY 4.0, generated 2027-01-01T13:05:53+00:00.

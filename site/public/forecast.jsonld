@@ -26,22 +26,22 @@
     {
       "@type": "PropertyValue",
       "name": "AIDX index",
-      "value": 89.04
+      "value": 89.11
     },
     {
       "@type": "PropertyValue",
       "name": "trend per month",
-      "value": 1.504
+      "value": 1.377
     },
     {
       "@type": "PropertyValue",
       "name": "MAE trend",
-      "value": 4.57
+      "value": 4.29
     },
     {
       "@type": "PropertyValue",
       "name": "MAE random walk",
-      "value": 4.86
+      "value": 4.51
     }
   ],
   "distribution": [
