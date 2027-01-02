@@ -1,6 +1,6 @@
 # AIDX — what is in this folder
 
-Published index for **2026-10**: **89.1 / 100**, methodology version **0.2.0**, data collected on **2027-01-01**. Live page: https://aidx.space
+Published index for **2026-10**: **89.1 / 100**, methodology version **0.2.0**, data collected on **2027-01-02**. Live page: https://aidx.space
 
 ## Files
 

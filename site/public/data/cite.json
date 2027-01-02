@@ -1,21 +1,21 @@
 {
   "methodology_version": "0.2.0",
   "date": "2026-10-01",
-  "value": 89.11,
+  "value": 89.07,
   "unit": "0-100, 100 = historical high for that metric",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "source_url": "https://aidx.space/data/index.json",
   "csv_url": "https://aidx.space/data/aidx.csv",
-  "collected": "2027-01-01",
+  "collected": "2027-01-02",
   "credit": {
     "ru": "Дмитрий Антонов, AIDX",
     "en": "Dmitry Antonov, AIDX",
     "zh": "Dmitry Antonov，AIDX"
   },
   "text": {
-    "ru": "AIDX — индекс внимания и применения ИИ. октябрь 2026: 89.1 из 100. Методика 0.2.0, данные собраны 2027-01-01. https://aidx.space",
-    "en": "AIDX, the AI attention and usage index. 2026-10: 89.1 out of 100. Method 0.2.0, data collected 2027-01-01. https://aidx.space",
-    "zh": "AIDX 人工智能发展与应用指数。2026-10：89.1 / 100。方法版本 0.2.0，数据采集于 2027-01-01。https://aidx.space"
+    "ru": "AIDX — индекс внимания и применения ИИ. октябрь 2026: 89.1 из 100. Методика 0.2.0, данные собраны 2027-01-02. https://aidx.space",
+    "en": "AIDX, the AI attention and usage index. 2026-10: 89.1 out of 100. Method 0.2.0, data collected 2027-01-02. https://aidx.space",
+    "zh": "AIDX 人工智能发展与应用指数。2026-10：89.1 / 100。方法版本 0.2.0，数据采集于 2027-01-02。https://aidx.space"
   }
 }

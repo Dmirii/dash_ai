@@ -4,7 +4,7 @@ Current value: **89.1 / 100** (2026-10-01).
 
 Layers:
 
-- Attention: 72.8 (weight 0.40)
+- Attention: 72.7 (weight 0.40)
 - Usage: 100.0 (weight 0.60)
 
 Recent events:
